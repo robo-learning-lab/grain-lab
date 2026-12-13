@@ -1,0 +1,176 @@
+(() => {
+const STARTER = `// Your rules for finding lentils. Change them, then press Run.
+// The camera looks down at grains on black paper.
+
+// Rule 1: does this pixel belong to a grain?
+// pixel has r, g, b (0 to 255) and bright (0 to 255).
+function isGrain(pixel) {
+  return false; // try: which pixels are bright enough to be a grain?
+}
+
+// Rule 2: is this group of pixels a real grain, or dust?
+// box has x, y, w, h, size (pixels in it) and avg (its average r, g, b).
+function keepBox(box) {
+  return true;
+}
+
+// Rule 3: is this grain good or bad?
+// Return "good", "bad" or "?" if you are not sure.
+function labelBox(box) {
+  return "?";
+}
+`;
+const $ = id => document.getElementById(id);
+const cam = $("cam"), layer = $("layer"), code = $("code");
+const W = 320; // analyse a small copy of the frame: fast, and enough for grains
+const work = document.createElement("canvas"), wctx = work.getContext("2d", {willReadFrequently: true});
+let mine = null, theirs = null, theirName = "", frames = 0, t0 = performance.now();
+
+code.value = localStorage.getItem("grainlab-code") || STARTER;
+$("who").value = localStorage.getItem("grainlab-who") || "";
+
+function compile(src) {
+  const f = new Function(src + "\nreturn {isGrain, keepBox, labelBox};");
+  return f();
+}
+function friendly(e) {
+  const m = /<anonymous>:(\d+)/.exec(e.stack || "");
+  return (m ? "Line " + (Number(m[1]) - 2) + ": " : "") + e.message;
+}
+function run() {
+  try { mine = compile(code.value); localStorage.setItem("grainlab-code", code.value);
+    $("msg").innerHTML = '<span class="ok">Running your rules on the live camera.</span>'; }
+  catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
+}
+$("run").onclick = run;
+$("reset").onclick = () => {
+  const b = $("reset");
+  if (code.value !== STARTER && b.dataset.armed !== "1") {
+    b.dataset.armed = "1"; b.textContent = "Sure? Click again";
+    setTimeout(() => { b.dataset.armed = ""; b.textContent = "Start over"; }, 3000);
+    return;
+  }
+  b.dataset.armed = ""; b.textContent = "Start over"; code.value = STARTER; run();
+};
+code.addEventListener("keydown", e => {
+  if (e.key === "Tab") { e.preventDefault(); const s = code.selectionStart; code.setRangeText("  ", s, code.selectionEnd, "end"); }
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") run();
+});
+
+// Group the picked pixels into boxes (the hard part is done for you).
+function findBoxes(rules, img, h) {
+  const d = img.data, n = W * h, picked = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
+    if (rules.isGrain({r, g, b, bright: Math.round((r + g + b) / 3)})) picked[i] = 1;
+  }
+  const seen = new Uint8Array(n), boxes = [], stack = [];
+  for (let i = 0; i < n; i++) {
+    if (!picked[i] || seen[i]) continue;
+    let x0 = W, y0 = h, x1 = 0, y1 = 0, size = 0, sr = 0, sg = 0, sb = 0;
+    stack.push(i); seen[i] = 1;
+    while (stack.length) {
+      const j = stack.pop(), x = j % W, y = (j / W) | 0;
+      size++; sr += d[j*4]; sg += d[j*4+1]; sb += d[j*4+2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const k of [j-1, j+1, j-W, j+W])
+        if (k >= 0 && k < n && !seen[k] && picked[k] && Math.abs((k % W) - x) <= 1) { seen[k] = 1; stack.push(k); }
+    }
+    if (boxes.length > 400) break;
+    boxes.push({x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, size,
+      avg: {r: Math.round(sr/size), g: Math.round(sg/size), b: Math.round(sb/size)}});
+  }
+  const kept = boxes.filter(b => rules.keepBox(b));
+  kept.forEach(b => { const l = rules.labelBox(b); b.label = l === "good" || l === "bad" ? l : "?"; });
+  return {boxes: kept, picked};
+}
+
+const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
+function tick() {
+  requestAnimationFrame(tick);
+  if (!labOn || !cam.naturalWidth || !cam.getAttribute("src")) return;
+  const now = performance.now(); if (now - (tick.last || 0) < 200) return; tick.last = now; // 5 times a second
+  const h = Math.round(W * cam.naturalHeight / cam.naturalWidth);
+  work.width = W; work.height = h; wctx.drawImage(cam, 0, 0, W, h);
+  const img = wctx.getImageData(0, 0, W, h);
+  layer.width = layer.clientWidth * devicePixelRatio; layer.height = layer.clientHeight * devicePixelRatio;
+  const g = layer.getContext("2d"), sx = layer.width / W, sy = layer.height / h;
+  g.clearRect(0, 0, layer.width, layer.height);
+  const counts = {good: 0, bad: 0, "?": 0};
+  if (mine) {
+    try {
+      const res = findBoxes(mine, img, h);
+      if ($("showMask").checked) {
+        g.fillStyle = "rgba(255,230,0,.55)";
+        for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);
+      }
+      res.boxes.forEach(b => {
+        counts[b.label]++;
+        if (!$("showBoxes").checked) return;
+        g.strokeStyle = COL[b.label]; g.lineWidth = 3 * devicePixelRatio; g.setLineDash([]);
+        g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+      });
+    } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
+  }
+  if (theirs) {
+    try {
+      const r2 = findBoxes(theirs, img, h);
+      g.strokeStyle = "#1e78d7"; g.lineWidth = 2 * devicePixelRatio; g.setLineDash([6 * devicePixelRatio, 4 * devicePixelRatio]);
+      r2.boxes.forEach(b => g.strokeRect(b.x * sx - 3, b.y * sy - 3, b.w * sx + 6, b.h * sy + 6));
+      $("cmpCount").textContent = "Comparing with " + theirName + ": their layer finds " + r2.boxes.length + " grains, yours finds " + (counts.good + counts.bad + counts["?"]) + ".";
+    } catch (e) { theirs = null; $("cmpCount").textContent = theirName + "'s layer has an error, so it is hidden."; }
+  }
+  $("cGood").textContent = counts.good; $("cBad").textContent = counts.bad; $("cQ").textContent = counts["?"];
+  frames++; if (now - t0 > 2000) { $("fps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + " checks a second"; frames = 0; t0 = now; }
+}
+
+cam.onload = () => { $("wait").style.display = "none"; };
+cam.onerror = () => { if (!labOn) return; $("wait").style.display = "grid"; $("wait").textContent = "Camera not answering. Retrying…"; setTimeout(() => cam.src = "/stream.mjpg?" + Date.now(), 3000); };
+
+function slug(s) { return s.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24); }
+$("save").onclick = async () => {
+  const name = slug($("who").value);
+  if (!name) { $("saveMsg").innerHTML = '<span class="err">Type your name first.</span>'; return; }
+  try { compile(code.value); } catch (e) { $("saveMsg").innerHTML = '<span class="err">Fix this first: ' + friendly(e) + "</span>"; return; }
+  localStorage.setItem("grainlab-who", name);
+  const r = await fetch("/layers/" + name, {method: "PUT", body: code.value});
+  $("saveMsg").innerHTML = r.ok ? '<span class="ok">Saved as ' + name + ".</span>" : '<span class="err">Could not save.</span>';
+  team();
+};
+async function team() {
+  const list = await (await fetch("/layers")).json(), me = slug($("who").value);
+  $("team").innerHTML = list.length ? "" : '<li class="sub">No saved layers yet. Save yours first.</li>';
+  list.forEach(l => {
+    const li = document.createElement("li");
+    const name = document.createElement("span"); name.textContent = l.name + (l.name === me ? " (you)" : ""); li.appendChild(name);
+    if (l.name !== me) {
+      const b = document.createElement("button");
+      b.textContent = theirName === l.name ? "Stop" : "Compare";
+      b.onclick = async () => {
+        if (theirName === l.name) { theirs = null; theirName = ""; $("cmpCount").textContent = ""; return team(); }
+        try { theirs = compile(await (await fetch("/layers/" + l.name)).text()); theirName = l.name; }
+        catch (e) { theirs = null; $("cmpCount").textContent = l.name + "'s layer has an error."; }
+        team();
+      };
+      li.appendChild(b);
+    }
+    $("team").appendChild(li);
+  });
+}
+async function camList() {
+  const r = await (await fetch("/cameras")).json(), s = $("camSel");
+  s.innerHTML = ""; r.cameras.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; o.selected = c.id === r.current; s.appendChild(o); });
+}
+$("camSel").onchange = async e => {
+  $("wait").style.display = "grid"; $("wait").textContent = "Switching camera…";
+  await fetch("/camera", {method: "PUT", body: e.target.value});
+  setTimeout(() => { cam.src = "/stream.mjpg?" + Date.now(); }, 1500);
+};
+run();
+let labOn = false, teamTimer = null;
+window.Lab = {
+  enter() { labOn = true; cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); teamTimer = setInterval(team, 15000); },
+  leave() { labOn = false; cam.removeAttribute("src"); clearInterval(teamTimer); }
+};
+tick();
+})();

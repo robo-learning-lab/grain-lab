@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Grain Lab: share one camera with every browser on the home Wi-Fi.
+
+Local only. Pulls the Wyze camera once with ffmpeg, serves it as MJPEG,
+serves the kids' page, and saves each kid's layer code in ./layers.
+Nothing is sent to the internet. The camera login stays in
+~/.config/fll-seed/wyze.env and is never sent to browsers.
+"""
+import json, os, re, socket, subprocess, threading, time
+from concurrent.futures import ThreadPoolExecutor
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LAYERS = HERE / "layers"
+LAYERS.mkdir(exist_ok=True)
+SHEET = HERE / "data" / "worksheet.json"
+SHEET.parent.mkdir(exist_ok=True)
+PORT = int(os.environ.get("GRAIN_LAB_PORT", "8730"))
+ENV = Path.home() / ".config/fll-seed/wyze.env"
+
+
+def wyze_url():
+    env = dict(l.split("=", 1) for l in ENV.read_text().split() if "=" in l) if ENV.exists() else {}
+    return env.get("WYZE_RTSP_URL")
+
+
+def find_wyze(url):
+    """The Wyze got a new address (new Wi-Fi)? Look for its video port on this network."""
+    me = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
+        or subprocess.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()
+    if not me:
+        return url
+    net = me.rsplit(".", 1)[0]
+
+    def open_(ip):
+        with socket.socket() as s:
+            s.settimeout(0.6)
+            return ip if s.connect_ex((ip, 8554)) == 0 else None
+    with ThreadPoolExecutor(64) as ex:
+        hits = [ip for ip in ex.map(open_, (f"{net}.{i}" for i in range(1, 255))) if ip]
+    return re.sub(r"@[\d.]+:", f"@{hits[0]}:", url) if hits else url
+
+
+def mac_cameras():
+    """Cameras plugged into this Mac (webcams, FaceTime, iPhone), not screens."""
+    try:
+        out = subprocess.run(["ffmpeg", "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+                             capture_output=True, text=True, timeout=8).stderr
+    except subprocess.TimeoutExpired:
+        return []
+    video = out.split("video devices:")[-1].split("audio devices:")[0]
+    return [{"id": f"mac:{i}", "name": n.strip()} for i, n in re.findall(r"\[(\d+)\] (.+)", video)
+            if not n.startswith("Capture screen")]
+
+
+def cameras():
+    cams = mac_cameras()
+    if wyze_url():
+        cams.insert(0, {"id": "wyze", "name": "Wyze camera (Wi-Fi)"})
+    return cams
+
+
+def camera_source(name, url):
+    """ffmpeg input args for the chosen camera."""
+    if name.startswith("mac:"):
+        return ["-f", "avfoundation", "-framerate", "30", "-video_size", "1280x720", "-pixel_format", "nv12", "-i", name[4:]]
+    return ["-rtsp_transport", "tcp", "-timeout", "5000000", "-i", url]
+
+
+class Camera:
+    def __init__(self):
+        self.frame, self.n, self.cond = None, 0, threading.Condition()
+        self.url = wyze_url()
+        self.source = os.environ.get("GRAIN_LAB_CAMERA") or ("wyze" if self.url else "mac:0")
+        self.p = None
+        threading.Thread(target=self.run, daemon=True).start()
+
+    def switch(self, name):
+        self.source = name
+        if self.p:
+            self.p.kill()
+
+    def run(self):
+        while True:
+            src, started, got = self.source, time.time(), 0
+            cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", *camera_source(src, self.url),
+                   "-vf", "scale=1280:-2", "-r", "10", "-q:v", "5", "-f", "mjpeg", "pipe:1"]
+            p = self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
+            buf = b""
+            while src == self.source:
+                chunk = p.stdout.read(65536)
+                if not chunk:
+                    break
+                buf += chunk
+                while True:
+                    s = buf.find(b"\xff\xd8"); e = buf.find(b"\xff\xd9", s + 2)
+                    if s < 0 or e < 0:
+                        break
+                    with self.cond:
+                        self.frame, self.n = buf[s:e + 2], self.n + 1
+                        self.cond.notify_all()
+                    got += 1
+                    buf = buf[e + 2:]
+                if len(buf) > 8_000_000:
+                    buf = b""
+            p.kill()
+            p.wait()
+            if src != self.source:
+                continue  # someone picked the other camera
+            if src == "wyze" and not got and self.url:
+                self.url = find_wyze(self.url)  # no picture at all: maybe it moved
+            time.sleep(3)  # camera dropped: try again
+
+    def wait(self, last):
+        with self.cond:
+            self.cond.wait_for(lambda: self.n != last, timeout=5)
+            return self.frame, self.n
+
+
+CAM = Camera()
+NAME = re.compile(r"^[a-z0-9-]{1,24}$")
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css"}
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype="application/json"):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path == "/stream.mjpg":
+            self.send_response(200)
+            self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            n = -1
+            try:
+                while True:
+                    jpg, n = CAM.wait(n)
+                    if jpg:
+                        self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(jpg) + jpg + b"\r\n")
+            except (BrokenPipeError, ConnectionResetError):
+                return
+        if path == "/info":
+            ip = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
+                or subprocess.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()
+            return self.send(200, {"address": f"http://{ip}:{PORT}/" if ip else None})
+        if path == "/worksheet":
+            return self.send(200, SHEET.read_bytes() if SHEET.exists() else b"{}")
+        if path == "/cameras":
+            return self.send(200, {"current": CAM.source, "cameras": cameras()})
+        if path == "/layers":
+            items = sorted(LAYERS.glob("*.js"), key=lambda f: -f.stat().st_mtime)
+            return self.send(200, [{"name": f.stem, "saved": int(f.stat().st_mtime)} for f in items])
+        m = re.match(r"^/layers/([^/]+)$", path)
+        if m:
+            f = LAYERS / f"{m.group(1)}.js"
+            if not NAME.match(m.group(1)) or not f.exists():
+                return self.send(404, {"error": "not found"})
+            return self.send(200, f.read_bytes(), "text/plain; charset=utf-8")
+        f = (HERE / "public" / (path.lstrip("/") or "index.html")).resolve()
+        if f.parent != (HERE / "public") or not f.is_file():
+            return self.send(404, b"not found", "text/plain")
+        return self.send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
+
+    def do_PUT(self):
+        if self.path == "/camera":
+            want = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode().strip()
+            if want not in [c["id"] for c in cameras()]:
+                return self.send(400, {"error": "no such camera"})
+            CAM.switch(want)
+            return self.send(200, {"current": want})
+        if self.path == "/worksheet":
+            n = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(n)) if n <= 200_000 else None
+            except ValueError:
+                data = None
+            if not isinstance(data, dict):
+                return self.send(400, {"error": "bad worksheet"})
+            SHEET.write_text(json.dumps(data, indent=1))
+            return self.send(200, {"saved": True})
+        m = re.match(r"^/layers/([^/]+)$", self.path)
+        n = int(self.headers.get("Content-Length", 0))
+        if not m or not NAME.match(m.group(1)) or n > 50_000:
+            return self.send(400, {"error": "use a short lowercase name, letters, numbers and dashes"})
+        (LAYERS / f"{m.group(1)}.js").write_bytes(self.rfile.read(n))
+        return self.send(200, {"saved": m.group(1)})
+
+
+if __name__ == "__main__":
+    print(f"Grain Lab on http://0.0.0.0:{PORT}/  (home Wi-Fi only)")
+    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

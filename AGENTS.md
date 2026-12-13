@@ -1,0 +1,12 @@
+# Grain Lab: rules for agents
+
+Read README.md first. This is a kids' learning tool, so the kids do the thinking.
+
+- Local only. No internet calls, CDNs, web fonts or analytics.
+- The camera login stays in ~/.config/fll-seed/wyze.env on the Mac. Never send it to a browser, never commit it.
+- The starter rules in public/lab.js stay simple. Never write the team's answers (good rules, thresholds) into the code.
+- No real names of children in the code, docs or commit messages.
+- The repo owner is an adult (GitHub requires 13+). Student commits use a first name or the team name as author.
+- Test with headless Playwright only. Keep phone width (390px) free of sideways scrolling.
+- Edit in a worktree (.worktrees/<task>); no push without the owner's word.
+- External disks (SD cards, card readers): never read them directly from the Mac. Use a background subprocess with a hard timeout; on timeout, report and stop.

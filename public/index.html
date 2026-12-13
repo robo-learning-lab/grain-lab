@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain Lab</title>
+<link rel="stylesheet" href="/app.css">
+</head><body><div class="gl">
+
+<header class="top">
+ <h1>Grain Lab</h1>
+ <nav class="tabs">
+  <a href="#flow" data-v="flow"><span class="k">1</span>Flow</a>
+  <a href="#lab" data-v="lab"><span class="k">2</span>Lab</a>
+  <a href="#worksheet" data-v="worksheet"><span class="k">3</span>Worksheet</a>
+  <a href="#setup" data-v="setup"><span class="k">4</span>Setup</a>
+ </nav>
+ <span class="sub">BIOGLOW seed sorter · stays on our Wi-Fi, nothing goes to the internet</span>
+</header>
+
+<!-- 1. FLOW -->
+<section class="view" id="v-flow">
+ <div class="lead"><h2>How does Grain Lab <em>see</em> a grain?</h2><p class="sub">Tap <b>Next step</b> and watch one picture travel from the camera to your rules.</p></div>
+ <div class="flow">
+  <div class="box">
+   <svg id="sc" viewBox="0 0 760 430" role="img" aria-label="Animated flow from camera to boxes on the screen"></svg>
+   <div class="bubble" id="say">Press <b>Next step</b> to start.</div>
+   <div class="row"><button class="go" id="next">Next step ▶</button><button id="slow">🐢 Slow motion: off</button><button id="again">↺ Play again</button></div>
+  </div>
+  <div class="box"><ol class="steps" id="steps"></ol></div>
+ </div>
+ <div class="two">
+  <div class="box big"><b>The big idea:</b><p>A computer doesn't "see" a grain. It checks tiny coloured dots one by one, using <b>our</b> rules, then groups the dots it picked into boxes, five times every second.</p></div>
+  <div class="box ask"><b>Ask each other (tomorrow, no screen):</b><p>If your Rule 1 picked the dust too, which rule would you change to fix it, and how?</p></div>
+ </div>
+ <p class="note">Drawing is simplified: the real picture is 320 × 180 dots, here it is 32 × 18 so you can see each dot.</p>
+</section>
+
+<!-- 2. LAB -->
+<section class="view" id="v-lab">
+ <div class="lab">
+  <section class="box">
+   <div class="hd"><span class="n">1</span><h2>Camera</h2><select id="camSel" aria-label="Pick a camera" style="margin-left:auto"></select></div>
+   <div class="stage"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
+   <div class="row">
+    <label class="t"><input type="checkbox" id="showBoxes" checked> Show my boxes</label>
+    <label class="t"><input type="checkbox" id="showMask"> Show the pixels my rule picks</label>
+    <span class="sub" id="fps"></span>
+   </div>
+   <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's layer (compare)</p>
+  </section>
+  <section class="box">
+   <div class="hd"><span class="n">2</span><h2>Your rules</h2></div>
+   <textarea class="code" id="code" spellcheck="false"></textarea>
+   <div class="row"><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button></div>
+   <div class="msg" id="msg"></div>
+  </section>
+  <div class="side">
+   <section class="box">
+    <div class="hd"><span class="n">3</span><h2>What it found</h2></div>
+    <div class="counts"><div class="tile g"><b id="cGood">0</b>good</div><div class="tile b"><b id="cBad">0</b>bad</div><div class="tile q"><b id="cQ">0</b>not sure</div></div>
+    <p class="key" id="cmpCount"></p>
+   </section>
+   <section class="box">
+    <div class="hd"><span class="n">4</span><h2>Save and compare</h2></div>
+    <input type="text" id="who" placeholder="your name" maxlength="24">
+    <div class="row"><button id="save">Save my layer</button></div>
+    <div class="msg" id="saveMsg"></div>
+    <ul class="team" id="team"></ul>
+   </section>
+  </div>
+ </div>
+</section>
+
+<!-- 3. WORKSHEET -->
+<section class="view" id="v-worksheet">
+ <div class="lead" style="display:flex;align-items:baseline;gap:12px"><div><h2>Team worksheet</h2><p class="sub">We decide, build, test and explain. Write everything in your own words. It saves on the Mac for the whole team.</p></div><span class="saved" id="wsSaved"></span></div>
+ <div class="box"><div class="hd"><h2>Today's roles (swap every session)</h2></div>
+  <div class="roles">
+   <div class="role"><b>Sorter</b>Decides good or bad by hand.<input type="text" data-k="role-sorter" placeholder="name"></div>
+   <div class="role"><b>Camera</b>Sets up the camera and light.<input type="text" data-k="role-camera" placeholder="name"></div>
+   <div class="role"><b>Coder</b>Types the team's rules in the Lab.<input type="text" data-k="role-coder" placeholder="name"></div>
+   <div class="role"><b>Recorder</b>Fills in this worksheet.<input type="text" data-k="role-recorder" placeholder="name"></div>
+  </div>
+ </div>
+ <div class="ws" style="margin-top:12px">
+  <div class="box"><div class="hd"><span class="n">1</span><h2>Read the paper</h2></div>
+   <p class="ask-q">The lentil paper sorts grains into 6 types. List them:</p><textarea data-k="paper-types"></textarea>
+   <p class="ask-q">We will start with how many types, and why?</p><textarea data-k="paper-start"></textarea></div>
+  <div class="box"><div class="hd"><span class="n">2</span><h2>Set up the camera</h2></div>
+   <p class="ask-q">Camera we used, and its height above the black paper (cm):</p><input type="text" data-k="cam-height">
+   <p class="ask-q">Why black paper under the grains?</p><textarea data-k="cam-why-black"></textarea></div>
+  <div class="box"><div class="hd"><span class="n">3</span><h2>Sort by hand</h2></div>
+   <p class="ask-q">Our rule for a bad grain, in words:</p><textarea data-k="hand-rule"></textarea>
+   <p class="ask-q">A grain we argued about, and what we decided:</p><textarea data-k="hand-argue"></textarea></div>
+  <div class="box"><div class="hd"><span class="n">4</span><h2>Rule 1: find grain pixels</h2></div>
+   <p class="ask-q">What brightness number worked, and how did we find it?</p><textarea data-k="r1"></textarea>
+   <p class="ask-q">What else got picked by mistake?</p><textarea data-k="r1-mistake"></textarea></div>
+  <div class="box"><div class="hd"><span class="n">5</span><h2>Rule 2: grain or dust</h2></div>
+   <p class="ask-q">Smallest real grain size (pixels), and the dust size:</p><input type="text" data-k="r2-size">
+   <p class="ask-q">Why did we pick that cut-off?</p><textarea data-k="r2-why"></textarea></div>
+  <div class="box"><div class="hd"><span class="n">6</span><h2>Rule 3: good or bad</h2></div>
+   <p class="ask-q">What colour numbers make a grain bad?</p><textarea data-k="r3"></textarea>
+   <p class="ask-q">Grains it got wrong, and why we think it was fooled:</p><textarea data-k="r3-wrong"></textarea></div>
+ </div>
+ <div class="two">
+  <div class="box"><div class="hd"><h2>Test log: guess first, then test 20 grains, change only one thing</h2></div>
+   <div style="overflow-x:auto"><table class="tlog"><thead><tr><th>Round</th><th>Date</th><th>Guess (of 20)</th><th>Right (of 20)</th><th>The one thing we changed</th><th>Did it help? Why?</th></tr></thead><tbody id="tlog"></tbody></table></div></div>
+  <div class="side">
+   <div class="box big"><div class="hd"><h2>Explain it back (each of us, our own words)</h2></div>
+    <p class="ask-q">How does the computer find a grain?</p><textarea data-k="explain-find"></textarea>
+    <p class="ask-q">Why does it get some grains wrong?</p><textarea data-k="explain-wrong"></textarea></div>
+   <div class="box"><div class="hd"><h2>Notebook evidence for the judges</h2></div>
+    <ul class="chk">
+     <li><label class="t"><input type="checkbox" data-k="ev-photos"> A dated photo of our hands doing each step</label></li>
+     <li><label class="t"><input type="checkbox" data-k="ev-rounds"> Every test round logged, including the bad ones</label></li>
+     <li><label class="t"><input type="checkbox" data-k="ev-wrong"> Screenshots of grains the rules got wrong</label></li>
+     <li><label class="t"><input type="checkbox" data-k="ev-video"> A 30-second video of each of us explaining one step</label></li>
+    </ul></div>
+  </div>
+ </div>
+ <p class="note">Source: lentil-sorter paper, Rojas Yana &amp; Salcedo, arXiv 2507.20531 (2025): black belt, 6 grain classes, 87.2% accuracy.</p>
+</section>
+
+<!-- 4. SETUP -->
+<section class="view" id="v-setup">
+ <div class="lead"><h2>Setup</h2><p class="sub">For the grown-up running the Mac, and for a new place.</p></div>
+ <div class="setup">
+  <div class="box"><div class="hd"><span class="n">1</span><h2>Open Grain Lab on any laptop</h2></div>
+   <p>Join the same Wi-Fi as this Mac, then open:</p><div class="addr" id="addr">…</div>
+   <p class="key">Nothing to install on the laptops. The first time, the Mac may ask to allow incoming connections for Python: click Allow.</p></div>
+  <div class="box"><div class="hd"><span class="n">2</span><h2>Cameras we can use</h2></div>
+   <ul id="camList"></ul>
+   <p class="key">Any camera plugged into this Mac shows up here, plus the Wyze if it is set up. Switch it in the Lab tab.</p></div>
+  <div class="box"><div class="hd"><span class="n">3</span><h2>At a new place</h2></div>
+   <ol><li>Bring a travel router set to our home Wi-Fi name and password. The Wyze, the Mac and the laptops all join it.</li>
+   <li>No router? Use a webcam on the Mac instead of the Wyze.</li>
+   <li>The Mac finds the Wyze by itself if its address changes.</li></ol></div>
+  <div class="box ask"><div class="hd"><h2>Don't break the Wyze</h2></div>
+   <ul><li>No Wyze firmware updates. Auto-update off.</li><li>No local recording, and never format the card in the app.</li>
+   <li>Unplug the camera before pulling its card.</li><li>Wall plug, not a battery.</li></ul></div>
+ </div>
+</section>
+
+</div>
+<script src="/flow.js"></script>
+<script src="/lab.js"></script>
+<script src="/worksheet.js"></script>
+<script src="/app.js"></script>
+</body></html>
