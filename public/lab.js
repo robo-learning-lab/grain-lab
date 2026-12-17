@@ -74,17 +74,17 @@ function findBoxes(rules, img, h) {
   const seen = new Uint8Array(n), boxes = [], stack = [];
   for (let i = 0; i < n; i++) {
     if (!picked[i] || seen[i]) continue;
-    let x0 = W, y0 = h, x1 = 0, y1 = 0, size = 0, sr = 0, sg = 0, sb = 0;
+    let x0 = W, y0 = h, x1 = 0, y1 = 0, size = 0, sr = 0, sg = 0, sb = 0; const pix = [];
     stack.push(i); seen[i] = 1;
     while (stack.length) {
       const j = stack.pop(), x = j % W, y = (j / W) | 0;
-      size++; sr += d[j*4]; sg += d[j*4+1]; sb += d[j*4+2];
+      size++; pix.push(j); sr += d[j*4]; sg += d[j*4+1]; sb += d[j*4+2];
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const k of [j-1, j+1, j-W, j+W])
         if (k >= 0 && k < n && !seen[k] && picked[k] && Math.abs((k % W) - x) <= 1) { seen[k] = 1; stack.push(k); }
     }
     if (boxes.length > 5000) break; // safety cap; tiny specks can make many groups
-    boxes.push({x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, size,
+    boxes.push({x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, size, pix,
       avg: {r: Math.round(sr/size), g: Math.round(sg/size), b: Math.round(sb/size)}});
   }
   const kept = boxes.filter(b => rules.keepBox(b));
@@ -93,23 +93,40 @@ function findBoxes(rules, img, h) {
   return {boxes: kept, picked, dots, groups: boxes.length};
 }
 
+// Touching grains make one big group. Split it into k grains: put k centres far apart,
+// then move each centre to the middle of its nearest dots, a few times (k-means).
+function splitGroup(b, k) {
+  const P = b.pix.map(j => [j % W, (j / W) | 0]);
+  const c = [P[0]];
+  while (c.length < k) { let best = null, bd = -1; for (const p of P) { const dd = Math.min(...c.map(q => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2)); if (dd > bd) { bd = dd; best = p; } } c.push(best); }
+  let who = new Array(P.length).fill(0);
+  for (let it = 0; it < 8; it++) {
+    who = P.map(p => { let m = 0, md = 1e9; c.forEach((q, i) => { const dd = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (dd < md) { md = dd; m = i; } }); return m; });
+    c.forEach((q, i) => { let sx = 0, sy = 0, n = 0; P.forEach((p, t) => { if (who[t] === i) { sx += p[0]; sy += p[1]; n++; } }); if (n) c[i] = [sx / n, sy / n]; });
+  }
+  return c.map((_, i) => {
+    let x0 = W, y0 = 1e9, x1 = 0, y1 = 0, n = 0;
+    P.forEach((p, t) => { if (who[t] !== i) return; n++; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
+    return n ? {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, size: n, avg: b.avg, label: b.label, est: 1, split: true} : null;
+  }).filter(Boolean);
+}
+
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
 const NAME = {good: "good", bad: "bad", "?": "not sure"};
-function groups(boxes, typical) {
-  const g = {good: [0, 0], bad: [0, 0], "?": [0, 0]}; let cl = 0, inCl = 0;
-  boxes.forEach(b => { g[b.label][0]++; g[b.label][1] += b.est; if (b.est > 1) { cl++; inCl += b.est; } });
-  const total = boxes.reduce((n, b) => n + b.est, 0);
+function groups(boxes, typical, nClusters) {
+  const g = {good: 0, bad: 0, "?": 0}; boxes.forEach(b => g[b.label]++);
+  const inCl = boxes.filter(b => b.split).length;
   $("gList").innerHTML =
-    ["good", "bad", "?"].map(k => `<li><span class="pill" style="background:${COL[k]}">${NAME[k]}</span><b>${g[k][0]}</b> boxes · about <b>${g[k][1]}</b> grains</li>`).join("") +
-    `<li><span class="pill" style="background:#7b3fbf">clusters</span><b>${cl}</b> touching groups · about <b>${inCl}</b> grains inside</li>` +
-    `<li class="tot">About <b>${total}</b> grains in all <span class="sub">(a typical grain is ${typical} dots)</span></li>`;
+    ["good", "bad", "?"].map(k => `<li><span class="pill" style="background:${COL[k]}">${NAME[k]}</span><b>${g[k]}</b> grains</li>`).join("") +
+    `<li><span class="pill" style="background:#7b3fbf">split</span><b>${nClusters}</b> touching groups split into <b>${inCl}</b> grains (dashed boxes)</li>` +
+    `<li class="tot">Lentils found: <b>${g.good}</b> <span class="sub">(a typical grain is ${typical} dots)</span></li>`;
 }
 function foundList(boxes) {
   const tb = $("fList");
   $("fCount").textContent = boxes.length ? boxes.length + (boxes.length === 1 ? " grain" : " grains") : "";
   if (!boxes.length) { $("gList").innerHTML = ""; tb.innerHTML = '<tr><td colspan="4" class="sub">Nothing found. Check Rule 1 with "Show the pixels Rule 1 picks".</td></tr>'; return; }
   tb.innerHTML = boxes.slice(0, 60).map((b, i) => `<tr><td><b>${i + 1}</b></td><td><span class="pill" style="background:${COL[b.label]}">${NAME[b.label]}</span></td>` +
-    `<td>${b.size}${b.est > 1 ? ` <span class="pill" style="background:#7b3fbf">×${b.est}</span>` : ""}</td><td><span class="chip" style="background:rgb(${b.avg.r},${b.avg.g},${b.avg.b})"></span>${b.avg.r}, ${b.avg.g}, ${b.avg.b}</td></tr>`).join("") +
+    `<td>${b.size}${b.split ? ' <span class="pill" style="background:#7b3fbf">split</span>' : ""}</td><td><span class="chip" style="background:rgb(${b.avg.r},${b.avg.g},${b.avg.b})"></span>${b.avg.r}, ${b.avg.g}, ${b.avg.b}</td></tr>`).join("") +
     (boxes.length > 60 ? `<tr><td colspan="4" class="sub">…and ${boxes.length - 60} more</td></tr>` : "");
 }
 // Step A: what a trained model (YOLO) sees. Step B: our own rules.
@@ -238,19 +255,22 @@ function tick() {
       for (const k of ["good", "bad", "?"]) { const z = res.boxes.filter(b => b.label === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
       const typical = typ.good;
       res.boxes.forEach(b => { b.est = b.size > 2.5 * typ[b.label] ? Math.round(b.size / typ[b.label]) : 1; });
+      let nClusters = 0;
+      res.boxes = res.boxes.flatMap(b => b.est > 1 && b.est <= 60 ? (nClusters++, splitGroup(b, b.est)) : [b]);
+      res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x)); res.nClusters = nClusters;
       res.boxes.forEach((b, i) => {
         counts[b.label]++;
         if (!$("showBoxes").checked || i >= 60) return;
         const d = devicePixelRatio;
         g.strokeStyle = COL[b.label]; g.lineWidth = 3 * d; g.setLineDash([]);
-        if (b.est > 1) { g.setLineDash([6 * d, 4 * d]); g.strokeStyle = "#7b3fbf"; }
+        if (b.split) { g.setLineDash([4 * d, 3 * d]); g.lineWidth = 2 * d; }
         g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy); g.setLineDash([]);
         g.font = `800 ${12 * d}px ui-rounded, system-ui, sans-serif`;
-        const t = String(i + 1) + (b.est > 1 ? " ×" + b.est : ""), tw = g.measureText(t).width + 8 * d;
-        g.fillStyle = b.est > 1 ? "#7b3fbf" : COL[b.label]; g.fillRect(b.x * sx, b.y * sy - 16 * d, tw, 16 * d);
+        const t = String(i + 1), tw = g.measureText(t).width + 8 * d;
+        g.fillStyle = COL[b.label]; g.fillRect(b.x * sx, b.y * sy - 16 * d, tw, 16 * d);
         g.fillStyle = "#fff"; g.fillText(t, b.x * sx + 4 * d, b.y * sy - 4 * d);
       });
-      foundList(res.boxes); groups(res.boxes, typical);
+      foundList(res.boxes); groups(res.boxes, typical, res.nClusters);
       lastRule = res.boxes.map(b => ({label: b.label, x0: (b.x - 1) / W, y0: (b.y - 1) / h, x1: (b.x + b.w + 1) / W, y1: (b.y + b.h + 1) / h}));
     } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
   }

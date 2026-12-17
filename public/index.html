@@ -154,7 +154,7 @@
     <h3><span class="n">A</span>YOLO found</h3>
     <p class="sub" id="yModel">Model: YOLO26n · trained on 80 everyday things</p>
     <ul class="glist" id="yList"><li class="sub">Looking…</li></ul>
-    <p class="what" id="yNote">YOLO only knows the 80 things it was trained on (cup, bowl, person…). It was never shown a lentil.</p>
+    <p class="what" id="yNote">YOLO only knows the 80 things it was trained on (cup, bowl, person…). It was never shown a lentil, so it names the closest thing it knows: a peanut becomes a "donut". That is why step C teaches it lentils.</p>
     <button class="go" id="toRules">Next: B 📏 Our rules →</button>
    </div>
    <div class="panel rules-only">
@@ -165,7 +165,7 @@
    <div class="panel rules-only">
     <h3>Groups</h3>
     <ul class="glist" id="gList"><li class="sub">Run your rules to see groups.</li></ul>
-    <p class="key">A <b style="color:#7b3fbf">cluster</b> is grains touching each other: one big box, so we estimate how many are inside.</p>
+    <p class="key">Touching grains first make one big group. We split it by size into single grains, shown with dashed boxes.</p>
    </div>
    <div class="panel grow rules-only">
     <h3>Each grain <span class="sub" id="fCount"></span></h3>
