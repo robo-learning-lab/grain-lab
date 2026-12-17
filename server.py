@@ -6,7 +6,7 @@ serves the kids' page, and saves each kid's layer code in ./layers.
 Nothing is sent to the internet. The camera login stays in
 ~/.config/fll-seed/wyze.env and is never sent to browsers.
 """
-import json, os, re, socket, subprocess, threading, time
+import json, os, re, socket, subprocess, threading, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -42,8 +42,11 @@ def find_wyze(url):
     return re.sub(r"@[\d.]+:", f"@{hits[0]}:", url) if hits else url
 
 
+BUILT_IN = re.compile(r"Capture screen|FaceTime|Desk View|iPhone|iPad|Built-in", re.I)
+
+
 def mac_cameras():
-    """Cameras plugged into this Mac (webcams, FaceTime, iPhone), not screens."""
+    """External cameras plugged into this Mac (USB webcams). Built-in and phone cameras are left out."""
     try:
         out = subprocess.run(["ffmpeg", "-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
                              capture_output=True, text=True, timeout=8).stderr
@@ -51,7 +54,7 @@ def mac_cameras():
         return []
     video = out.split("video devices:")[-1].split("audio devices:")[0]
     return [{"id": f"mac:{i}", "name": n.strip()} for i, n in re.findall(r"\[(\d+)\] (.+)", video)
-            if not n.startswith("Capture screen")]
+            if not BUILT_IN.search(n)]
 
 
 def cameras():
@@ -72,7 +75,7 @@ class Camera:
     def __init__(self):
         self.frame, self.n, self.cond = None, 0, threading.Condition()
         self.url = wyze_url()
-        self.source = os.environ.get("GRAIN_LAB_CAMERA") or ("wyze" if self.url else "mac:0")
+        self.source = os.environ.get("GRAIN_LAB_CAMERA") or ("wyze" if self.url else next((c["id"] for c in mac_cameras()), "wyze"))
         self.p = None
         threading.Thread(target=self.run, daemon=True).start()
 
@@ -156,6 +159,12 @@ class H(BaseHTTPRequestHandler):
             ip = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
                 or subprocess.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()
             return self.send(200, {"address": f"http://{ip}:{PORT}/" if ip else None})
+        if path == "/objects":  # the YOLO side program (yolo_sidecar.py), same Mac, memory only
+            try:
+                with urllib.request.urlopen("http://127.0.0.1:8731/objects", timeout=1) as r:
+                    return self.send(200, r.read())
+            except OSError:
+                return self.send(200, {"off": True})
         if path == "/worksheet":
             return self.send(200, SHEET.read_bytes() if SHEET.exists() else b"{}")
         if path == "/cameras":
