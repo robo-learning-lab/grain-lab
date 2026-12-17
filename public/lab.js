@@ -179,11 +179,12 @@ cam.addEventListener("load", redo);
 function setView(v) {
   redo();
   if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Pictures first."; return; }
-  view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label");
+  view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label"); $("wsLab").classList.toggle("train", v === "train");
+  $("viewTrain").classList.toggle("on", v === "train"); if (v === "train") trainPoll();
   $("viewLabel").classList.toggle("on", v === "label");
   if (v === "label") lLoad = loadLabels();
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
-  $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Find the grains, then name each group." : "Check each box, fix mistakes, then Save.";
+  $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Find the grains, then name each group." : v === "train" ? "Teach the AI from our labelled pictures." : "Check each box, fix mistakes, then Save.";
   yAns = null; yFor = null;
 }
 $("viewYolo").onclick = () => setView("yolo");
@@ -194,6 +195,28 @@ $("viewRules").onclick = $("toRules").onclick = async () => {
   }
 };
 $("viewLabel").onclick = () => setView("label");
+$("viewTrain").onclick = () => setView("train");
+// D: train our own model (train.py on this Mac), then A can use it.
+let useOurs = false, tTimer = null;
+document.querySelectorAll("#mSeg button").forEach(b => b.onclick = () => {
+  useOurs = b.dataset.m === "ours"; document.querySelectorAll("#mSeg button").forEach(x => x.classList.toggle("on", x === b)); yAns = null; yFor = null; redo();
+});
+async function trainPoll() {
+  const [st, lab] = await Promise.all([(await fetch("/train")).json(), (await fetch("/labels")).json()]);
+  $("mOurs").disabled = !st.model;
+  $("tHave").textContent = `${lab.pictures} labelled picture${lab.pictures === 1 ? "" : "s"}, ${lab.boxes} boxes. ` + (lab.pictures < 10 ? "More pictures make a smarter AI (aim for 20)." : "Good amount.");
+  const run = st.state === "running" || st.state === "starting";
+  $("tGo").disabled = run || !lab.pictures;
+  $("tBar").style.width = st.of ? Math.round(100 * st.epoch / st.of) + "%" : (st.state === "done" ? "100%" : "0");
+  $("tMsg").textContent = run ? `Training… round ${st.epoch || 0} of ${st.of || "?"}. It looks at every picture each round.`
+    : st.state === "done" ? `Done! Our AI learned from ${st.pictures} picture${st.pictures === 1 ? "" : "s"}.`
+    : st.state === "error" ? "Training stopped: " + (st.msg || "see data/train.log")
+    : "Training runs on this Mac. Nothing is uploaded.";
+  $("tTry").hidden = !st.model || run;
+  clearTimeout(tTimer); if (run && view === "train") tTimer = setTimeout(trainPoll, 2000);
+}
+$("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTimeout(trainPoll, 800); };
+$("tTry").onclick = () => { setView("yolo"); $("mOurs").disabled = false; $("mOurs").click(); };
 $("toLabel").onclick = async () => { setView("label"); await lLoad; if (!labels.length) $("lFill").click(); };
 
 // Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: 0 lentil, 1 peanut, 2 bad lentil.
@@ -244,9 +267,11 @@ function drawLabels(g) {
 async function askYolo() {
   if (yBusy) return; const key = still || "live";
   if (still && yFor === key) return; // a picture only needs one look
+  if (useOurs && !still && Date.now() - (askYolo.t || 0) < 400) return; askYolo.t = Date.now();
   yBusy = true;
   try {
-    const r = await (await fetch("/objects" + (still ? "?pic=" + encodeURIComponent(still) : ""))).json();
+    const qs = new URLSearchParams(); if (still) qs.set("pic", still); if (useOurs) qs.set("model", "ours");
+    const r = await (await fetch("/objects?" + qs)).json();
     yAns = r; yFor = key; redo();
     const seen = (r.objects || []).filter(o => o.conf >= 0.25);
     if (r.off) { $("yList").innerHTML = '<li class="sub">YOLO is not running on this Mac. Start Grain Lab with ./start.sh.</li>'; }
@@ -256,6 +281,7 @@ async function askYolo() {
         : '<li class="sub">Nothing it knows.</li>';
       $("yModel").textContent = `Model: ${String(r.model || "yolo").replace(/^yolo/i, "YOLO")} · knows ${r.classes || 80} things · ${r.ms} ms a look`;
       $("what").textContent = "";
+      $("yNote").textContent = useOurs ? "This is the AI we trained on our own labelled pictures. It knows lentils and peanuts because we showed it." : "This AI was trained on 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it names the closest thing it knows. A peanut becomes a “donut”.";
     }
   } catch (e) { $("yList").innerHTML = '<li class="sub">YOLO did not answer.</li>'; }
   yBusy = false;

@@ -103,7 +103,8 @@
    <span class="st done"><i>📸</i>Take a picture</span><span class="ln"></span>
    <button class="st on" id="viewYolo"><i>A</i>What the AI sees</button><span class="ln"></span>
    <button class="st" id="viewRules"><i>B</i>Find and group</button><span class="ln"></span>
-   <button class="st" id="viewLabel"><i>C</i>Fix labels and save</button>
+   <button class="st" id="viewLabel"><i>C</i>Fix labels and save</button><span class="ln"></span>
+   <button class="st" id="viewTrain"><i>D</i>Train our AI</button>
    <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
   </nav>
 
@@ -147,6 +148,7 @@
   <aside class="col cr">
    <div class="card yolo-only">
     <div class="card-h"><i class="badge">A</i>What the AI sees</div>
+    <div class="seg2" id="mSeg"><button data-m="base" class="on">Ready-made AI</button><button data-m="ours" id="mOurs" disabled>Our lentil AI</button></div>
     <p class="mut" id="yModel" hidden>Model: YOLO26n · trained on 80 everyday things</p>
     <ul class="list" id="yList"><li class="mut">Looking…</li></ul>
     <p class="callout" id="yNote">This AI was trained on 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it names the closest thing it knows. A peanut becomes a “donut”.</p>
@@ -167,6 +169,15 @@
     <div class="scroll"><table class="flist"><thead><tr><th>#</th><th>Label</th><th>Size</th><th>Colour</th></tr></thead><tbody id="fList"><tr><td colspan="4" class="mut">Nothing yet.</td></tr></tbody></table></div>
    </div>
 
+   <div class="card train-only">
+    <div class="card-h"><i class="badge">D</i>Train our AI</div>
+    <p class="mut">The AI looks at our labelled pictures again and again, and slowly learns what a lentil and a peanut look like.</p>
+    <p class="callout" id="tHave">…</p>
+    <button class="btn blue wide" id="tGo">🧠 Start training</button>
+    <div class="bar"><i id="tBar"></i></div>
+    <p class="what" id="tMsg">Training runs on this Mac. Nothing is uploaded.</p>
+    <button class="btn wide" id="tTry" hidden>Try our lentil AI →</button>
+   </div>
    <div class="card label-only">
     <div class="card-h"><i class="badge">C</i>Label to teach the AI</div>
     <p class="mut">Box each grain and say what it is. The AI learns from these labels.</p>

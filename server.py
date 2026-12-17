@@ -16,6 +16,7 @@ LAYERS = HERE / "layers"
 LAYERS.mkdir(exist_ok=True)
 CAPS = HERE / "captures"  # pictures saved only when someone presses Capture; on this Mac only
 CAPS.mkdir(exist_ok=True)
+TRAIN = None  # the training process, if one is running
 CAP = re.compile(r"^\d{8}-\d{6}(-\d+)?\.jpg$")
 SHEET = HERE / "data" / "worksheet.json"
 SHEET.parent.mkdir(exist_ok=True)
@@ -174,8 +175,10 @@ class H(BaseHTTPRequestHandler):
         if path == "/objects":  # the YOLO side program (yolo_sidecar.py), same Mac, memory only
             try:
                 pic = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("pic", [""])[0]
-                url = "http://127.0.0.1:8731/objects" + ("?pic=" + pic if CAP.match(pic) else "")
-                with urllib.request.urlopen(url, timeout=5 if pic else 1) as r:
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                ours = q.get("model", [""])[0] == "ours"
+                url = "http://127.0.0.1:8731/objects?" + urllib.parse.urlencode({**({"pic": pic} if CAP.match(pic) else {}), **({"model": "ours"} if ours else {})})
+                with urllib.request.urlopen(url, timeout=8 if (pic or ours) else 1) as r:
                     return self.send(200, r.read())
             except OSError:
                 return self.send(200, {"off": True})
@@ -188,6 +191,11 @@ class H(BaseHTTPRequestHandler):
         if path == "/labels":  # how many pictures have labels
             return self.send(200, {"pictures": len(list(CAPS.glob("*.txt"))),
                                    "boxes": sum(len(f.read_text().split("\n")) - 1 for f in CAPS.glob("*.txt"))})
+        if path == "/train":
+            f = HERE / "data" / "train.json"
+            st = json.loads(f.read_text()) if f.exists() else {"state": "none"}
+            st["model"] = (HERE / "models" / "lentils.pt").exists()
+            return self.send(200, st)
         if path == "/captures":
             return self.send(200, [f.name for f in sorted(CAPS.glob("*.jpg"), reverse=True)])
         m = re.match(r"^/captures/([^/]+)$", path)
@@ -215,6 +223,15 @@ class H(BaseHTTPRequestHandler):
         return self.send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
 
     def do_POST(self):
+        if self.path == "/train":  # train our lentil model from the labelled captures (train.py), one at a time
+            global TRAIN
+            if TRAIN and TRAIN.poll() is None:
+                return self.send(409, {"error": "already training"})
+            py = os.environ.get("GRAIN_LAB_YOLO_PYTHON", str(HERE / ".venv" / "bin" / "python"))
+            (HERE / "data").mkdir(exist_ok=True)
+            (HERE / "data" / "train.json").write_text(json.dumps({"state": "starting"}))
+            TRAIN = subprocess.Popen([py, str(HERE / "train.py")], cwd=HERE, stdout=open(HERE / "data" / "train.log", "w"), stderr=subprocess.STDOUT)
+            return self.send(200, {"started": True})
         if self.path == "/capture":
             jpg = CAM.frame
             if not jpg:

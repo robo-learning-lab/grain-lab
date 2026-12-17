@@ -32,15 +32,29 @@ CAPS = HERE / "captures"
 CAP = re.compile(r"^\d{8}-\d{6}(-\d+)?\.jpg$")
 
 
-def run_model(img):
+ours = {"m": None, "mtime": 0}
+OURS = HERE / "models" / "lentils.pt"
+
+
+def our_model():
+    """Our trained lentil model, reloaded when a new training finishes."""
+    if not OURS.exists():
+        return None
+    mt = OURS.stat().st_mtime
+    if ours["m"] is None or mt != ours["mtime"]:
+        ours["m"], ours["mtime"] = YOLO(str(OURS)), mt
+    return ours["m"]
+
+
+def run_model(img, m=None):
     t = time.time()
     with mlock:
-        r = model.predict(img, imgsz=640, conf=0.15, device=DEVICE, verbose=False)[0]
+        r = (m or model).predict(img, imgsz=640, conf=0.15, device=DEVICE, verbose=False)[0]
     objs = [{"name": r.names[int(c)], "conf": round(float(p), 2),
              "x": round(x0), "y": round(y0), "w": round(x1 - x0), "h": round(y1 - y0)}
             for (x0, y0, x1, y1), p, c in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), r.boxes.cls.tolist())]
     return {"objects": objs, "w": img.shape[1], "h": img.shape[0], "ms": round((time.time() - t) * 1000), "t": time.time(),
-            "model": answer["model"], "device": DEVICE, "classes": answer["classes"]}
+            "model": "our lentil model" if m else answer["model"], "device": DEVICE, "classes": len(r.names)}
 
 
 def read_stream():
@@ -90,9 +104,22 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         name = (q.get("pic") or [""])[0]
-        if name:  # a saved capture on this Mac
+        want_ours = (q.get("model") or [""])[0] == "ours"
+        m = None
+        if want_ours:
+            m = our_model()
+            if m is None:
+                out = {"error": "no trained model yet"}
+        if want_ours and m is None:
+            pass
+        elif name:  # a saved capture on this Mac
             img = cv2.imread(str(CAPS / name)) if CAP.match(name) and model is not None else None
-            out = run_model(img) if img is not None else {"error": "picture not found"}
+            out = run_model(img, m) if img is not None else {"error": "picture not found"}
+        elif m is not None:  # our model on the newest live frame
+            with lock:
+                jpg = latest["frame"]
+            img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR) if jpg else None
+            out = run_model(img, m) if img is not None else {"error": "no camera picture yet"}
         else:
             out = answer
         body = json.dumps(out).encode()
