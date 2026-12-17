@@ -358,7 +358,7 @@ async function askYolo() {
     const qs = new URLSearchParams(); if (still) qs.set("pic", still); if (useOurs) qs.set("model", "ours");
     const r = await (await fetch("/objects?" + qs)).json();
     yAns = r; yFor = key; redo();
-    const seen = (r.objects || []).filter(o => o.conf >= 0.25);
+    const seen = (r.objects || []).filter(o => o.conf >= minConf());
     if (r.off) { $("yList").innerHTML = '<li class="sub">YOLO is not running on this Mac. Start Grain Lab with ./start.sh.</li>'; }
     else {
       const byName = {}; seen.forEach(o => byName[o.name] = (byName[o.name] || 0) + 1);
@@ -371,13 +371,17 @@ async function askYolo() {
   } catch (e) { $("yList").innerHTML = '<li class="sub">YOLO did not answer.</li>'; }
   yBusy = false;
 }
+// Our AI: only answers it is fairly sure of, coloured like the labels, no text (too many small grains).
+const minConf = () => (useOurs ? 0.3 : 0.25);
 function drawYolo(g) {
   if (!yAns || !yAns.w) return; const d = devicePixelRatio, sx = layer.width / yAns.w, sy = layer.height / yAns.h;
-  (yAns.objects || []).filter(o => o.conf >= 0.25).forEach(o => {
-    g.strokeStyle = "#1e78d7"; g.lineWidth = 3 * d; g.strokeRect(o.x * sx, o.y * sy, o.w * sx, o.h * sy);
+  (yAns.objects || []).filter(o => o.conf >= minConf()).forEach(o => {
+    const col = useOurs ? (LCOL[LNAME.findIndex(n => n.toLowerCase() === o.name)] || "#1e78d7") : "#1e78d7";
+    g.strokeStyle = col; g.lineWidth = 3 * d; g.strokeRect(o.x * sx, o.y * sy, o.w * sx, o.h * sy);
+    if (useOurs) return;
     g.font = `800 ${14 * d}px ui-rounded, system-ui, sans-serif`;
     const t = `${o.name} ${Math.round(o.conf * 100)}%`, tw = g.measureText(t).width + 10 * d;
-    g.fillStyle = "#1e78d7"; g.fillRect(o.x * sx, Math.max(0, o.y * sy - 20 * d), tw, 20 * d);
+    g.fillStyle = col; g.fillRect(o.x * sx, Math.max(0, o.y * sy - 20 * d), tw, 20 * d);
     g.fillStyle = "#fff"; g.fillText(t, o.x * sx + 5 * d, Math.max(0, o.y * sy - 20 * d) + 15 * d);
   });
 }
@@ -574,7 +578,7 @@ $("capBtn").onclick = async () => {
 run();
 let labOn = false, teamTimer = null;
 window.Lab = {
-  enter() { labOn = true; project(); if (still) cam.src = "/captures/" + still; else cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
+  enter() { labOn = true; project(); trainPoll(); if (still) cam.src = "/captures/" + still; else cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
   leave() { labOn = false; cam.removeAttribute("src"); clearInterval(teamTimer); }
 };
 tick();
