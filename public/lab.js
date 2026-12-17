@@ -24,6 +24,7 @@ const $ = id => document.getElementById(id);
 const cam = $("cam"), layer = $("layer"), code = $("code");
 const W = 320; // analyse a small copy of the frame: fast, and enough for grains
 const work = document.createElement("canvas"), wctx = work.getContext("2d", {willReadFrequently: true});
+let last = null, still = null; // still = name of the captured picture being analysed, or null for live
 let mine = null, theirs = null, theirName = "", frames = 0, t0 = performance.now();
 
 code.value = localStorage.getItem("grainlab-code") || STARTER;
@@ -37,9 +38,10 @@ function friendly(e) {
   const m = /<anonymous>:(\d+)/.exec(e.stack || "");
   return (m ? "Line " + (Number(m[1]) - 2) + ": " : "") + e.message;
 }
+function okMsg() { if (mine) $("msg").innerHTML = '<span class="ok">Running your rules on the ' + (still ? "saved picture" : "live camera") + ".</span>"; }
 function run() {
   try { mine = compile(code.value); localStorage.setItem("grainlab-code", code.value);
-    $("msg").innerHTML = '<span class="ok">Running your rules on the live camera.</span>'; }
+    okMsg(); }
   catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
 }
 $("run").onclick = run;
@@ -101,7 +103,7 @@ function tick() {
   const now = performance.now(); if (now - (tick.last || 0) < 200) return; tick.last = now; // 5 times a second
   const h = Math.round(W * cam.naturalHeight / cam.naturalWidth);
   work.width = W; work.height = h; wctx.drawImage(cam, 0, 0, W, h);
-  const img = wctx.getImageData(0, 0, W, h);
+  const img = wctx.getImageData(0, 0, W, h); last = {img, h};
   layer.width = layer.clientWidth * devicePixelRatio; layer.height = layer.clientHeight * devicePixelRatio;
   const g = layer.getContext("2d"), sx = layer.width / W, sy = layer.height / h;
   g.clearRect(0, 0, layer.width, layer.height);
@@ -137,11 +139,11 @@ function tick() {
     } catch (e) { theirs = null; $("cmpCount").textContent = theirName + "'s layer has an error, so it is hidden."; }
   }
   $("cGood").textContent = counts.good; $("cBad").textContent = counts.bad; $("cQ").textContent = counts["?"];
-  frames++; if (now - t0 > 2000) { $("fps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + " checks a second"; frames = 0; t0 = now; }
+  frames++; if (now - t0 > 2000) { $("fps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + (still ? " checks a second (on the picture)" : " checks a second"); frames = 0; t0 = now; }
 }
 
 cam.onload = () => { $("wait").style.display = "none"; };
-cam.onerror = () => { if (!labOn) return; $("wait").style.display = "grid"; $("wait").textContent = "Camera not answering. Retrying…"; setTimeout(() => cam.src = "/stream.mjpg?" + Date.now(), 3000); };
+cam.onerror = () => { if (!labOn || still) return; $("wait").style.display = "grid"; $("wait").textContent = "Camera not answering. Retrying…"; setTimeout(() => cam.src = "/stream.mjpg?" + Date.now(), 3000); };
 
 function slug(s) { return s.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24); }
 $("save").onclick = async () => {
@@ -176,7 +178,7 @@ async function team() {
 async function camList() {
   const r = await (await fetch("/cameras")).json(), s = $("camSel");
   s.innerHTML = ""; r.cameras.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; o.selected = c.id === r.current; s.appendChild(o); });
-  const cur = r.cameras.find(c => c.id === r.current); $("camName").textContent = cur ? cur.name : "camera";
+  const cur = r.cameras.find(c => c.id === r.current); if (!still) $("camName").textContent = cur ? cur.name : "camera";
 }
 $("camSel").onchange = async e => {
   $("wait").style.display = "grid"; $("wait").textContent = "Switching camera…";
@@ -189,13 +191,42 @@ async function caps() {
   ul.innerHTML = list.length ? "" : '<li class="sub">None yet.</li>';
   list.forEach(n => {
     const li = document.createElement("li"), a = document.createElement("a"), im = document.createElement("img");
-    a.href = "/captures/" + n; a.target = "_blank"; im.src = "/captures/" + n; im.alt = "Capture"; im.loading = "lazy"; a.appendChild(im);
+    a.href = "#lab"; im.src = "/captures/" + n; im.alt = "Capture"; im.loading = "lazy"; a.appendChild(im);
+    a.title = "Run my rules on this picture"; if (n === still) li.className = "sel";
     const when = document.createElement("span"); when.textContent = n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6"); a.appendChild(when);
     const del = document.createElement("button"); del.textContent = "Delete";
-    del.onclick = async () => { await fetch("/captures/" + n, {method: "DELETE"}); caps(); };
+    a.onclick = e => { e.preventDefault(); usePicture(n, when.textContent); };
+    del.onclick = async () => { await fetch("/captures/" + n, {method: "DELETE"}); if (n === still) live(); else caps(); };
     li.append(a, del); ul.appendChild(li);
   });
 }
+function live() {
+  still = null; cam.src = "/stream.mjpg?" + Date.now();
+  $("modeLive").className = "on"; $("modePic").className = ""; $("camSel").disabled = false; okMsg(); camList(); caps();
+}
+let lastPic = null;
+function usePicture(n, when) {
+  still = n; lastPic = n; cam.src = "/captures/" + n;
+  $("modeLive").className = ""; $("modePic").className = "on pic"; $("camName").textContent = "captured " + when;
+  $("camSel").disabled = true; okMsg(); caps();
+}
+$("modeLive").onclick = () => { if (still) live(); };
+$("modePic").onclick = async () => {
+  if (still) return;
+  const list = await (await fetch("/captures")).json();
+  if (!list.length) { $("capMsg").textContent = "Capture a picture first."; setTimeout(() => $("capMsg").textContent = "", 2500); return; }
+  const n = lastPic && list.includes(lastPic) ? lastPic : list[0];
+  usePicture(n, n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6"));
+};
+// Point at the picture: show the numbers of the dot under the pointer (the same numbers your rules see).
+layer.addEventListener("pointermove", e => {
+  if (!last) return;
+  const r = layer.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * last.h);
+  if (x < 0 || y < 0 || x >= W || y >= last.h) return;
+  const i = (y * W + x) * 4, d = last.img.data, R = d[i], G = d[i+1], B = d[i+2];
+  $("probe").innerHTML = `<span class="chip" style="background:rgb(${R},${G},${B})"></span>r <b>${R}</b> g <b>${G}</b> b <b>${B}</b> · bright <b>${Math.round((R+G+B)/3)}</b>`;
+});
+layer.addEventListener("pointerleave", () => { $("probe").textContent = "Point at the picture to see its numbers"; });
 $("capBtn").onclick = async () => {
   const r = await fetch("/capture", {method: "POST"});
   $("capMsg").textContent = r.ok ? "Saved." : "No picture yet.";
@@ -204,7 +235,7 @@ $("capBtn").onclick = async () => {
 run();
 let labOn = false, teamTimer = null;
 window.Lab = {
-  enter() { labOn = true; cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
+  enter() { labOn = true; if (still) cam.src = "/captures/" + still; else cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
   leave() { labOn = false; cam.removeAttribute("src"); clearInterval(teamTimer); }
 };
 tick();

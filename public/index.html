@@ -110,7 +110,7 @@
     <h3>Captures <span class="sub" id="capMsg"></span></h3>
     <button class="go wide" id="capBtn">📸 Capture</button>
     <ul class="caps" id="capList"><li class="sub">None yet.</li></ul>
-    <p class="key">Saved on this Mac until you delete them. Never uploaded.</p>
+    <p class="key">Click a picture to run your rules on it. Saved on this Mac until you delete them. Never uploaded.</p>
    </div>
    <div class="panel">
     <h3>Save and compare</h3>
@@ -122,8 +122,9 @@
   </aside>
 
   <main class="center">
-   <div class="stagebar"><span class="n">2</span><span>The video</span><span class="live">● LIVE</span><span class="sub" id="camName">camera</span><span class="sub" id="fps" style="margin-left:auto"></span></div>
+   <div class="stagebar"><span class="n">2</span><span>The video</span><span class="seg" role="group" aria-label="What to analyse"><button id="modeLive" class="on">● Live</button><button id="modePic">🖼 Saved picture</button></span><span class="sub" id="camName">camera</span><span class="sub" id="fps" style="margin-left:auto"></span></div>
    <div class="stage big"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
+   <p class="probe" id="probe">Point at the picture to see its numbers</p>
    <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's rules (compare) · the number on each box matches the list on the right</p>
    <div class="panel rules">
     <div class="rulesbar"><h3><span class="n">3</span>Your rules</h3><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button><div class="msg" id="msg"></div></div>
