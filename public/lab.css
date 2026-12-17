@@ -150,3 +150,8 @@
 .lab2 .proj span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700}
 .lab2 .proj span.ok{background:#dff5e6}.lab2 .proj span.run{background:#e8eefc}
 .lab2{grid-template-rows:auto auto minmax(0,1fr)}
+.lab2 .plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.lab2 .plain b{margin-right:4px}
+.lab2 .code-wrap summary{cursor:pointer;font-weight:700;font-size:.85rem}
+.lab2 .code-wrap{display:flex;flex-direction:column;gap:8px}
+.lab2 .code-wrap[open]{gap:8px}

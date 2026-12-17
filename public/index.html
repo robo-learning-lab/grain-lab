@@ -138,12 +138,16 @@
      <span class="mut rules-only" id="areaMsg">Drag on the picture to check only part of it.</span><button class="btn sm" id="clearArea" hidden>Whole picture</button></div>
    </div>
    <details class="card rules rules-only">
-    <summary class="card-h">See the rules
-     <span class="sp"></span><button class="btn blue sm" id="run">▶ Run</button><button class="btn sm" id="reset">Start over</button></summary>
-    <div class="msg" id="msg"></div>
-    <p class="what" id="what">Press Run to try your rules.</p>
-    <textarea class="code" id="code" spellcheck="false"></textarea>
-    <div class="opts"><label><input type="checkbox" id="showBoxes" checked> Show boxes</label><label><input type="checkbox" id="showMask"> Show the dots Rule 1 picks</label></div>
+    <summary class="card-h">How the computer finds grains</summary>
+    <ol class="plain"><li><b>Dark dot?</b> A dot belongs to a grain if it is darker than the paper.</li>
+     <li><b>Big enough?</b> Touching dark dots make a group. A group bigger than a speck is a grain.</li>
+     <li><b>Look-alikes</b> Grains with the same colour and size go in the same group (step B).</li></ol>
+    <p class="what" id="what">…</p>
+    <details class="code-wrap"><summary class="mut">Show the code (for coders)</summary>
+     <div class="row3"><button class="btn blue sm" id="run">▶ Run</button><button class="btn sm" id="reset">Start over</button><span class="msg" id="msg"></span></div>
+     <textarea class="code" id="code" spellcheck="false"></textarea>
+     <div class="opts"><label><input type="checkbox" id="showBoxes" checked> Show boxes</label><label><input type="checkbox" id="showMask"> Show the dark dots</label></div>
+    </details>
    </details>
   </main>
 

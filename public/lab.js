@@ -41,7 +41,7 @@ function friendly(e) {
 }
 // A saved picture is checked once, and again only when something changes. Live video is checked 5 times a second.
 let dirty = true; const redo = () => { dirty = true; };
-function okMsg() { redo(); if (mine) $("msg").innerHTML = '<span class="ok">' + (still ? "Done: checked the saved picture." : "Checking the live camera 5 times a second.") + "</span>"; }
+function okMsg() { redo(); if (mine) $("msg").innerHTML = '<span class="ok">✓ Ran</span>'; }
 function run() {
   try { mine = compile(code.value); localStorage.setItem("grainlab-code", code.value);
     okMsg(); }
@@ -203,7 +203,7 @@ $("viewYolo").onclick = () => setView("yolo");
 $("viewRules").onclick = $("toRules").onclick = async () => {
   setView("rules");
   if (code.value === STARTER) {
-    const r = await fetch("/layers/plate-rules"); if (r.ok) { code.value = await r.text(); run(); $("msg").textContent = "Loaded the team's plate-rules."; }
+    const r = await fetch("/layers/plate-rules"); if (r.ok) { code.value = await r.text(); run(); $("msg").textContent = ""; }
   }
 };
 $("viewLabel").onclick = () => setView("label");
@@ -393,8 +393,8 @@ function tick() {
   else if (mine) {
     try {
       const res = findBoxes(mine, img, h);
-      $("what").textContent = !res.dots ? "Rule 1 picked 0 dots, so there is nothing to box yet. Change Rule 1."
-        : `Rule 1 picked ${res.dots} dots → ${res.groups} groups → Rule 2 kept ${res.boxes.length} → Rule 3 labelled them.`;
+      $("what").textContent = !res.dots ? "No dark dots found. Check the code."
+        : `Found ${res.dots} dark dots → ${res.boxes.length} grains.`;
       if ($("showMask").checked) {
         g.fillStyle = "rgba(255,230,0,.55)";
         for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);
