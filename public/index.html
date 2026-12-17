@@ -99,12 +99,13 @@
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
  <div class="lab2 yolo" id="wsLab">
+  <div class="proj" id="proj"><b>📁 Project: Lentil sorter</b><span id="pPics">…</span><span id="pLab"></span><span id="pAI"></span></div>
   <nav class="stepper" aria-label="Steps">
    <span class="st done"><i>📸</i>Take a picture</span><span class="ln"></span>
    <button class="st on" id="viewYolo"><i>A</i>What the AI sees</button><span class="ln"></span>
    <button class="st" id="viewRules"><i>B</i>Find and group</button><span class="ln"></span>
    <button class="st" id="viewLabel"><i>C</i>Fix labels and save</button><span class="ln"></span>
-   <button class="st" id="viewTrain"><i>D</i>Train our AI</button>
+   <button class="st" id="viewTrain"><i>D</i>All pictures + train</button>
    <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
   </nav>
 
@@ -129,6 +130,7 @@
   </aside>
 
   <main class="col mid">
+   <div class="gallery train-only" id="gallery"></div>
    <div class="viewer">
     <div class="vbar"><b id="camName">camera</b><span class="mut" id="fps" hidden></span></div>
     <div class="vbox"><div class="stage" id="stage"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Camera picture"><canvas id="layer"></canvas></div></div>

@@ -138,3 +138,15 @@
 .lab2 .bar{height:16px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
 .lab2 .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
 .lab2 .seg2 button[data-m]{font-size:.82rem}
+.lab2.train .viewer{display:none}
+.lab2 .gallery{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start;padding:2px 4px 8px}
+.lab2 .gal{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.lab2 .gal:hover{transform:translateY(-2px)}
+.lab2 .gal canvas{width:100%;aspect-ratio:16/9;border-radius:9px;display:block;background:#111}
+.lab2 .gal .cap{display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:700;flex-wrap:wrap}
+.lab2 .gal .cap .pill{border-radius:999px;padding:1px 8px;color:#fff;font-size:.74rem}
+.lab2 .gal.none{opacity:.6;border-style:dashed}
+.lab2 .proj{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.95rem}
+.lab2 .proj span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700}
+.lab2 .proj span.ok{background:#dff5e6}.lab2 .proj span.run{background:#e8eefc}
+.lab2{grid-template-rows:auto auto minmax(0,1fr)}

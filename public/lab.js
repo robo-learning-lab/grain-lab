@@ -192,7 +192,7 @@ function setView(v) {
   redo();
   if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Pictures first."; return; }
   view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label"); $("wsLab").classList.toggle("train", v === "train");
-  $("viewTrain").classList.toggle("on", v === "train"); if (v === "train") trainPoll();
+  $("viewTrain").classList.toggle("on", v === "train"); if (v === "train") { trainPoll(); gallery(); }
   $("viewLabel").classList.toggle("on", v === "label");
   if (v === "label") lLoad = loadLabels();
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
@@ -227,6 +227,38 @@ async function trainPoll() {
   $("tTry").hidden = !st.model || run;
   clearTimeout(tTimer); if (run && view === "train") tTimer = setTimeout(trainPoll, 2000);
 }
+// One project: how far along it is (pictures, labels, our AI).
+async function project() {
+  const [caps, lab, tr] = await Promise.all([fetch("/captures").then(r => r.json()), fetch("/labels").then(r => r.json()), fetch("/train").then(r => r.json())]);
+  $("pPics").textContent = `📸 ${caps.length} pictures`;
+  $("pLab").textContent = `🏷 ${lab.pictures} labelled`; $("pLab").className = lab.pictures && lab.pictures >= caps.length ? "ok" : "";
+  const run = tr.state === "running" || tr.state === "starting";
+  $("pAI").textContent = run ? `🧠 training ${tr.of ? Math.round(100 * tr.epoch / tr.of) : 0}%` : tr.model ? "🧠 our AI is trained" : "🧠 not trained yet";
+  $("pAI").className = run ? "run" : tr.model ? "ok" : "";
+}
+setInterval(() => { if (labOn) project(); }, 5000);
+
+// D: every picture with its labels drawn on it, side by side. Click one to fix it in C.
+async function gallery() {
+  const g = $("gallery"), names = await (await fetch("/captures")).json();
+  g.innerHTML = names.length ? "" : '<p class="mut">No pictures yet. Press Capture.</p>';
+  for (const n of names) {
+    const card = document.createElement("div"); card.className = "gal";
+    const cv = document.createElement("canvas"); cv.width = 480; cv.height = 270;
+    const cap = document.createElement("div"); cap.className = "cap";
+    card.append(cv, cap); g.appendChild(card);
+    const [txt, im] = await Promise.all([fetch("/labels/" + n).then(r => r.text()), new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = "/captures/" + n; })]);
+    const c = cv.getContext("2d"); c.drawImage(im, 0, 0, 480, 270);
+    const k = [0, 0, 0]; c.lineWidth = 2;
+    txt.split("\n").filter(Boolean).forEach(r => { const [ci, cx, cy, w, h] = r.split(" ").map(Number); k[ci]++;
+      c.strokeStyle = LCOL[ci]; c.strokeRect((cx - w / 2) * 480, (cy - h / 2) * 270, w * 480, h * 270); });
+    const when = n.slice(9, 11) + ":" + n.slice(11, 13) + ":" + n.slice(13, 15);
+    if (!txt.trim()) { card.classList.add("none"); cap.innerHTML = `<span>${when}</span><span class="mut">no labels yet</span>`; }
+    else cap.innerHTML = `<span>${when}</span>` + LNAME.map((nm, i) => k[i] ? `<span class="pill" style="background:${LCOL[i]}">${k[i]} ${nm.toLowerCase()}${k[i] > 1 && i !== 2 ? "s" : ""}</span>` : "").join("");
+    card.onclick = () => { usePicture(n, when); setTimeout(() => setView("label"), 50); };
+  }
+}
+
 // Label every picture that has no labels yet, with our rules + the group names from step B.
 $("tAuto").onclick = async () => {
   const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
@@ -239,7 +271,8 @@ $("tAuto").onclick = async () => {
     work.width = W; work.height = h; wctx.drawImage(im, 0, 0, W, h);
     const boxes = groupAndSplit(findBoxes(mine, wctx.getImageData(0, 0, W, h), h).boxes);
     const f = v => Math.min(1, Math.max(0, v)).toFixed(5);
-    const rows = boxes.filter(b => map[cNames[b.cl]] !== undefined).map(b => {
+    // skip anything touching the picture's edge (table edges, half-seen grains)
+    const rows = boxes.filter(b => map[cNames[b.cl]] !== undefined && b.x > 1 && b.y > 1 && b.x + b.w < W - 2 && b.y + b.h < h - 2).map(b => {
       const x0 = (b.x - 1) / W, y0 = (b.y - 1) / h, x1 = (b.x + b.w + 1) / W, y1 = (b.y + b.h + 1) / h;
       return `${map[cNames[b.cl]]} ${f((x0 + x1) / 2)} ${f((y0 + y1) / 2)} ${f(x1 - x0)} ${f(y1 - y0)}`;
     });
@@ -247,7 +280,7 @@ $("tAuto").onclick = async () => {
     done++; $("tMsg").textContent = `Labelling… ${done} done`;
   }
   $("tMsg").textContent = `Labelled ${done} new picture${done === 1 ? "" : "s"} (${skipped} already had labels). Check a few in C, then train.`;
-  redo(); trainPoll();
+  redo(); trainPoll(); gallery();
 };
 $("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTimeout(trainPoll, 800); };
 $("tTry").onclick = () => { setView("yolo"); $("mOurs").disabled = false; $("mOurs").click(); };
@@ -522,7 +555,7 @@ $("capBtn").onclick = async () => {
 run();
 let labOn = false, teamTimer = null;
 window.Lab = {
-  enter() { labOn = true; if (still) cam.src = "/captures/" + still; else cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
+  enter() { labOn = true; project(); if (still) cam.src = "/captures/" + still; else cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
   leave() { labOn = false; cam.removeAttribute("src"); clearInterval(teamTimer); }
 };
 tick();
