@@ -136,6 +136,13 @@ function cluster(boxes, k) {
   const order = cs.map((c, i) => [c[2], i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   return who.map(w => order.indexOf(w));
 }
+function groupAndSplit(boxes) {
+  const cl0 = cluster(boxes, K); boxes.forEach((b, i) => { b.cl = cl0[i]; });
+  const typ = {};
+  for (let k = 0; k < K; k++) { const z = boxes.filter(b => b.cl === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
+  boxes.forEach(b => { b.est = b.size > 2.5 * typ[b.cl] ? Math.round(b.size / typ[b.cl]) : 1; });
+  return boxes.flatMap(b => b.est > 1 && b.est <= 60 ? splitGroup(b, b.est).map(x => Object.assign(x, {cl: b.cl})) : [b]);
+}
 function showClusters(boxes, src, h) {
   const n = Array(K).fill(0); boxes.forEach(b => n[b.cl]++);
   const key = K + ":" + n.join(",");
@@ -220,6 +227,28 @@ async function trainPoll() {
   $("tTry").hidden = !st.model || run;
   clearTimeout(tTimer); if (run && view === "train") tTimer = setTimeout(trainPoll, 2000);
 }
+// Label every picture that has no labels yet, with our rules + the group names from step B.
+$("tAuto").onclick = async () => {
+  const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
+  if (!mine || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in B and name the groups (Lentil, Peanut)."; return; }
+  const names = await (await fetch("/captures")).json(); let done = 0, skipped = 0;
+  for (const n of names) {
+    if ((await (await fetch("/labels/" + n)).text()).trim()) { skipped++; continue; }
+    const im = new Image(); im.src = "/captures/" + n; await im.decode();
+    const h = Math.round(W * im.naturalHeight / im.naturalWidth);
+    work.width = W; work.height = h; wctx.drawImage(im, 0, 0, W, h);
+    const boxes = groupAndSplit(findBoxes(mine, wctx.getImageData(0, 0, W, h), h).boxes);
+    const f = v => Math.min(1, Math.max(0, v)).toFixed(5);
+    const rows = boxes.filter(b => map[cNames[b.cl]] !== undefined).map(b => {
+      const x0 = (b.x - 1) / W, y0 = (b.y - 1) / h, x1 = (b.x + b.w + 1) / W, y1 = (b.y + b.h + 1) / h;
+      return `${map[cNames[b.cl]]} ${f((x0 + x1) / 2)} ${f((y0 + y1) / 2)} ${f(x1 - x0)} ${f(y1 - y0)}`;
+    });
+    await fetch("/labels/" + n, {method: "PUT", body: rows.join("\n")});
+    done++; $("tMsg").textContent = `Labelling… ${done} done`;
+  }
+  $("tMsg").textContent = `Labelled ${done} new picture${done === 1 ? "" : "s"} (${skipped} already had labels). Check a few in C, then train.`;
+  redo(); trainPoll();
+};
 $("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTimeout(trainPoll, 800); };
 $("tTry").onclick = () => { setView("yolo"); $("mOurs").disabled = false; $("mOurs").click(); };
 $("toLabel").onclick = async () => { setView("label"); await lLoad; if (!labels.length) $("lFill").click(); };

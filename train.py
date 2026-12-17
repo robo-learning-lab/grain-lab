@@ -16,7 +16,7 @@ CAPS, DATA, MODELS = HERE / "captures", HERE / "data", HERE / "models"
 SET = DATA / "lentil-set"
 STATUS = DATA / "train.json"
 NAMES = ["lentil", "peanut", "bad lentil"]
-EPOCHS = int(os.environ.get("GRAIN_LAB_EPOCHS", "40"))
+EPOCHS = int(os.environ.get("GRAIN_LAB_EPOCHS", "150"))
 
 
 def status(**kw):
