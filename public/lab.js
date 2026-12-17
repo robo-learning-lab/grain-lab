@@ -119,10 +119,10 @@ let K = 2, cNames = [], lastCl = null;
 function cluster(boxes, k) {
   if (boxes.length < k) return boxes.map((_, i) => i);
   const raw = boxes.map(b => [b.avg.r - b.avg.g, (b.avg.r + b.avg.g + b.avg.b) / 3, Math.log(b.size)]);
-  const f = raw.map(v => v.slice());
+  const f = raw.map(v => v.slice()), ms = [], sds = [];
   for (let q = 0; q < 3; q++) {
     const m = raw.reduce((s, v) => s + v[q], 0) / raw.length, sd = Math.sqrt(raw.reduce((s, v) => s + (v[q] - m) ** 2, 0) / raw.length) || 1;
-    f.forEach(v => { v[q] = (v[q] - m) / sd; });
+    ms.push(m); sds.push(sd); f.forEach(v => { v[q] = (v[q] - m) / sd; });
   }
   const d2 = (a, c) => a.reduce((s, v, i) => s + (v - c[i]) ** 2, 0);
   const cs = [f.reduce((m, v) => (v[2] < m[2] ? v : m)).slice()]; // start from the smallest grain
@@ -134,10 +134,25 @@ function cluster(boxes, k) {
   }
   // stable order: smallest grains first
   const order = cs.map((c, i) => [c[2], i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  lastFit = {m: ms, sd: sds, cs: order.map(i => cs[i].slice())};
   return who.map(w => order.indexOf(w));
 }
-function groupAndSplit(boxes) {
-  const cl0 = cluster(boxes, K); boxes.forEach((b, i) => { b.cl = cl0[i]; });
+// Put each grain in the nearest group from the picture where the team named the groups.
+let lastFit = null, namedFit = null;
+// The group names stay for every picture, also after a reload.
+try { const g = JSON.parse(localStorage.getItem("grainGroups") || "null"); if (g) { namedFit = g.fit; cNames = g.names; K = g.fit.cs.length; } } catch (e) {}
+const saveGroups = () => localStorage.setItem("grainGroups", JSON.stringify({fit: namedFit, names: cNames}));
+function assignFit(boxes, fit) {
+  return boxes.map(b => {
+    const v = [b.avg.r - b.avg.g, (b.avg.r + b.avg.g + b.avg.b) / 3, Math.log(b.size)].map((x, q) => (x - fit.m[q]) / fit.sd[q]);
+    let m = 0, md = 1e9; fit.cs.forEach((c, i) => { const d = c.reduce((s, cv, q) => s + (v[q] - cv) ** 2, 0); if (d < md) { md = d; m = i; } });
+    return m;
+  });
+}
+// Leave out anything touching the picture's edge (table edges, half-seen grains).
+const inner = (boxes, h) => boxes.filter(b => b.x > 1 && b.y > 1 && b.x + b.w < W - 2 && b.y + b.h < h - 2);
+function groupAndSplit(boxes, fit) {
+  const cl0 = fit ? assignFit(boxes, fit) : cluster(boxes, K); boxes.forEach((b, i) => { b.cl = cl0[i]; });
   const typ = {};
   for (let k = 0; k < K; k++) { const z = boxes.filter(b => b.cl === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
   boxes.forEach(b => { b.est = b.size > 2.5 * typ[b.cl] ? Math.round(b.size / typ[b.cl]) : 1; });
@@ -151,7 +166,7 @@ function showClusters(boxes, src, h) {
     $("clList").innerHTML = n.map((cnt, i) => `<div class="grp" style="--c:${CLC[i]}"><div class="top"><span class="sw"></span>Group ${i + 1}<span class="mut">${cnt} grains</span></div>
       <div class="thumbs" id="th${i}"></div>
       <select data-i="${i}"><option value="">Name this group…</option><option>Lentil</option><option>Peanut</option><option>Bad lentil</option><option>Not a grain</option></select></div>`).join("");
-    $("clList").querySelectorAll("select").forEach(sel => { sel.value = cNames[+sel.dataset.i] || ""; sel.onchange = () => { cNames[+sel.dataset.i] = sel.value; redo(); }; });
+    $("clList").querySelectorAll("select").forEach(sel => { sel.value = cNames[+sel.dataset.i] || ""; sel.onchange = () => { cNames[+sel.dataset.i] = sel.value; namedFit = lastFit; saveGroups(); redo(); }; });
     for (let i = 0; i < K; i++) {
       const th = $("th" + i);
       boxes.filter(b => b.cl === i).sort((a, b) => b.size - a.size).slice(0, 5).forEach(b => {
@@ -163,8 +178,9 @@ function showClusters(boxes, src, h) {
     }
   }
 }
+document.querySelectorAll("#kSeg button").forEach(b => b.classList.toggle("on", +b.dataset.k === K));
 document.querySelectorAll("#kSeg button").forEach(b => b.onclick = () => {
-  K = +b.dataset.k; cNames = []; lastCl = null; document.querySelectorAll("#kSeg button").forEach(x => x.classList.toggle("on", x === b)); redo();
+  K = +b.dataset.k; cNames = []; namedFit = null; localStorage.removeItem("grainGroups"); lastCl = null; document.querySelectorAll("#kSeg button").forEach(x => x.classList.toggle("on", x === b)); redo();
 });
 
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
@@ -216,8 +232,10 @@ document.querySelectorAll("#mSeg button").forEach(b => b.onclick = () => {
 async function trainPoll() {
   const [st, lab] = await Promise.all([(await fetch("/train")).json(), (await fetch("/labels")).json()]);
   $("mOurs").disabled = !st.model;
-  $("tHave").textContent = `${lab.pictures} labelled picture${lab.pictures === 1 ? "" : "s"}, ${lab.boxes} boxes. ` + (lab.pictures < 10 ? "More pictures make a smarter AI (aim for 20)." : "Good amount.");
   const run = st.state === "running" || st.state === "starting";
+  $("tHave").textContent = `${lab.pictures} picture${lab.pictures === 1 ? "" : "s"} with labels (${lab.boxes} grains). ` + (lab.pictures < 10 ? "Aim for 20 pictures." : run ? "" : "Ready to train.");
+  $("tGo").textContent = run ? `🧠 Training… ${st.of ? Math.round(100 * st.epoch / st.of) : 0}% done` : st.model ? "🧠 Train again" : "🧠 Start training";
+  $("tBarW").hidden = !run;
   $("tGo").disabled = run || !lab.pictures;
   $("tBar").style.width = st.of ? Math.round(100 * st.epoch / st.of) + "%" : (st.state === "done" ? "100%" : "0");
   $("tMsg").textContent = run ? `Training… round ${st.epoch || 0} of ${st.of || "?"}. It looks at every picture each round.`
@@ -262,17 +280,17 @@ async function gallery() {
 // Label every picture that has no labels yet, with our rules + the group names from step B.
 $("tAuto").onclick = async () => {
   const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
-  if (!mine || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in B and name the groups (Lentil, Peanut)."; return; }
+  if (!mine || !namedFit || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in B and name the groups (Lentil, Peanut)."; return; }
   const names = await (await fetch("/captures")).json(); let done = 0, skipped = 0;
   for (const n of names) {
     if ((await (await fetch("/labels/" + n)).text()).trim()) { skipped++; continue; }
     const im = new Image(); im.src = "/captures/" + n; await im.decode();
     const h = Math.round(W * im.naturalHeight / im.naturalWidth);
     work.width = W; work.height = h; wctx.drawImage(im, 0, 0, W, h);
-    const boxes = groupAndSplit(findBoxes(mine, wctx.getImageData(0, 0, W, h), h).boxes);
+    const boxes = groupAndSplit(inner(findBoxes(mine, wctx.getImageData(0, 0, W, h), h).boxes, h), namedFit);
     const f = v => Math.min(1, Math.max(0, v)).toFixed(5);
     // skip anything touching the picture's edge (table edges, half-seen grains)
-    const rows = boxes.filter(b => map[cNames[b.cl]] !== undefined && b.x > 1 && b.y > 1 && b.x + b.w < W - 2 && b.y + b.h < h - 2).map(b => {
+    const rows = boxes.filter(b => map[cNames[b.cl]] !== undefined).map(b => {
       const x0 = (b.x - 1) / W, y0 = (b.y - 1) / h, x1 = (b.x + b.w + 1) / W, y1 = (b.y + b.h + 1) / h;
       return `${map[cNames[b.cl]]} ${f((x0 + x1) / 2)} ${f((y0 + y1) / 2)} ${f(x1 - x0)} ${f(y1 - y0)}`;
     });
@@ -305,7 +323,7 @@ async function loadLabels() {
   redo(); labels = []; lDirty = false;
   const txt = await (await fetch("/labels/" + still)).text();
   txt.split("\n").filter(Boolean).forEach(r => { const [c, cx, cy, w, h] = r.split(" ").map(Number); labels.push({c, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}); });
-  lShow(); lTotal(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or start with Fill from our rules.";
+  lShow(); lTotal(); redo(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or start with Fill from our rules.";
 }
 $("lFill").onclick = () => {
   if (!lastRule.length) { $("lMsg").textContent = "Run our rules first (step B), then come back."; return; }
@@ -399,9 +417,10 @@ function tick() {
         g.fillStyle = "rgba(255,230,0,.55)";
         for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);
       }
-      res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+      res.boxes = inner(res.boxes, h).sort((a, b) => (a.y - b.y) || (a.x - b.x));
       // 1. group look-alikes; 2. split touching grains using their own group's typical size
-      const cl0 = cluster(res.boxes, K); res.boxes.forEach((b, i) => { b.cl = cl0[i]; });
+      const cl0 = namedFit ? (lastFit = namedFit, assignFit(res.boxes, namedFit)) : cluster(res.boxes, K);
+      res.boxes.forEach((b, i) => { b.cl = cl0[i]; });
       const typ = {};
       for (let k = 0; k < K; k++) { const z = res.boxes.filter(b => b.cl === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
       const typical = typ[0];
