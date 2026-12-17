@@ -155,3 +155,29 @@
 .lab2 .code-wrap summary{cursor:pointer;font-weight:700;font-size:.85rem}
 .lab2 .code-wrap{display:flex;flex-direction:column;gap:8px}
 .lab2 .code-wrap[open]{gap:8px}
+
+/* Stitch layout (project 10640251108773947809): two columns, filmstrip under the picture, one primary button per step */
+.lab2{grid-template-columns:minmax(0,1fr) 360px}
+.lab2 .film{display:flex;gap:10px;align-items:stretch;background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px;overflow-x:auto;flex:0 0 auto}
+.lab2 .film .tile{flex:0 0 108px;height:70px;border:2.5px solid var(--ink);border-radius:12px;background:var(--cream);font:700 .8rem/1.1 inherit;font-family:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 var(--ink)}
+.lab2 .film .tile b{font-size:1.2rem;line-height:1}
+.lab2 .film .tile.on{background:var(--blue);color:#fff}
+.lab2 .film .tile .mut{font-size:.7rem}
+.lab2 .film .caps{display:flex;gap:10px;list-style:none;margin:0;padding:0}
+.lab2 .film .caps li{position:relative;flex:0 0 124px;display:block;font-size:.7rem}
+.lab2 .film .caps li img{width:124px;height:70px;object-fit:cover;border-radius:12px;border:2.5px solid var(--ink);margin:0;display:block}
+.lab2 .film .caps li.sel img{outline:3.5px solid var(--blue);outline-offset:2px}
+.lab2 .film .caps li a span{display:none}
+.lab2 .film .caps .cnt{position:absolute;right:5px;bottom:5px;font-style:normal;background:var(--ink);color:#fff;border-radius:999px;padding:0 7px;font-size:.72rem;font-weight:800;border:1.5px solid #fff}
+.lab2 .film .caps .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--ink);background:#fff;color:var(--ink);font:800 .9rem/1 inherit;font-family:inherit;opacity:0;transition:opacity .15s;cursor:pointer}
+.lab2 .film .caps li:hover .x{opacity:1}
+.lab2.train .film{display:none}
+.lab2 .camrow{gap:8px}.lab2 .camrow select{flex:1}
+.lab2 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.lab2 .chips button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:3px 12px;font:700 .85rem inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.lab2 .chips button.on[data-n="Lentil"]{background:#2fbf55;color:#fff}
+.lab2 .chips button.on[data-n="Peanut"]{background:#a0522d;color:#fff}
+.lab2 .chips button.on[data-n="Bad lentil"]{background:#f42324;color:#fff}
+.lab2 .chips button.on[data-n="Not a grain"]{background:var(--ink);color:#fff}
+@media (max-width:1100px){.lab2{grid-template-columns:1fr}}
+.lab2 .film .caps{flex:0 0 auto}

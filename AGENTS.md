@@ -12,3 +12,7 @@ Read README.md first. This is a kids' learning tool, so the kids do the thinking
 - External disks (SD cards, card readers): never read them directly from the Mac. Use a background subprocess with a hard timeout; on timeout, report and stop.
 - Pictures are saved only when someone presses 📸 Capture, only on this Mac (captures/, never committed), and stay until someone deletes them. Never uploaded anywhere (owner, 16 Dec 2026).
 - External cameras only (Wyze on Wi-Fi, USB cameras like a Logitech). Built-in laptop cameras and phone cameras are left out (owner, 16 Dec 2026).
+
+## Lab tab design (Stitch)
+
+The Lab tab layout follows Stitch project "Grain Lab — Lab tab (Twirbo)", id 10640251108773947809, screen bac12db2769a450f8d54a9e97c5d9c11: numbered steps 1-4, one big picture, a filmstrip of pictures underneath (label counts, + Take picture, Live camera), name chips for groups, one blue button per step. Twirbo look (public/lab.css). Use its layout only; its photo and numbers are made up.

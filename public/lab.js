@@ -163,10 +163,13 @@ function showClusters(boxes, src, h) {
   const key = K + ":" + n.join(",");
   if (lastCl !== key) {
     lastCl = key;
-    $("clList").innerHTML = n.map((cnt, i) => `<div class="grp" style="--c:${CLC[i]}"><div class="top"><span class="sw"></span>Group ${i + 1}<span class="mut">${cnt} grains</span></div>
+    $("clList").innerHTML = n.map((cnt, i) => `<div class="grp" style="--c:${CLC[i]}"><div class="top"><span class="sw"></span>Group ${i + 1}<span class="mut">${cnt} grain${cnt === 1 ? "" : "s"}</span></div>
       <div class="thumbs" id="th${i}"></div>
-      <select data-i="${i}"><option value="">Name this group…</option><option>Lentil</option><option>Peanut</option><option>Bad lentil</option><option>Not a grain</option></select></div>`).join("");
-    $("clList").querySelectorAll("select").forEach(sel => { sel.value = cNames[+sel.dataset.i] || ""; sel.onchange = () => { cNames[+sel.dataset.i] = sel.value; namedFit = lastFit; saveGroups(); redo(); }; });
+      <div class="chips" data-i="${i}">${["Lentil", "Peanut", "Bad lentil", "Not a grain"].map(nm => `<button data-n="${nm}">${nm}</button>`).join("")}</div></div>`).join("");
+    $("clList").querySelectorAll(".chips").forEach(ch => {
+      const i = +ch.dataset.i, mark = () => ch.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.n === cNames[i]));
+      mark(); ch.querySelectorAll("button").forEach(b => b.onclick = () => { cNames[i] = b.dataset.n; namedFit = lastFit; saveGroups(); mark(); redo(); });
+    });
     for (let i = 0; i < K; i++) {
       const th = $("th" + i);
       boxes.filter(b => b.cl === i).sort((a, b) => b.size - a.size).slice(0, 5).forEach(b => {
@@ -280,7 +283,7 @@ async function gallery() {
 // Label every picture that has no labels yet, with our rules + the group names from step B.
 $("tAuto").onclick = async () => {
   const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
-  if (!mine || !namedFit || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in B and name the groups (Lentil, Peanut)."; return; }
+  if (!mine || !namedFit || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in step 2 and name the groups (Lentil, Peanut)."; return; }
   const names = await (await fetch("/captures")).json(); let done = 0, skipped = 0;
   for (const n of names) {
     if ((await (await fetch("/labels/" + n)).text()).trim()) { skipped++; continue; }
@@ -297,7 +300,7 @@ $("tAuto").onclick = async () => {
     await fetch("/labels/" + n, {method: "PUT", body: rows.join("\n")});
     done++; $("tMsg").textContent = `Labelling… ${done} done`;
   }
-  $("tMsg").textContent = `Labelled ${done} new picture${done === 1 ? "" : "s"} (${skipped} already had labels). Check a few in C, then train.`;
+  $("tMsg").textContent = `Labelled ${done} new picture${done === 1 ? "" : "s"} (${skipped} already had labels). Check a few in step 3, then train.`;
   redo(); trainPoll(); gallery();
 };
 $("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTimeout(trainPoll, 800); };
@@ -326,7 +329,7 @@ async function loadLabels() {
   lShow(); lTotal(); redo(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or start with Fill from our rules.";
 }
 $("lFill").onclick = () => {
-  if (!lastRule.length) { $("lMsg").textContent = "Run our rules first (step B), then come back."; return; }
+  if (!lastRule.length) { $("lMsg").textContent = "Name the groups in step 2 first, then come back."; return; }
   const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
   const named = cNames.some(Boolean);
   labels = lastRule.filter(b => !named || map[cNames[b.cl]] !== undefined)
@@ -509,13 +512,15 @@ $("camSel").onchange = async e => {
 // Captures: saved on this Mac only when someone presses the button; delete removes the file.
 async function caps() {
   const list = await (await fetch("/captures")).json(), ul = $("capList");
-  ul.innerHTML = list.length ? "" : '<li class="sub">None yet.</li>';
-  list.forEach(n => {
+  ul.innerHTML = list.length ? "" : '<li class="sub">No pictures yet.</li>';
+  list.forEach(async n => {
     const li = document.createElement("li"), a = document.createElement("a"), im = document.createElement("img");
     a.href = "#lab"; im.src = "/captures/" + n; im.alt = "Capture"; im.loading = "lazy"; a.appendChild(im);
     a.title = "Run my rules on this picture"; if (n === still) li.className = "sel";
     const when = document.createElement("span"); when.textContent = n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6"); a.appendChild(when);
-    const del = document.createElement("button"); del.textContent = "Delete";
+    const del = document.createElement("button"); del.className = "x"; del.textContent = "×"; del.title = "Delete this picture";
+    const cnt = document.createElement("i"); cnt.className = "cnt"; a.appendChild(cnt);
+    fetch("/labels/" + n).then(r => r.text()).then(t => { const k = t.split("\n").filter(Boolean).length; cnt.textContent = k || ""; cnt.hidden = !k; });
     a.onclick = e => { e.preventDefault(); usePicture(n, when.textContent); };
     del.onclick = async () => { await fetch("/captures/" + n, {method: "DELETE"}); if (n === still) live(); else caps(); };
     li.append(a, del); ul.appendChild(li);
@@ -523,14 +528,14 @@ async function caps() {
 }
 function live() {
   still = null; cam.src = "/stream.mjpg?" + Date.now();
-  $("modeLive").className = "on"; $("modePic").className = ""; $("camSel").disabled = false; okMsg(); camList(); caps();
+  $("modeLive").classList.add("on"); $("camSel").disabled = false; okMsg(); camList(); caps();
 }
 let lastPic = null;
 function usePicture(n, when) {
   yAns = null; yFor = null; setTimeout(() => { if (view === "label") loadLabels(); }, 0);
   if (view !== "label") setTimeout(() => setView("yolo"), 0);
   still = n; lastPic = n; cam.src = "/captures/" + n;
-  $("modeLive").className = ""; $("modePic").className = "on pic"; $("camName").textContent = "captured " + when;
+  $("modeLive").classList.remove("on"); $("camName").textContent = "captured " + when;
   $("camSel").disabled = true; okMsg(); caps();
 }
 $("modeLive").onclick = () => { if (still) live(); };
