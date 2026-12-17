@@ -61,9 +61,13 @@ code.addEventListener("keydown", e => {
 });
 
 // Group the picked pixels into boxes (the hard part is done for you).
+let area = null; // {x0,y0,x1,y1} in 0..1 of the picture; null = whole picture
 function findBoxes(rules, img, h) {
   const d = img.data, n = W * h, picked = new Uint8Array(n);
+  const ax0 = area ? area.x0 * W : 0, ax1 = area ? area.x1 * W : W, ay0 = area ? area.y0 * h : 0, ay1 = area ? area.y1 * h : h;
   for (let i = 0; i < n; i++) {
+    const px = i % W, py = (i / W) | 0;
+    if (px < ax0 || px >= ax1 || py < ay0 || py >= ay1) continue;
     const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
     if (rules.isGrain({r, g, b, bright: Math.round((r + g + b) / 3)})) picked[i] = 1;
   }
@@ -91,12 +95,21 @@ function findBoxes(rules, img, h) {
 
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
 const NAME = {good: "good", bad: "bad", "?": "not sure"};
+function groups(boxes, typical) {
+  const g = {good: [0, 0], bad: [0, 0], "?": [0, 0]}; let cl = 0, inCl = 0;
+  boxes.forEach(b => { g[b.label][0]++; g[b.label][1] += b.est; if (b.est > 1) { cl++; inCl += b.est; } });
+  const total = boxes.reduce((n, b) => n + b.est, 0);
+  $("gList").innerHTML =
+    ["good", "bad", "?"].map(k => `<li><span class="pill" style="background:${COL[k]}">${NAME[k]}</span><b>${g[k][0]}</b> boxes · about <b>${g[k][1]}</b> grains</li>`).join("") +
+    `<li><span class="pill" style="background:#7b3fbf">clusters</span><b>${cl}</b> touching groups · about <b>${inCl}</b> grains inside</li>` +
+    `<li class="tot">About <b>${total}</b> grains in all <span class="sub">(a typical grain is ${typical} dots)</span></li>`;
+}
 function foundList(boxes) {
   const tb = $("fList");
   $("fCount").textContent = boxes.length ? boxes.length + (boxes.length === 1 ? " grain" : " grains") : "";
-  if (!boxes.length) { tb.innerHTML = '<tr><td colspan="4" class="sub">Nothing found. Check Rule 1 with "Show the pixels Rule 1 picks".</td></tr>'; return; }
+  if (!boxes.length) { $("gList").innerHTML = ""; tb.innerHTML = '<tr><td colspan="4" class="sub">Nothing found. Check Rule 1 with "Show the pixels Rule 1 picks".</td></tr>'; return; }
   tb.innerHTML = boxes.slice(0, 60).map((b, i) => `<tr><td><b>${i + 1}</b></td><td><span class="pill" style="background:${COL[b.label]}">${NAME[b.label]}</span></td>` +
-    `<td>${b.size}</td><td><span class="chip" style="background:rgb(${b.avg.r},${b.avg.g},${b.avg.b})"></span>${b.avg.r}, ${b.avg.g}, ${b.avg.b}</td></tr>`).join("") +
+    `<td>${b.size}${b.est > 1 ? ` <span class="pill" style="background:#7b3fbf">×${b.est}</span>` : ""}</td><td><span class="chip" style="background:rgb(${b.avg.r},${b.avg.g},${b.avg.b})"></span>${b.avg.r}, ${b.avg.g}, ${b.avg.b}</td></tr>`).join("") +
     (boxes.length > 60 ? `<tr><td colspan="4" class="sub">…and ${boxes.length - 60} more</td></tr>` : "");
 }
 function tick() {
@@ -112,6 +125,15 @@ function tick() {
   layer.width = layer.clientWidth * devicePixelRatio; layer.height = layer.clientHeight * devicePixelRatio;
   const g = layer.getContext("2d"), sx = layer.width / W, sy = layer.height / h;
   g.clearRect(0, 0, layer.width, layer.height);
+  if (area || drag) {
+    const a = drag || area, d = devicePixelRatio;
+    g.fillStyle = "rgba(0,0,0,.45)"; // dim everything outside the area
+    g.fillRect(0, 0, layer.width, a.y0 * layer.height); g.fillRect(0, a.y1 * layer.height, layer.width, layer.height);
+    g.fillRect(0, a.y0 * layer.height, a.x0 * layer.width, (a.y1 - a.y0) * layer.height);
+    g.fillRect(a.x1 * layer.width, a.y0 * layer.height, layer.width, (a.y1 - a.y0) * layer.height);
+    g.strokeStyle = "#fff"; g.lineWidth = 2 * d; g.setLineDash([8 * d, 5 * d]);
+    g.strokeRect(a.x0 * layer.width, a.y0 * layer.height, (a.x1 - a.x0) * layer.width, (a.y1 - a.y0) * layer.height); g.setLineDash([]);
+  }
   const counts = {good: 0, bad: 0, "?": 0};
   if (mine) {
     try {
@@ -123,18 +145,24 @@ function tick() {
         for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);
       }
       res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+      // typical size per label (a peanut is not a cluster of lentils); specks under 10 dots don't count
+      const typ = {};
+      for (const k of ["good", "bad", "?"]) { const z = res.boxes.filter(b => b.label === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
+      const typical = typ.good;
+      res.boxes.forEach(b => { b.est = b.size > 2.5 * typ[b.label] ? Math.round(b.size / typ[b.label]) : 1; });
       res.boxes.forEach((b, i) => {
         counts[b.label]++;
         if (!$("showBoxes").checked || i >= 60) return;
         const d = devicePixelRatio;
         g.strokeStyle = COL[b.label]; g.lineWidth = 3 * d; g.setLineDash([]);
-        g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+        if (b.est > 1) { g.setLineDash([6 * d, 4 * d]); g.strokeStyle = "#7b3fbf"; }
+        g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy); g.setLineDash([]);
         g.font = `800 ${12 * d}px ui-rounded, system-ui, sans-serif`;
-        const t = String(i + 1), tw = g.measureText(t).width + 8 * d;
-        g.fillStyle = COL[b.label]; g.fillRect(b.x * sx, b.y * sy - 16 * d, tw, 16 * d);
+        const t = String(i + 1) + (b.est > 1 ? " ×" + b.est : ""), tw = g.measureText(t).width + 8 * d;
+        g.fillStyle = b.est > 1 ? "#7b3fbf" : COL[b.label]; g.fillRect(b.x * sx, b.y * sy - 16 * d, tw, 16 * d);
         g.fillStyle = "#fff"; g.fillText(t, b.x * sx + 4 * d, b.y * sy - 4 * d);
       });
-      foundList(res.boxes);
+      foundList(res.boxes); groups(res.boxes, typical);
     } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
   }
   if (theirs) {
@@ -168,6 +196,10 @@ async function team() {
   list.forEach(l => {
     const li = document.createElement("li");
     const name = document.createElement("span"); name.textContent = l.name + (l.name === me ? " (you)" : ""); li.appendChild(name);
+    const ld = document.createElement("button"); ld.textContent = "Load";
+    ld.title = "Put these rules in the editor and run them";
+    ld.onclick = async () => { code.value = await (await fetch("/layers/" + l.name)).text(); run(); };
+    li.appendChild(ld);
     if (l.name !== me) {
       const b = document.createElement("button");
       b.textContent = theirName === l.name ? "Stop" : "Compare";
@@ -233,6 +265,16 @@ layer.addEventListener("pointermove", e => {
   const i = (y * W + x) * 4, d = last.img.data, R = d[i], G = d[i+1], B = d[i+2];
   $("probe").innerHTML = `<span class="chip" style="background:rgb(${R},${G},${B})"></span>r <b>${R}</b> g <b>${G}</b> b <b>${B}</b> · bright <b>${Math.round((R+G+B)/3)}</b>`;
 });
+// Drag on the picture to choose the area to check.
+let drag = null, start = null;
+function rel(e) { const r = layer.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; }
+layer.addEventListener("pointerdown", e => { start = rel(e); drag = null; layer.setPointerCapture(e.pointerId); });
+layer.addEventListener("pointermove", e => { if (!start) return; const p = rel(e); drag = {x0: Math.min(start[0], p[0]), y0: Math.min(start[1], p[1]), x1: Math.max(start[0], p[0]), y1: Math.max(start[1], p[1])}; });
+layer.addEventListener("pointerup", () => {
+  if (drag && drag.x1 - drag.x0 > .03 && drag.y1 - drag.y0 > .03) { area = drag; $("areaMsg").textContent = "Checking only inside the box."; $("clearArea").hidden = false; }
+  start = null; drag = null;
+});
+$("clearArea").onclick = () => { area = null; $("areaMsg").textContent = "Drag on the picture to check only part of it."; $("clearArea").hidden = true; };
 layer.addEventListener("pointerleave", () => { $("probe").textContent = "Point at the picture to see its numbers"; });
 $("capBtn").onclick = async () => {
   const r = await fetch("/capture", {method: "POST"});

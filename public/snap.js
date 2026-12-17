@@ -1,12 +1,17 @@
 // Safari can show a live MJPEG stream but cannot read its pixels, so the rules would see nothing.
-// Snap keeps a still copy of the newest frame (from /frame.jpg) that every browser can read.
+// Snap keeps the newest *finished* still frame (from /frame.jpg) that every browser can read.
+// A new frame loads in the background and is swapped in only once it has fully loaded.
 window.Snap = (() => {
-  const img = new Image(); let busy = false, ok = false;
-  img.onload = () => { busy = false; ok = true; };
-  img.onerror = () => { busy = false; };
+  let current = null, loading = false;
   return {
-    refresh() { if (!busy) { busy = true; img.src = "/frame.jpg?" + Date.now(); } },
-    ready: () => ok && img.naturalWidth > 0,
-    img
+    refresh() {
+      if (loading) return; loading = true;
+      const im = new Image();
+      im.onload = () => { current = im; loading = false; };
+      im.onerror = () => { loading = false; };
+      im.src = "/frame.jpg?" + Date.now();
+    },
+    ready: () => !!current,
+    get img() { return current; }
   };
 })();
