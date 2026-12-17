@@ -16,6 +16,7 @@
 | 3 min | none | The problem: sorting grains by hand is slow. |
 | 5 min | Flow | Press **Next step** and explain each step out loud. |
 | 5 min | Objects | Hold up things. Ask the class to show it something it was never taught. |
+| 5 min | Teach | Train a model live on two things from the class (a pencil case and a water bottle). Ask them to try to fool it. |
 | 10 min | Lab | Write Rule 1, then 2, then 3 live. Ask the class to guess the numbers. |
 | 5 min | Worksheet | Show the test log: guess first, then test 20 grains. |
 | 5 min | none | Questions. |

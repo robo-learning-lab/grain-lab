@@ -3,13 +3,14 @@
 A live camera plus a see-through layer that kids program themselves, built for a
 FIRST LEGO League team's seed-sorter idea (find good and bad lentils on black paper).
 
-It has five tabs:
+It has six tabs:
 
 1. **Flow**: an animated walk-through of how one picture travels from the camera to your rules.
-2. **Objects**: a trained model (YOLO) draws boxes around everyday things it learned from photos.
-3. **Lab**: you write three small rules (`isGrain`, `keepBox`, `labelBox`) and see them run on the live camera.
-4. **Worksheet**: the team writes down what it tried, guessed and learned.
-5. **Setup**: the address to open on other laptops, and which cameras are plugged in.
+2. **Objects**: a trained model (YOLO26n, 80 everyday things) draws boxes around what it sees. The tab shows which model is running.
+3. **Teach**: kids train their own tiny model: name two things, show examples, press Train, test it. Memory only.
+4. **Lab**: you write three small rules (`isGrain`, `keepBox`, `labelBox`) and see them run on the live camera.
+5. **Worksheet**: the team writes down what it tried, guessed and learned.
+6. **Setup**: the address to open on other laptops, and which cameras are plugged in.
 
 New here? Start with the introduction for your age:
 
@@ -22,6 +23,7 @@ New here? Start with the introduction for your age:
 - Everything runs on one Mac on your own Wi-Fi. Nothing goes to the internet: no fonts, no analytics, no cloud.
 - **No pictures are saved.** The camera picture lives only in memory and is replaced about 10 times a second.
 - The camera password stays on the Mac and is never sent to a browser.
+- The Teach tab keeps its examples (16 coloured squares each) in the page's memory only. Reload and they are gone.
 - The only things written to disk are the rules kids save (`layers/`) and the worksheet (`data/`). Both are left out of git.
 - Only **external** cameras are used: a Wyze camera on the Wi-Fi, or a USB camera plugged into the Mac (for example a Logitech).
   Built-in laptop cameras are left out on purpose.

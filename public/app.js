@@ -8,7 +8,7 @@ const Setup = {
     r.cameras.forEach(c => { const li = document.createElement("li"); li.textContent = c.name + (c.id === r.current ? " (in use)" : ""); ul.appendChild(li); });
   }
 };
-const VIEWS = {flow: window.Flow, objects: window.Objects, lab: window.Lab, worksheet: window.Worksheet, setup: Setup};
+const VIEWS = {flow: window.Flow, objects: window.Objects, teach: window.Teach, lab: window.Lab, worksheet: window.Worksheet, setup: Setup};
 let current = null;
 function show() {
   const name = (location.hash || "#flow").slice(1);

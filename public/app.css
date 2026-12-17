@@ -103,3 +103,24 @@ ol.steps li.now .k{background:var(--m-red);color:#fff;border-color:var(--m-redd)
 .olist li b{font-size:1.15rem}
 #oConf{vertical-align:middle;width:140px}
 @media (max-width:900px){.obj{grid-template-columns:1fr}}
+
+/* model badge + Teach tab */
+.badge{margin-left:auto;font-size:.8rem;font-weight:700;background:var(--m-sky);border:1.5px solid var(--m-line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tight{margin:4px 0 0;padding-left:20px}.tight li{margin:2px 0}
+.guess{font-size:1.35rem;font-weight:800;margin-top:10px;min-height:1.6em}
+.guess small{font-size:.9rem;font-weight:600;color:var(--m-mut)}
+.trow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.tcol{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--m-line);border-radius:12px;padding:8px}
+.tcol input{font:700 1rem var(--m-f);border:1.5px solid #bdb7a8;border-radius:10px;padding:5px 8px;background:#fffef9}
+.add{touch-action:none;user-select:none}
+.add.on{background:var(--m-red);color:#fff;border-color:var(--m-redd)}
+.cnt{font-size:.85rem;color:var(--m-mut)}
+.mem{display:flex;flex-wrap:wrap;gap:3px;min-height:22px}
+.mem canvas{width:22px;height:22px;border:1px solid var(--m-line);border-radius:3px;image-rendering:pixelated}
+.tsteps{list-style:none;padding:0;margin:0;counter-reset:s}
+.tsteps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;opacity:.55}
+.tsteps li::before{content:counter(s);position:absolute;left:6px;top:7px;width:22px;height:22px;border-radius:50%;border:2px solid var(--m-line);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+.tsteps li b{display:block}.tsteps li span{font-size:.86rem}
+.tsteps li.done{opacity:.8}.tsteps li.done::before{content:"✓";background:var(--m-grns)}
+.tsteps li.now{opacity:1;background:var(--m-amb);outline:2px solid var(--m-line)}
+@media (max-width:600px){.trow{grid-template-columns:1fr}}

@@ -33,6 +33,17 @@ So the computer finds lentils by asking, for every dot: **"Is this dot light?"**
   - "A tiny speck is just dust, not a lentil."
   - "A dark lentil is a bad one."
 
+## Teach the computer yourself! (Teach tab)
+
+1. Give two things a name, like **cup** and **hand**.
+2. Hold the cup in the square and keep pressing the button. The computer takes lots of quick looks.
+3. Do the same with your hand.
+4. Press **Train**.
+5. Now show it the cup again. Does it say "cup"?
+
+The computer does not keep a photo. It only remembers 16 little coloured squares.
+If it gets it wrong, show it more examples. That is how all computers learn: **from lots of examples**.
+
 ## Coloured boxes on the screen
 
 - **Green box**: the computer thinks it is a good lentil.

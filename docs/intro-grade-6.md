@@ -29,6 +29,18 @@ So the computer can tell a lentil from the paper only by **comparing numbers**.
 The trained model does not know lentils, because nobody showed it lentil photos.
 That is why we write our own rules.
 
+## Train your own model (Teach tab)
+
+1. **Name two things**, for example "cup" and "hand" (later "good lentil" and "bad lentil").
+2. **Show examples**: hold each thing in the square and keep the button pressed. Get at least 10 of each. Turn it and move it, so the examples are varied.
+3. **Train**: the model stores your examples. Each example is only 16 coloured squares (a 4 × 4 grid of average colours), not a photo.
+4. **Test**: show it the thing again. It finds the 5 stored examples closest in colour and they **vote**. "80%" means 4 of 5 agreed.
+5. **Fix mistakes**: wrong guess? Add more examples of the right thing and train again.
+
+This is called a **nearest-neighbour** model. Real models like YOLO learn in a smarter way,
+but the idea is the same: **examples in, guesses out**. Try to fool your model: what if you dim the light,
+or show a red cup when you trained on a blue one? Why does that happen?
+
 ## Your three rules
 
 In the **Lab** tab you write three small functions in JavaScript:
@@ -57,6 +69,8 @@ about 5 times a second.
 - **Threshold**: a cut-off number, like "brighter than 60".
 - **Model**: a program that learned from many examples.
 - **Confidence**: how sure the model is, like "cup 85%".
+- **Training**: showing a model many examples so it can make guesses.
+- **Example** (or training data): one thing you show the model, with its name.
 
 ## Questions to think about
 

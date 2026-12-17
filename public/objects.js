@@ -14,12 +14,13 @@ async function poll() {
   if (!on) return;
   try {
     const r = await (await fetch("/objects")).json();
-    if (r.off) { $("oList").innerHTML = '<li class="sub">The model is not running on the Mac. Ask the grown-up to start it.</li>'; draw([] , 1, 1); }
+    if (r.off) { $("oModel").textContent = "Model: not running"; $("oList").innerHTML = '<li class="sub">The model is not running on the Mac. Ask the grown-up to start it.</li>'; draw([] , 1, 1); }
     else if (r.t !== last) {
       last = r.t;
       if (cam.naturalWidth) tap.drawImage(cam, 0, 0, 2, 2);
       const min = $("oConf").value / 100, objs = r.objects.filter(o => o.conf >= min);
       draw(objs, r.w, r.h); list(objs);
+      $("oModel").textContent = `Model: ${r.model.replace(/^yolo/i, "YOLO")} · knows ${r.classes || 80} things · ${r.device === "mps" ? "Mac GPU" : r.device} · ${r.ms} ms a look`;
       frames++; const now = performance.now();
       if (now - t0 > 2000) { $("oFps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + " looks a second · " + r.ms + " ms each"; frames = 0; t0 = now; }
     }

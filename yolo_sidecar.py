@@ -24,7 +24,7 @@ PORT = int(os.environ.get("GRAIN_LAB_YOLO_PORT", "8731"))
 DEVICE = os.environ.get("GRAIN_LAB_YOLO_DEVICE", "mps")
 
 latest = {"frame": None, "n": 0}
-answer = {"objects": [], "w": 0, "h": 0, "ms": 0, "t": 0, "model": Path(MODEL).stem}
+answer = {"objects": [], "w": 0, "h": 0, "ms": 0, "t": 0, "model": Path(MODEL).stem, "device": DEVICE, "classes": 0}
 lock = threading.Lock()
 
 
@@ -54,6 +54,7 @@ def read_stream():
 
 def detect():
     model, seen = YOLO(MODEL), -1
+    answer["classes"] = len(model.names)
     while True:
         with lock:
             jpg, n = latest["frame"], latest["n"]
