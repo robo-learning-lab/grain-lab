@@ -1,53 +1,71 @@
 # Grain Lab
 
-A live camera with a see-through layer that the kids program themselves.
-Built for our FIRST LEGO League team's seed-sorter project.
+A live camera plus a see-through layer that kids program themselves, built for a
+FIRST LEGO League team's seed-sorter idea (find good and bad lentils on black paper).
 
-Everything stays on the local Wi-Fi: no internet, no outside fonts or analytics.
-No machine learning either: the kids write the rules.
+It has five tabs:
 
-## Run it (on the Mac that has the camera)
+1. **Flow**: an animated walk-through of how one picture travels from the camera to your rules.
+2. **Objects**: a trained model (YOLO) draws boxes around everyday things it learned from photos.
+3. **Lab**: you write three small rules (`isGrain`, `keepBox`, `labelBox`) and see them run on the live camera.
+4. **Worksheet**: the team writes down what it tried, guessed and learned.
+5. **Setup**: the address to open on other laptops, and which cameras are plugged in.
 
-    python3 server.py
+New here? Start with the introduction for your age:
 
-Then open `http://<this-mac-ip>:8730/` on any laptop on the same Wi-Fi.
-The Setup tab shows the exact address. You need Python 3 and ffmpeg; nothing else to install.
+- [Introduction for 6th grade and up](docs/intro-grade-6.md)
+- [Introduction for 5th grade and younger](docs/intro-grade-5-and-younger.md)
+- [Running a class demo](docs/class-demo.md)
 
-## The four tabs
+## Privacy: what stays where
 
-| Tab | What it is for |
-|---|---|
-| Flow | An animated walk-through: how one picture travels from the camera to your rules. |
-| Lab | The live camera, your three rules, and boxes drawn on top. Save your layer and compare with a teammate's. |
-| Worksheet | The team's notes: roles, what you tried, the test log. Saves on the Mac. |
-| Setup | The address for other laptops, the cameras found, and what to do at a new place. |
+- Everything runs on one Mac on your own Wi-Fi. Nothing goes to the internet: no fonts, no analytics, no cloud.
+- **No pictures are saved.** The camera picture lives only in memory and is replaced about 10 times a second.
+- The camera password stays on the Mac and is never sent to a browser.
+- The only things written to disk are the rules kids save (`layers/`) and the worksheet (`data/`). Both are left out of git.
+- Only **external** cameras are used: a Wyze camera on the Wi-Fi, or a USB camera plugged into the Mac (for example a Logitech).
+  Built-in laptop cameras are left out on purpose.
 
-## Cameras
+## Run it
 
-Any camera plugged into the Mac shows up in the Lab's camera menu.
-A Wi-Fi camera (we use a Wyze Cam v3 running wz_mini_hacks) works if its RTSP address is in
-`~/.config/fll-seed/wyze.env`:
+You need a Mac with `python3` and `ffmpeg` (`brew install ffmpeg`).
 
-    WYZE_RTSP_URL=rtsp://<login>@<camera-ip>:8554/video1_unicast
+    ./start.sh
 
-The login never leaves the Mac. If the camera's address changes on a new network, the server finds it again.
+Then open `http://localhost:8730/` on the Mac, or the address shown in the Setup tab on any laptop on the same Wi-Fi.
+
+### Camera
+
+- **USB camera:** plug it in. It shows up in the camera list in the Lab tab.
+- **Wyze camera:** put its RTSP address in `~/.config/fll-seed/wyze.env` on the Mac:
+
+      WYZE_RTSP_URL=rtsp://USER:PASSWORD@CAMERA-IP:8554/video1_unicast
+
+  If the camera gets a new address on a new Wi-Fi, Grain Lab looks for it by itself.
+  Turn **night vision off** in the Wyze app, or the picture turns grey and colour rules stop working.
+
+### The Objects tab (optional)
+
+The Objects tab needs a Python with [Ultralytics](https://docs.ultralytics.com/) and a small YOLO model file:
+
+    python3 -m venv .venv && .venv/bin/pip install ultralytics
+    mkdir -p models   # put yolo26n.pt here (download it once from Ultralytics)
+    GRAIN_LAB_YOLO_PYTHON=.venv/bin/python ./start.sh
+
+Without it, Grain Lab still works and the Objects tab says the model is not running.
+The model runs on the Mac's GPU, reads the same camera picture in memory, and saves nothing.
 
 ## Files
 
-    server.py          the Mac side: camera relay, saving layers and the worksheet
-    public/index.html  the one page, with four tabs
-    public/lab.js      the Lab tab (rules, boxes, save, compare)
-    public/flow.js     the Flow tab animation
-    public/worksheet.js, app.js, app.css
-    layers/, data/     what the team saves (not in git)
+| File | What it does |
+|---|---|
+| `server.py` | Shares one camera with every laptop, serves the page, saves rules and the worksheet |
+| `yolo_sidecar.py` | Runs the trained model on the newest camera picture (memory only) |
+| `start.sh` | Starts both |
+| `public/` | The page: `flow.js`, `objects.js`, `lab.js`, `worksheet.js` |
 
-## The kids' rules
+## Credits
 
-In the Lab, the team writes three small functions:
-
-- `isGrain(p)`: is this dot part of a grain?
-- `keepBox(b)`: is this group of dots a real grain or dust?
-- `labelBox(b)`: good, bad or not sure?
-
-The page groups the picked dots into boxes for them. The starter rules are deliberately simple:
-working out better ones is the point.
+- Lentil-sorting idea: Rojas Yana & Salcedo, *arXiv 2507.20531* (2025): black belt, 6 grain classes, 87.2% accuracy.
+- Object model: YOLO26n by Ultralytics, trained on the COCO photo set (80 everyday things).
+- FIRST® and FIRST LEGO League are trademarks of FIRST. This project is not made or endorsed by FIRST or LEGO.
