@@ -71,3 +71,11 @@ The model runs on the Mac's GPU, reads the same camera picture in memory, and sa
 - Lentil-sorting idea: Rojas Yana & Salcedo, *arXiv 2507.20531* (2025): black belt, 6 grain classes, 87.2% accuracy.
 - Object model: YOLO26n by Ultralytics, trained on the COCO photo set (80 everyday things).
 - FIRST® and FIRST LEGO League are trademarks of FIRST. This project is not made or endorsed by FIRST or LEGO.
+
+## Guide (Mintlify docs, local only)
+
+The class guide lives in `docs-site/` (Mintlify). Run it on this Mac only:
+
+    cd docs-site && npx mint@4.3.187 dev --port 8748 --no-open
+
+then open http://localhost:8748/. Nothing is published.
