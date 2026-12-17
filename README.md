@@ -21,7 +21,7 @@ New here? Start with the introduction for your age:
 ## Privacy: what stays where
 
 - Everything runs on one Mac on your own Wi-Fi. Nothing goes to the internet: no fonts, no analytics, no cloud.
-- **No pictures are saved.** The camera picture lives only in memory and is replaced about 10 times a second.
+- **No pictures are saved unless you press 📸 Capture** in the Lab tab. Captures stay on this Mac (`captures/`, left out of git) until you press Delete. Nothing is ever uploaded.
 - The camera password stays on the Mac and is never sent to a browser.
 - The Teach tab keeps its examples (16 coloured squares each) in the page's memory only. Reload and they are gone.
 - The only things written to disk are the rules kids save (`layers/`) and the worksheet (`data/`). Both are left out of git.

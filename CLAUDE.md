@@ -10,5 +10,5 @@ Read README.md first. This is a kids' learning tool, so the kids do the thinking
 - Test with headless Playwright only. Keep phone width (390px) free of sideways scrolling.
 - Edit in a worktree (.worktrees/<task>); no push without the owner's word.
 - External disks (SD cards, card readers): never read them directly from the Mac. Use a background subprocess with a hard timeout; on timeout, report and stop.
-- No pictures are saved or uploaded anywhere: camera frames stay in memory only (owner, 16 Dec 2026).
+- Pictures are saved only when someone presses 📸 Capture, only on this Mac (captures/, never committed), and stay until someone deletes them. Never uploaded anywhere (owner, 16 Dec 2026).
 - External cameras only (Wyze on Wi-Fi, USB cameras like a Logitech). Built-in laptop cameras and phone cameras are left out (owner, 16 Dec 2026).

@@ -86,6 +86,15 @@ function findBoxes(rules, img, h) {
 }
 
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
+const NAME = {good: "good", bad: "bad", "?": "not sure"};
+function foundList(boxes) {
+  const tb = $("fList");
+  $("fCount").textContent = boxes.length ? boxes.length + (boxes.length === 1 ? " grain" : " grains") : "";
+  if (!boxes.length) { tb.innerHTML = '<tr><td colspan="4" class="sub">Nothing found. Check Rule 1 with "Show the pixels Rule 1 picks".</td></tr>'; return; }
+  tb.innerHTML = boxes.slice(0, 60).map((b, i) => `<tr><td><b>${i + 1}</b></td><td><span class="pill" style="background:${COL[b.label]}">${NAME[b.label]}</span></td>` +
+    `<td>${b.size}</td><td><span class="chip" style="background:rgb(${b.avg.r},${b.avg.g},${b.avg.b})"></span>${b.avg.r}, ${b.avg.g}, ${b.avg.b}</td></tr>`).join("") +
+    (boxes.length > 60 ? `<tr><td colspan="4" class="sub">…and ${boxes.length - 60} more</td></tr>` : "");
+}
 function tick() {
   requestAnimationFrame(tick);
   if (!labOn || !cam.naturalWidth || !cam.getAttribute("src")) return;
@@ -104,12 +113,19 @@ function tick() {
         g.fillStyle = "rgba(255,230,0,.55)";
         for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);
       }
-      res.boxes.forEach(b => {
+      res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+      res.boxes.forEach((b, i) => {
         counts[b.label]++;
-        if (!$("showBoxes").checked) return;
-        g.strokeStyle = COL[b.label]; g.lineWidth = 3 * devicePixelRatio; g.setLineDash([]);
+        if (!$("showBoxes").checked || i >= 60) return;
+        const d = devicePixelRatio;
+        g.strokeStyle = COL[b.label]; g.lineWidth = 3 * d; g.setLineDash([]);
         g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
+        g.font = `800 ${12 * d}px ui-rounded, system-ui, sans-serif`;
+        const t = String(i + 1), tw = g.measureText(t).width + 8 * d;
+        g.fillStyle = COL[b.label]; g.fillRect(b.x * sx, b.y * sy - 16 * d, tw, 16 * d);
+        g.fillStyle = "#fff"; g.fillText(t, b.x * sx + 4 * d, b.y * sy - 4 * d);
       });
+      foundList(res.boxes);
     } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
   }
   if (theirs) {
@@ -160,16 +176,35 @@ async function team() {
 async function camList() {
   const r = await (await fetch("/cameras")).json(), s = $("camSel");
   s.innerHTML = ""; r.cameras.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; o.selected = c.id === r.current; s.appendChild(o); });
+  const cur = r.cameras.find(c => c.id === r.current); $("camName").textContent = cur ? cur.name : "camera";
 }
 $("camSel").onchange = async e => {
   $("wait").style.display = "grid"; $("wait").textContent = "Switching camera…";
   await fetch("/camera", {method: "PUT", body: e.target.value});
   setTimeout(() => { cam.src = "/stream.mjpg?" + Date.now(); }, 1500);
 };
+// Captures: saved on this Mac only when someone presses the button; delete removes the file.
+async function caps() {
+  const list = await (await fetch("/captures")).json(), ul = $("capList");
+  ul.innerHTML = list.length ? "" : '<li class="sub">None yet.</li>';
+  list.forEach(n => {
+    const li = document.createElement("li"), a = document.createElement("a"), im = document.createElement("img");
+    a.href = "/captures/" + n; a.target = "_blank"; im.src = "/captures/" + n; im.alt = "Capture"; im.loading = "lazy"; a.appendChild(im);
+    const when = document.createElement("span"); when.textContent = n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6"); a.appendChild(when);
+    const del = document.createElement("button"); del.textContent = "Delete";
+    del.onclick = async () => { await fetch("/captures/" + n, {method: "DELETE"}); caps(); };
+    li.append(a, del); ul.appendChild(li);
+  });
+}
+$("capBtn").onclick = async () => {
+  const r = await fetch("/capture", {method: "POST"});
+  $("capMsg").textContent = r.ok ? "Saved." : "No picture yet.";
+  setTimeout(() => $("capMsg").textContent = "", 2500); caps();
+};
 run();
 let labOn = false, teamTimer = null;
 window.Lab = {
-  enter() { labOn = true; cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); teamTimer = setInterval(team, 15000); },
+  enter() { labOn = true; cam.src = "/stream.mjpg?" + Date.now(); team(); camList(); caps(); teamTimer = setInterval(team, 15000); },
   leave() { labOn = false; cam.removeAttribute("src"); clearInterval(teamTimer); }
 };
 tick();

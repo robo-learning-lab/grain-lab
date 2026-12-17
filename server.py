@@ -14,6 +14,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAYERS = HERE / "layers"
 LAYERS.mkdir(exist_ok=True)
+CAPS = HERE / "captures"  # pictures saved only when someone presses Capture; on this Mac only
+CAPS.mkdir(exist_ok=True)
+CAP = re.compile(r"^\d{8}-\d{6}(-\d+)?\.jpg$")
 SHEET = HERE / "data" / "worksheet.json"
 SHEET.parent.mkdir(exist_ok=True)
 PORT = int(os.environ.get("GRAIN_LAB_PORT", "8730"))
@@ -172,6 +175,14 @@ class H(BaseHTTPRequestHandler):
                     return self.send(200, r.read())
             except OSError:
                 return self.send(200, {"off": True})
+        if path == "/captures":
+            return self.send(200, [f.name for f in sorted(CAPS.glob("*.jpg"), reverse=True)])
+        m = re.match(r"^/captures/([^/]+)$", path)
+        if m:
+            f = CAPS / m.group(1)
+            if not CAP.match(m.group(1)) or not f.exists():
+                return self.send(404, {"error": "not found"})
+            return self.send(200, f.read_bytes(), "image/jpeg")
         if path == "/worksheet":
             return self.send(200, SHEET.read_bytes() if SHEET.exists() else b"{}")
         if path == "/cameras":
@@ -189,6 +200,26 @@ class H(BaseHTTPRequestHandler):
         if f.parent != (HERE / "public") or not f.is_file():
             return self.send(404, b"not found", "text/plain")
         return self.send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
+
+    def do_POST(self):
+        if self.path == "/capture":
+            jpg = CAM.frame
+            if not jpg:
+                return self.send(503, {"error": "no camera picture yet"})
+            name, i = time.strftime("%Y%m%d-%H%M%S"), 1
+            f = CAPS / f"{name}.jpg"
+            while f.exists():
+                i += 1; f = CAPS / f"{name}-{i}.jpg"
+            f.write_bytes(jpg)
+            return self.send(200, {"saved": f.name})
+        return self.send(404, {"error": "not found"})
+
+    def do_DELETE(self):
+        m = re.match(r"^/captures/([^/]+)$", self.path)
+        if not m or not CAP.match(m.group(1)):
+            return self.send(404, {"error": "not found"})
+        (CAPS / m.group(1)).unlink(missing_ok=True)
+        return self.send(200, {"deleted": m.group(1)})
 
     def do_PUT(self):
         if self.path == "/camera":

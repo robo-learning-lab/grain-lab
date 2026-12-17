@@ -97,37 +97,51 @@
 
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
- <div class="lab">
-  <section class="box">
-   <div class="hd"><span class="n">1</span><h2>Camera</h2><select id="camSel" aria-label="Pick a camera" style="margin-left:auto"></select></div>
-   <div class="stage"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
-   <div class="row">
-    <label class="t"><input type="checkbox" id="showBoxes" checked> Show my boxes</label>
-    <label class="t"><input type="checkbox" id="showMask"> Show the pixels my rule picks</label>
-    <span class="sub" id="fps"></span>
+ <ol class="guide"><li><span class="n">1</span>Pick a camera</li><li><span class="n">2</span>Watch the video</li><li><span class="n">3</span>Write your rules, press Run</li><li><span class="n">4</span>See what it found</li></ol>
+ <div class="ws-lab">
+  <aside class="rail">
+   <div class="panel">
+    <h3><span class="n">1</span>Pick a camera</h3>
+    <select id="camSel" aria-label="Pick a camera"></select>
+    <label class="t"><input type="checkbox" id="showBoxes" checked> Show boxes</label>
+    <label class="t"><input type="checkbox" id="showMask"> Show the pixels Rule 1 picks</label>
    </div>
-   <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's layer (compare)</p>
-  </section>
-  <section class="box">
-   <div class="hd"><span class="n">2</span><h2>Your rules</h2></div>
-   <textarea class="code" id="code" spellcheck="false"></textarea>
-   <div class="row"><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button></div>
-   <div class="msg" id="msg"></div>
-  </section>
-  <div class="side">
-   <section class="box">
-    <div class="hd"><span class="n">3</span><h2>What it found</h2></div>
-    <div class="counts"><div class="tile g"><b id="cGood">0</b>good</div><div class="tile b"><b id="cBad">0</b>bad</div><div class="tile q"><b id="cQ">0</b>not sure</div></div>
-    <p class="key" id="cmpCount"></p>
-   </section>
-   <section class="box">
-    <div class="hd"><span class="n">4</span><h2>Save and compare</h2></div>
+   <div class="panel">
+    <h3>Captures <span class="sub" id="capMsg"></span></h3>
+    <button class="go wide" id="capBtn">📸 Capture</button>
+    <ul class="caps" id="capList"><li class="sub">None yet.</li></ul>
+    <p class="key">Saved on this Mac until you delete them. Never uploaded.</p>
+   </div>
+   <div class="panel">
+    <h3>Save and compare</h3>
     <input type="text" id="who" placeholder="your name" maxlength="24">
-    <div class="row"><button id="save">Save my layer</button></div>
+    <button id="save" class="wide">Save my rules</button>
     <div class="msg" id="saveMsg"></div>
     <ul class="team" id="team"></ul>
-   </section>
-  </div>
+   </div>
+  </aside>
+
+  <main class="center">
+   <div class="stagebar"><span class="n">2</span><span>The video</span><span class="live">● LIVE</span><span class="sub" id="camName">camera</span><span class="sub" id="fps" style="margin-left:auto"></span></div>
+   <div class="stage big"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
+   <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's rules (compare) · the number on each box matches the list on the right</p>
+   <div class="panel rules">
+    <div class="rulesbar"><h3><span class="n">3</span>Your rules</h3><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button><div class="msg" id="msg"></div></div>
+    <textarea class="code" id="code" spellcheck="false"></textarea>
+   </div>
+  </main>
+
+  <aside class="found">
+   <div class="panel">
+    <h3><span class="n">4</span>What we found</h3>
+    <div class="counts"><div class="tile g"><b id="cGood">0</b>good</div><div class="tile b"><b id="cBad">0</b>bad</div><div class="tile q"><b id="cQ">0</b>not sure</div></div>
+    <p class="key" id="cmpCount"></p>
+   </div>
+   <div class="panel grow">
+    <h3>Each grain <span class="sub" id="fCount"></span></h3>
+    <table class="flist"><thead><tr><th>#</th><th>Label</th><th>Size</th><th>Colour (r, g, b)</th></tr></thead><tbody id="fList"><tr><td colspan="4" class="sub">Nothing found yet. Write Rule 1 and press Run.</td></tr></tbody></table>
+   </div>
+  </aside>
  </div>
 </section>
 
