@@ -121,6 +121,13 @@ class Camera:
             return self.frame, self.n
 
 
+class Server(ThreadingHTTPServer):
+    # The stock queue holds only 5 waiting connections; a page loads ~10 files at once and
+    # several laptops connect together, so extra connections were reset.
+    request_queue_size = 128
+    daemon_threads = True
+
+
 CAM = Camera()
 NAME = re.compile(r"^[a-z0-9-]{1,24}$")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css"}
@@ -210,4 +217,4 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print(f"Grain Lab on http://0.0.0.0:{PORT}/  (home Wi-Fi only)")
-    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    Server(("0.0.0.0", PORT), H).serve_forever()
