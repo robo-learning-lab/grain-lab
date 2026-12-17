@@ -165,6 +165,8 @@ class H(BaseHTTPRequestHandler):
                         self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(jpg) + jpg + b"\r\n")
             except (BrokenPipeError, ConnectionResetError):
                 return
+        if path == "/frame.jpg":  # newest single picture, for browsers that can't read pixels from the stream (Safari)
+            return self.send(200, CAM.frame, "image/jpeg") if CAM.frame else self.send(503, {"error": "no picture yet"})
         if path == "/info":
             ip = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
                 or subprocess.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()

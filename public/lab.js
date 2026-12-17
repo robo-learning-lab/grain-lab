@@ -79,7 +79,7 @@ function findBoxes(rules, img, h) {
       for (const k of [j-1, j+1, j-W, j+W])
         if (k >= 0 && k < n && !seen[k] && picked[k] && Math.abs((k % W) - x) <= 1) { seen[k] = 1; stack.push(k); }
     }
-    if (boxes.length > 400) break;
+    if (boxes.length > 5000) break; // safety cap; tiny specks can make many groups
     boxes.push({x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, size,
       avg: {r: Math.round(sr/size), g: Math.round(sg/size), b: Math.round(sb/size)}});
   }
@@ -102,9 +102,12 @@ function foundList(boxes) {
 function tick() {
   requestAnimationFrame(tick);
   if (!labOn || !cam.naturalWidth || !cam.getAttribute("src")) return;
+  if (!still) Snap.refresh();
+  const src = still ? cam : (Snap.ready() ? Snap.img : null); // read pixels from a still frame, never the stream
+  if (!src) return;
   const now = performance.now(); if (now - (tick.last || 0) < 200) return; tick.last = now; // 5 times a second
   const h = Math.round(W * cam.naturalHeight / cam.naturalWidth);
-  work.width = W; work.height = h; wctx.drawImage(cam, 0, 0, W, h);
+  work.width = W; work.height = h; wctx.drawImage(src, 0, 0, W, h);
   const img = wctx.getImageData(0, 0, W, h); last = {img, h};
   layer.width = layer.clientWidth * devicePixelRatio; layer.height = layer.clientHeight * devicePixelRatio;
   const g = layer.getContext("2d"), sx = layer.width / W, sy = layer.height / h;
