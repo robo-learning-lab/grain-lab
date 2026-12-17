@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain Lab guide</title>
+<meta name="claude:search" content="Documentation site for Grain Lab, a class project that teaches a computer to find lentils and peanuts in camera pictures. Covers the four app steps, key words, how the AI learns, training results, ideas to improve, a class demo plan, class questions and fixes. Looks like a Mintlify docs site with search, a side menu and an on-this-page list.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--c-bg:light-dark(#fff,#0d1117);--c-side:light-dark(#fff,#0d1117);--c-fg:light-dark(#0f172a,#e6e9ef);--c-mut:light-dark(#64748b,#94a3b8);--c-line:light-dark(#e5e7eb,#1f2937);--c-pri:light-dark(#3d63c4,#8aa6ee);--c-pri2:light-dark(#eef2fc,#18223d);--c-code:light-dark(#f1f5f9,#161b22);--c-tip:light-dark(#ecfdf3,#0f2a1c);--c-tipb:light-dark(#a7e3bf,#1f5136);--c-warn:light-dark(#fff7ed,#2b1d0e);--c-warnb:light-dark(#fed7aa,#6b3d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--c-bg);color:var(--c-fg);font:16px/1.7 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--c-pri);text-decoration:none}
+code{background:var(--c-code);border:1px solid var(--c-line);padding:1px 6px;border-radius:6px;font-size:.88em;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:10;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;background:color-mix(in srgb,var(--c-bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--c-line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--c-fg)}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--c-pri);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.search{flex:1;max-width:420px;margin:0 auto;position:relative}
+.search input{width:100%;height:38px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-code);color:var(--c-fg);font:15px Inter,sans-serif;padding:0 16px 0 38px}
+.search svg{position:absolute;left:13px;top:11px;color:var(--c-mut)}
+#hits{position:absolute;top:44px;left:0;right:0;background:var(--c-bg);border:1px solid var(--c-line);border-radius:12px;box-shadow:0 12px 32px #0002;display:none;overflow:hidden}
+#hits a{display:block;padding:10px 14px;color:var(--c-fg);border-bottom:1px solid var(--c-line)}#hits a:hover{background:var(--c-pri2)}#hits small{display:block;color:var(--c-mut)}
+.cta{background:var(--c-pri);color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;white-space:nowrap}
+#menu{display:none;background:none;border:1px solid var(--c-line);border-radius:8px;color:var(--c-fg);min-height:40px;padding:0 12px;font:600 14px Inter,sans-serif}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr) 220px;max-width:1400px;margin:0 auto}
+nav{position:sticky;top:64px;align-self:start;height:calc(100dvh - 64px);overflow:auto;padding:28px 16px 28px 24px;border-right:1px solid var(--c-line)}
+nav b{display:block;margin:22px 0 6px 10px;font-size:13px;font-weight:600;color:var(--c-fg)}nav b:first-child{margin-top:0}
+nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--c-mut);font-size:14.5px}
+nav a:hover{color:var(--c-fg)}
+nav a.on{background:var(--c-pri2);color:var(--c-pri);font-weight:600}
+main{padding:40px 56px 80px;max-width:820px}
+.eyebrow{color:var(--c-pri);font-weight:600;font-size:14px}
+h1{font-size:34px;line-height:1.2;margin:4px 0 8px;letter-spacing:-.02em}
+.desc{color:var(--c-mut);font-size:18px;margin:0 0 28px}
+h2{font-size:22px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:84px}
+.box{border:1px solid var(--c-pri);border-color:color-mix(in srgb,var(--c-pri) 35%,transparent);background:var(--c-pri2);border-radius:12px;padding:14px 18px;margin:20px 0;font-size:15px}
+.tip{background:var(--c-tip);border-color:var(--c-tipb)}.warning{background:var(--c-warn);border-color:var(--c-warnb)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.cards a,.stat{display:block;border:1px solid var(--c-line);border-radius:14px;padding:18px 20px;color:var(--c-mut);font-size:15px;transition:border-color .15s}
+.cards a:hover{border-color:var(--c-pri)}
+.cards a b{display:block;color:var(--c-fg);font-size:16px;margin-bottom:2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+.stat b{display:block;color:var(--c-fg);font-size:26px;line-height:1.2}
+ol.steps{list-style:none;padding:0;margin:24px 0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 44px}
+ol.steps li::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:1px;background:var(--c-line)}
+ol.steps li:last-child::after{display:none}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--c-code);border:1px solid var(--c-line);display:grid;place-items:center;font-size:13px;font-weight:600}
+ol.steps h3{margin:0 0 4px;font-size:16px;line-height:28px}ol.steps p{margin:0;color:var(--c-mut)}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--c-line);vertical-align:top}
+th{font-weight:600}
+details{border:1px solid var(--c-line);border-radius:12px;margin:10px 0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px;list-style:none}summary::before{content:"›";display:inline-block;width:18px;color:var(--c-mut);transition:transform .15s}details[open] summary::before{transform:rotate(90deg)}
+details p{margin:0;padding:0 16px 14px 34px;color:var(--c-mut)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px;padding-top:24px;border-top:1px solid var(--c-line)}
+.pager a{border:1px solid var(--c-line);border-radius:12px;padding:12px 16px;color:var(--c-fg);font-weight:600}.pager a small{display:block;color:var(--c-mut);font-weight:400}.pager a:last-child{text-align:right}
+aside{position:sticky;top:64px;align-self:start;padding:40px 24px;font-size:13.5px}
+aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut);padding:3px 0}
+:focus-visible{outline:2px solid var(--c-pri);outline-offset:2px}
+@media(max-width:1180px){.wrap{grid-template-columns:240px minmax(0,1fr)}aside{display:none}}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}#menu{display:block}.cta{display:none}nav{display:none;position:static;height:auto;border-right:0;border-bottom:1px solid var(--c-line)}nav.open{display:block}main{padding:28px 20px 60px}.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.search{max-width:none}header{padding:0 14px;gap:10px}.logo span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="#home"><i>G</i><span>Grain Lab</span></a>
+<div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search..." aria-label="Search the guide"><div id="hits"></div></div>
+<a class="cta" href="#class-demo">Class demo</a><button id="menu" aria-expanded="false">Menu</button></header>
+<div class="wrap"><nav id="nav"></nav><main id="main"><h1>Grain Lab</h1></main><aside id="toc"></aside></div>
+<template id="pages">
+<section id="home" data-g="Start" data-t="Grain Lab" data-d="How we taught a computer to find lentils and peanuts.">
+<p>Sorting grains by hand is slow. Can a camera and a computer do it?</p>
+<p>We took pictures of lentils and peanuts on white paper. We showed the computer which grain is which. Then it learned to find them by itself.</p>
+<div class="box note">A ready-made AI already knows 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it guesses the closest thing it knows: a peanut becomes a <b>donut</b>. That is why we teach our own.</div>
+<div class="cards"><a href="#steps"><b>The 4 steps</b>What to click, in order.</a><a href="#how-ai-learns"><b>How the AI learns</b>Examples in, guesses out.</a><a href="#results"><b>Our results</b>What our AI gets right, and wrong.</a><a href="#class-demo"><b>Class demo</b>A 25-minute plan for the class.</a></div>
+</section>
+<section id="steps" data-g="Start" data-t="The 4 steps" data-d="The numbered steps at the top of the Lab tab.">
+<ol class="steps"><li><h3>What the AI sees</h3><p>Pick a picture from the strip under the big picture. See what the ready-made AI thinks. After training, switch to <b>Our lentil AI</b>.</p></li><li><h3>Group the grains</h3><p>The computer finds every dark spot and puts look-alike grains in groups (by colour and size). Name each group with a chip: <b>Lentil</b>, <b>Peanut</b>, <b>Bad lentil</b> or <b>Not a grain</b>. Your names are used for every picture.</p></li><li><h3>Check labels</h3><p>Every grain gets a box and a name. Pick a kind, drag a box around a missed grain, click a wrong box to change it. Then press <b>Save labels</b>.</p></li><li><h3>Train and test</h3><p>See every picture with its labels side by side. Press <b>Train</b>. When it is done, go back to step 1 and pick <b>Our lentil AI</b>.</p></li></ol>
+<h2>Taking pictures</h2>
+<p>The strip under the big picture holds your pictures.</p>
+<ul><li><b>＋ Take picture</b> saves what the camera sees now.</li><li><b>Live camera</b> goes back to the live view.</li><li>The number on a picture is how many grains are labelled on it.</li><li>To delete a picture, point at it and press the small <b>×</b>.</li></ul>
+</section>
+<section id="words" data-g="Start" data-t="Words to know" data-d="">
+<table><tr><th>Word</th><th>What it means</th></tr><tr><td><b>Pixel</b></td><td>One tiny dot of a picture. It is just three numbers: how red, how green, how blue.</td></tr><tr><td><b>Group</b></td><td>Grains with a similar colour and size. The computer makes groups; we name them.</td></tr><tr><td><b>Label</b></td><td>A box around one grain plus its name (Lentil or Peanut). Labels are the answers we give the AI.</td></tr><tr><td><b>Training</b></td><td>The AI looks at all labelled pictures again and again, and slowly changes itself until its guesses match our labels.</td></tr><tr><td><b>Round</b></td><td>One look at every picture. We train for 100 rounds.</td></tr><tr><td><b>Sure (confidence)</b></td><td>How sure the AI is about a box, from 0% to 100%. We only show boxes it is at least 30% sure of.</td></tr><tr><td><b>Model</b></td><td>The AI after training: a file on the Mac, <code>models/lentils.pt</code>.</td></tr></table>
+</section>
+<section id="how-ai-learns" data-g="The AI" data-t="How the AI learns" data-d="Examples in, guesses out.">
+<ol class="steps"><li><h3>Examples in</h3><p>We give it pictures with boxes and names.</p></li><li><h3>Guess</h3><p>It draws its own boxes.</p></li><li><h3>Check</h3><p>It compares its boxes with ours and sees how wrong it was.</p></li><li><h3>Adjust</h3><p>It changes itself a tiny bit to be less wrong.</p></li><li><h3>Repeat</h3><p>For every picture, 100 rounds.</p></li></ol>
+<div class="box tip"><b>The big idea:</b> the AI only knows what we showed it. If our labels are wrong, it learns the wrong thing. If we show it few peanuts, it is bad at peanuts.</div>
+<h2>Labelling fast</h2>
+<p>Boxing 500 grains by hand takes too long. So we name the groups once in step 2, and the button <b>Label the pictures that have no labels yet</b> (step 4) labels the rest the same way. Then we check a few in step 3 and fix mistakes.</p>
+<p>People still check the computer's work.</p>
+</section>
+<section id="results" data-g="The AI" data-t="Our results" data-d="Last training: 16 December 2026.">
+<div class="stats"><div class="stat"><b>22</b>pictures</div><div class="stat"><b>504</b>grains labelled</div><div class="stat"><b>100</b>rounds</div><div class="stat"><b>~7 min</b>to train on the Mac</div></div>
+<table><tr><th>Check</th><th>Result</th></tr><tr><td>Grains it finds</td><td>about 2 of every 3</td></tr><tr><td>Boxes it draws that are right</td><td>about 2 of every 3</td></tr><tr><td>Lentils</td><td>good</td></tr><tr><td>Peanuts</td><td>weak: it found 2 of 7 on a test picture</td></tr></table>
+<p>Before training, it found nothing.</p>
+<div class="box warning"><b>Honest note:</b> we tested on the same pictures it learned from, so on new pictures it will do a bit worse. A fair test uses pictures it has never seen.</div>
+</section>
+<section id="make-it-better" data-g="The AI" data-t="Make it better" data-d="">
+<p><b>Why are peanuts hard?</b> Our pictures have about 4 lentils for every peanut, so the AI practises lentils much more.</p>
+<ol class="steps"><li><h3>More peanuts</h3><p>Take about 10 more pictures with mostly peanuts.</p></li><li><h3>Label</h3><p>Press the label button in step 4, then check them in step 3.</p></li><li><h3>Train again</h3><p>Press <b>Train again</b> in step 4.</p></li><li><h3>Fair test</h3><p>In step 1, use <b>Our lentil AI</b> on a new picture it has never seen.</p></li></ol>
+<h2>Other ideas</h2>
+<ul><li>Only the white paper in the picture, no table edge.</li><li>The same light every time.</li><li>Grains not touching each other.</li></ul>
+</section>
+<section id="class-demo" data-g="Class demo" data-t="Class demo" data-d="20 to 30 minutes.">
+<h2>Before class</h2>
+<ul><li>Charge the Mac and bring the charger.</li><li>Use the USB camera (Logitech). School Wi-Fi can block the Wyze. No internet is needed.</li><li>Start Grain Lab with <code>./start.sh</code> and open the Lab once.</li><li>Bring lentils, a few peanuts and white paper.</li><li>Train <b>before</b> class: it takes about 7 minutes.</li></ul>
+<h2>Order</h2>
+<table><tr><th>Time</th><th>What</th></tr><tr><td>3 min</td><td>The problem: sorting by hand is slow.</td></tr><tr><td>5 min</td><td>Step 1: the ready-made AI calls a peanut a "donut". Ask why.</td></tr><tr><td>5 min</td><td>Step 2: the computer groups the grains. The class names the groups.</td></tr><tr><td>5 min</td><td>Step 3: fix one wrong label live.</td></tr><tr><td>5 min</td><td>Step 4: show all labelled pictures. Then step 1 with <b>Our lentil AI</b>.</td></tr><tr><td>5 min</td><td>Questions. Ask: "Why is it bad at peanuts?"</td></tr></table>
+</section>
+<section id="class-questions" data-g="Class demo" data-t="Class questions" data-d="">
+<details><summary>Is the AI thinking?</summary><p>No. It compares numbers. It finds patterns in pixel colours and shapes that match our labels.</p></details>
+<details><summary>Why not just use the ready-made AI?</summary><p>It was never shown lentils. An AI only knows what it was trained on.</p></details>
+<details><summary>How many pictures does it need?</summary><p>A first try works with about 20. Real products use thousands.</p></details>
+<details><summary>Could it sort real grains in a factory?</summary><p>With many more pictures, a fixed camera and a machine that pushes bad grains away, yes. That is how real grain sorters work.</p></details>
+<details><summary>Does it send our pictures to the internet?</summary><p>No. Everything stays on the Mac. See <a href="#privacy">Privacy</a>.</p></details>
+</section>
+<section id="troubleshooting" data-g="Class demo" data-t="If something goes wrong" data-d="">
+<details><summary>The picture is black</summary><p>In step 1 pick the other camera, or unplug and replug the USB camera.</p></details>
+<details><summary>The picture is grey</summary><p>The Wyze is in night vision. Turn it off in the Wyze app.</p></details>
+<details><summary>Our lentil AI cannot be picked</summary><p>There is no trained model yet. Go to step 4 and press Train.</p></details>
+<details><summary>The AI says it is not running</summary><p>Start Grain Lab with <code>./start.sh</code>, not <code>python3 server.py</code>.</p></details>
+<details><summary>The groups look wrong</summary><p>Try 3 groups instead of 2 in step 2. Pressing 2, 3 or 4 starts the naming again.</p></details>
+</section>
+<section id="privacy" data-g="About" data-t="Privacy" data-d="">
+<p>Grain Lab itself runs on the Mac.</p>
+<ul><li>Pictures stay in the <code>captures</code> folder on the Mac and are never uploaded.</li><li>Training also runs on the Mac.</li><li>Pictures are kept until someone deletes them.</li><li>This guide is online, but it holds only text: no pictures, no names.</li></ul>
+</section>
+</template>
+<script>
+{
+const secs=[...document.getElementById('pages').content.querySelectorAll('section')];
+const $=i=>document.getElementById(i),nav=$('nav'),main=$('main'),toc=$('toc'),q=$('q'),hits=$('hits'),menu=$('menu');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let g='',h='';
+secs.forEach(s=>{if(s.dataset.g!==g){g=s.dataset.g;h+=`<b>${g}</b>`}h+=`<a href="#${s.id}" data-id="${s.id}">${s.dataset.t}</a>`});
+nav.innerHTML=h;
+function show(){
+  const id=location.hash.slice(1),i=Math.max(0,secs.findIndex(s=>s.id===id)),s=secs[i],p=secs[i-1],n=secs[i+1];
+  main.innerHTML=`<div class="eyebrow">${s.dataset.g}</div><h1>${s.dataset.t}</h1>${s.dataset.d?`<p class="desc">${s.dataset.d}</p>`:''}${s.innerHTML}<div class="pager">${p?`<a href="#${p.id}"><small>Previous</small>${p.dataset.t}</a>`:'<span></span>'}${n?`<a href="#${n.id}"><small>Next</small>${n.dataset.t}</a>`:''}</div>`;
+  const hs=[...main.querySelectorAll('h2')];hs.forEach((x,k)=>x.id='h-'+k);
+  toc.innerHTML=hs.length?'<b>On this page</b>'+hs.map(x=>`<a href="#${s.id}" data-h="${x.id}">${x.textContent}</a>`).join(''):'';
+  toc.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.dataset.h).scrollIntoView({behavior:'smooth'})}));
+  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===s.id));
+  nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
+  document.title=(i?s.dataset.t+' · ':'')+'Grain Lab guide';scrollTo(0,0);
+}
+q.addEventListener('input',()=>{
+  const t=q.value.trim().toLowerCase();if(!t){hits.style.display='none';return}
+  const r=secs.map(s=>{const x=s.textContent.replace(/\s+/g,' '),k=x.toLowerCase().indexOf(t);return (k>=0||s.dataset.t.toLowerCase().includes(t))?{s,x:x.slice(Math.max(0,k-30),k+60)}:null}).filter(Boolean);
+  hits.innerHTML=r.length?r.map(o=>`<a href="#${o.s.id}">${esc(o.s.dataset.t)}<small>…${esc(o.x)}…</small></a>`).join(''):'<a>No results</a>';
+  hits.style.display='block';
+});
+hits.addEventListener('click',()=>{hits.style.display='none';q.value=''});
+menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',nav.classList.toggle('open')));
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
