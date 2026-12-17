@@ -1,11 +1,12 @@
 (() => {
 const STARTER = `// Your rules for finding lentils. Change them, then press Run.
-// The camera looks down at grains on black paper.
+// The camera looks down at grains on a plate or paper.
+// Point at the picture to see the numbers of any dot.
 
 // Rule 1: does this pixel belong to a grain?
 // pixel has r, g, b (0 to 255) and bright (0 to 255).
 function isGrain(pixel) {
-  return false; // try: which pixels are bright enough to be a grain?
+  return false; // try: are grains darker or brighter than what is around them?
 }
 
 // Rule 2: is this group of pixels a real grain, or dust?
@@ -84,7 +85,8 @@ function findBoxes(rules, img, h) {
   }
   const kept = boxes.filter(b => rules.keepBox(b));
   kept.forEach(b => { const l = rules.labelBox(b); b.label = l === "good" || l === "bad" ? l : "?"; });
-  return {boxes: kept, picked};
+  let dots = 0; for (let i = 0; i < n; i++) dots += picked[i];
+  return {boxes: kept, picked, dots, groups: boxes.length};
 }
 
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
@@ -111,6 +113,8 @@ function tick() {
   if (mine) {
     try {
       const res = findBoxes(mine, img, h);
+      $("what").textContent = !res.dots ? "Rule 1 picked 0 dots, so there is nothing to box yet. Change Rule 1."
+        : `Rule 1 picked ${res.dots} dots → ${res.groups} groups → Rule 2 kept ${res.boxes.length} → Rule 3 labelled them.`;
       if ($("showMask").checked) {
         g.fillStyle = "rgba(255,230,0,.55)";
         for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);

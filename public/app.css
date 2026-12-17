@@ -176,3 +176,4 @@ ol.steps li.now .k{background:var(--m-red);color:#fff;border-color:var(--m-redd)
 .seg button+button{border-left:2px solid var(--m-line)}
 .seg button.on{background:var(--m-red);color:#fff}
 .seg button.on.pic{background:#1e78d7}
+.what{margin:0;font-weight:700;font-size:.92rem;background:var(--m-sky);border:1.5px solid var(--m-line);border-radius:10px;padding:5px 10px}
