@@ -182,3 +182,12 @@ ol.steps li.now .k{background:var(--m-red);color:#fff;border-color:var(--m-redd)
 .glist li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #e2ddd0}
 .glist .pill{display:inline-block;min-width:68px;text-align:center;border-radius:6px;padding:0 7px;color:#fff;font-weight:700;font-size:.78rem}
 .glist li.tot{border:0;font-size:.95rem}
+
+.abbar{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.abbar .ab{font-size:1.05rem;font-weight:800;padding:8px 16px;border-radius:12px;border:2px solid var(--m-ink,#222);background:#fff;cursor:pointer}
+.abbar .ab b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#222;color:#fff;margin-right:4px;font-size:.85rem}
+.abbar .ab.on{background:#222;color:#fff}.abbar .ab.on b{background:#f42324}
+.abbar .arr{font-weight:900;font-size:1.3rem}
+.ws-lab.yolo .rules-only{display:none}
+.ws-lab:not(.yolo) .yolo-only{display:none}
+.abbar .ab{white-space:nowrap}.abbar .sub{flex:1;min-width:0}

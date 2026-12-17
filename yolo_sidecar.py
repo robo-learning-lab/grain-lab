@@ -9,7 +9,7 @@ to disk and nothing goes to the internet.
 Run with a Python that has ultralytics, for example:
     ~/github/sports-ai/edge/.venv/bin/python yolo_sidecar.py
 """
-import json, os, threading, time, urllib.request
+import json, os, re, threading, time, urllib.parse, urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -26,6 +26,21 @@ DEVICE = os.environ.get("GRAIN_LAB_YOLO_DEVICE", "mps")
 latest = {"frame": None, "n": 0}
 answer = {"objects": [], "w": 0, "h": 0, "ms": 0, "t": 0, "model": Path(MODEL).stem, "device": DEVICE, "classes": 0}
 lock = threading.Lock()
+mlock = threading.Lock()  # one model, used by the live loop and by saved pictures
+model = None
+CAPS = HERE / "captures"
+CAP = re.compile(r"^\d{8}-\d{6}(-\d+)?\.jpg$")
+
+
+def run_model(img):
+    t = time.time()
+    with mlock:
+        r = model.predict(img, imgsz=640, conf=0.15, device=DEVICE, verbose=False)[0]
+    objs = [{"name": r.names[int(c)], "conf": round(float(p), 2),
+             "x": round(x0), "y": round(y0), "w": round(x1 - x0), "h": round(y1 - y0)}
+            for (x0, y0, x1, y1), p, c in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), r.boxes.cls.tolist())]
+    return {"objects": objs, "w": img.shape[1], "h": img.shape[0], "ms": round((time.time() - t) * 1000), "t": time.time(),
+            "model": answer["model"], "device": DEVICE, "classes": answer["classes"]}
 
 
 def read_stream():
@@ -53,6 +68,7 @@ def read_stream():
 
 
 def detect():
+    global model
     model, seen = YOLO(MODEL), -1
     answer["classes"] = len(model.names)
     while True:
@@ -63,14 +79,8 @@ def detect():
             continue
         seen = n
         img = cv2.imdecode(np.frombuffer(jpg, np.uint8), cv2.IMREAD_COLOR)
-        if img is None:
-            continue
-        t = time.time()
-        r = model.predict(img, imgsz=640, conf=0.15, device=DEVICE, verbose=False)[0]
-        objs = [{"name": r.names[int(c)], "conf": round(float(p), 2),
-                 "x": round(x0), "y": round(y0), "w": round(x1 - x0), "h": round(y1 - y0)}
-                for (x0, y0, x1, y1), p, c in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), r.boxes.cls.tolist())]
-        answer.update(objects=objs, w=img.shape[1], h=img.shape[0], ms=round((time.time() - t) * 1000), t=time.time())
+        if img is not None:
+            answer.update(run_model(img))
 
 
 class H(BaseHTTPRequestHandler):
@@ -78,7 +88,14 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        body = json.dumps(answer).encode()
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        name = (q.get("pic") or [""])[0]
+        if name:  # a saved capture on this Mac
+            img = cv2.imread(str(CAPS / name)) if CAP.match(name) and model is not None else None
+            out = run_model(img) if img is not None else {"error": "picture not found"}
+        else:
+            out = answer
+        body = json.dumps(out).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))

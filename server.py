@@ -6,7 +6,7 @@ serves the kids' page, and saves each kid's layer code in ./layers.
 Nothing is sent to the internet. The camera login stays in
 ~/.config/fll-seed/wyze.env and is never sent to browsers.
 """
-import json, os, re, socket, subprocess, threading, time, urllib.request
+import json, os, re, socket, subprocess, threading, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -173,7 +173,9 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"address": f"http://{ip}:{PORT}/" if ip else None})
         if path == "/objects":  # the YOLO side program (yolo_sidecar.py), same Mac, memory only
             try:
-                with urllib.request.urlopen("http://127.0.0.1:8731/objects", timeout=1) as r:
+                pic = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("pic", [""])[0]
+                url = "http://127.0.0.1:8731/objects" + ("?pic=" + pic if CAP.match(pic) else "")
+                with urllib.request.urlopen(url, timeout=5 if pic else 1) as r:
                     return self.send(200, r.read())
             except OSError:
                 return self.send(200, {"off": True})

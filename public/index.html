@@ -98,7 +98,7 @@
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
  <ol class="guide"><li><span class="n">1</span>Pick a camera</li><li><span class="n">2</span>Watch the video</li><li><span class="n">3</span>Write your rules, press Run</li><li><span class="n">4</span>See what it found</li></ol>
- <div class="ws-lab">
+ <div class="ws-lab yolo" id="wsLab">
   <aside class="rail">
    <div class="panel">
     <h3><span class="n">1</span>Pick a camera</h3>
@@ -123,11 +123,13 @@
 
   <main class="center">
    <div class="stagebar"><span class="n">2</span><span>The video</span><span class="seg" role="group" aria-label="What to analyse"><button id="modeLive" class="on">● Live</button><button id="modePic">🖼 Saved picture</button></span><span class="sub" id="camName">camera</span><span class="sub" id="fps" style="margin-left:auto"></span></div>
+   <div class="abbar"><button class="ab on" id="viewYolo"><b>A</b> 🤖 What YOLO sees</button><span class="arr">→</span><button class="ab" id="viewRules"><b>B</b> 📏 Our rules</button>
+    <span class="sub" id="abHint">A trained model looks first. Then our own rules.</span></div>
    <div class="stage big"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
    <div class="row" style="margin:0"><p class="probe" id="probe">Point at the picture to see its numbers</p>
     <span class="sub" id="areaMsg" style="margin-left:auto">Drag on the picture to check only part of it.</span><button id="clearArea" hidden>Whole picture</button></div>
    <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's rules (compare) · the number on each box matches the list on the right</p>
-   <div class="panel rules">
+   <div class="panel rules rules-only">
     <div class="rulesbar"><h3><span class="n">3</span>Your rules</h3><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button><div class="msg" id="msg"></div></div>
     <p class="what" id="what">Press Run to try your rules.</p>
     <textarea class="code" id="code" spellcheck="false"></textarea>
@@ -135,17 +137,24 @@
   </main>
 
   <aside class="found">
-   <div class="panel">
+   <div class="panel yolo-only">
+    <h3><span class="n">A</span>YOLO found</h3>
+    <p class="sub" id="yModel">Model: YOLO26n · trained on 80 everyday things</p>
+    <ul class="glist" id="yList"><li class="sub">Looking…</li></ul>
+    <p class="what" id="yNote">YOLO only knows the 80 things it was trained on (cup, bowl, person…). It was never shown a lentil.</p>
+    <button class="go" id="toRules">Next: B 📏 Our rules →</button>
+   </div>
+   <div class="panel rules-only">
     <h3><span class="n">4</span>What we found</h3>
     <div class="counts"><div class="tile g"><b id="cGood">0</b>good</div><div class="tile b"><b id="cBad">0</b>bad</div><div class="tile q"><b id="cQ">0</b>not sure</div></div>
     <p class="key" id="cmpCount"></p>
    </div>
-   <div class="panel">
+   <div class="panel rules-only">
     <h3>Groups</h3>
     <ul class="glist" id="gList"><li class="sub">Run your rules to see groups.</li></ul>
     <p class="key">A <b style="color:#7b3fbf">cluster</b> is grains touching each other: one big box, so we estimate how many are inside.</p>
    </div>
-   <div class="panel grow">
+   <div class="panel grow rules-only">
     <h3>Each grain <span class="sub" id="fCount"></span></h3>
     <table class="flist"><thead><tr><th>#</th><th>Label</th><th>Size</th><th>Colour (r, g, b)</th></tr></thead><tbody id="fList"><tr><td colspan="4" class="sub">Nothing found yet. Write Rule 1 and press Run.</td></tr></tbody></table>
    </div>

@@ -112,6 +112,45 @@ function foundList(boxes) {
     `<td>${b.size}${b.est > 1 ? ` <span class="pill" style="background:#7b3fbf">×${b.est}</span>` : ""}</td><td><span class="chip" style="background:rgb(${b.avg.r},${b.avg.g},${b.avg.b})"></span>${b.avg.r}, ${b.avg.g}, ${b.avg.b}</td></tr>`).join("") +
     (boxes.length > 60 ? `<tr><td colspan="4" class="sub">…and ${boxes.length - 60} more</td></tr>` : "");
 }
+// Step A: what a trained model (YOLO) sees. Step B: our own rules.
+let view = "yolo", yAns = null, yBusy = false, yFor = null;
+function setView(v) {
+  view = v; $("wsLab").classList.toggle("yolo", v === "yolo");
+  $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
+  $("abHint").textContent = v === "yolo" ? "A trained model looks first. Then our own rules." : "Our rules: Load plate-rules or write your own, then drag a box around the plate.";
+  yAns = null; yFor = null;
+}
+$("viewYolo").onclick = () => setView("yolo");
+$("viewRules").onclick = $("toRules").onclick = () => setView("rules");
+async function askYolo() {
+  if (yBusy) return; const key = still || "live";
+  if (still && yFor === key) return; // a picture only needs one look
+  yBusy = true;
+  try {
+    const r = await (await fetch("/objects" + (still ? "?pic=" + encodeURIComponent(still) : ""))).json();
+    yAns = r; yFor = key;
+    const seen = (r.objects || []).filter(o => o.conf >= 0.25);
+    if (r.off) { $("yList").innerHTML = '<li class="sub">YOLO is not running on this Mac. Start Grain Lab with ./start.sh.</li>'; }
+    else {
+      const byName = {}; seen.forEach(o => byName[o.name] = (byName[o.name] || 0) + 1);
+      $("yList").innerHTML = seen.length ? Object.entries(byName).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<li><span class="pill" style="background:#1e78d7">${n}</span><b>${k}</b></li>`).join("")
+        : '<li class="sub">Nothing it knows.</li>';
+      $("yModel").textContent = `Model: ${String(r.model || "yolo").replace(/^yolo/i, "YOLO")} · knows ${r.classes || 80} things · ${r.ms} ms a look`;
+      $("what").textContent = "";
+    }
+  } catch (e) { $("yList").innerHTML = '<li class="sub">YOLO did not answer.</li>'; }
+  yBusy = false;
+}
+function drawYolo(g) {
+  if (!yAns || !yAns.w) return; const d = devicePixelRatio, sx = layer.width / yAns.w, sy = layer.height / yAns.h;
+  (yAns.objects || []).filter(o => o.conf >= 0.25).forEach(o => {
+    g.strokeStyle = "#1e78d7"; g.lineWidth = 3 * d; g.strokeRect(o.x * sx, o.y * sy, o.w * sx, o.h * sy);
+    g.font = `800 ${14 * d}px ui-rounded, system-ui, sans-serif`;
+    const t = `${o.name} ${Math.round(o.conf * 100)}%`, tw = g.measureText(t).width + 10 * d;
+    g.fillStyle = "#1e78d7"; g.fillRect(o.x * sx, Math.max(0, o.y * sy - 20 * d), tw, 20 * d);
+    g.fillStyle = "#fff"; g.fillText(t, o.x * sx + 5 * d, Math.max(0, o.y * sy - 20 * d) + 15 * d);
+  });
+}
 function tick() {
   requestAnimationFrame(tick);
   if (!labOn || !cam.naturalWidth || !cam.getAttribute("src")) return;
@@ -125,7 +164,7 @@ function tick() {
   layer.width = layer.clientWidth * devicePixelRatio; layer.height = layer.clientHeight * devicePixelRatio;
   const g = layer.getContext("2d"), sx = layer.width / W, sy = layer.height / h;
   g.clearRect(0, 0, layer.width, layer.height);
-  if (area || drag) {
+  if (view === "rules" && (area || drag)) {
     const a = drag || area, d = devicePixelRatio;
     g.fillStyle = "rgba(0,0,0,.45)"; // dim everything outside the area
     g.fillRect(0, 0, layer.width, a.y0 * layer.height); g.fillRect(0, a.y1 * layer.height, layer.width, layer.height);
@@ -135,7 +174,8 @@ function tick() {
     g.strokeRect(a.x0 * layer.width, a.y0 * layer.height, (a.x1 - a.x0) * layer.width, (a.y1 - a.y0) * layer.height); g.setLineDash([]);
   }
   const counts = {good: 0, bad: 0, "?": 0};
-  if (mine) {
+  if (view === "yolo") { askYolo(); drawYolo(g); }
+  else if (mine) {
     try {
       const res = findBoxes(mine, img, h);
       $("what").textContent = !res.dots ? "Rule 1 picked 0 dots, so there is nothing to box yet. Change Rule 1."
@@ -165,7 +205,7 @@ function tick() {
       foundList(res.boxes); groups(res.boxes, typical);
     } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
   }
-  if (theirs) {
+  if (theirs && view === "rules") {
     try {
       const r2 = findBoxes(theirs, img, h);
       g.strokeStyle = "#1e78d7"; g.lineWidth = 2 * devicePixelRatio; g.setLineDash([6 * devicePixelRatio, 4 * devicePixelRatio]);
@@ -245,6 +285,7 @@ function live() {
 }
 let lastPic = null;
 function usePicture(n, when) {
+  yAns = null; yFor = null;
   still = n; lastPic = n; cam.src = "/captures/" + n;
   $("modeLive").className = ""; $("modePic").className = "on pic"; $("camName").textContent = "captured " + when;
   $("camSel").disabled = true; okMsg(); caps();
