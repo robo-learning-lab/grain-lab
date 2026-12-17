@@ -36,7 +36,7 @@ h1{font-size:34px;line-height:1.2;margin:4px 0 8px;letter-spacing:-.02em}
 h2{font-size:22px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:84px}
 .box{border:1px solid var(--c-pri);border-color:color-mix(in srgb,var(--c-pri) 35%,transparent);background:var(--c-pri2);border-radius:12px;padding:14px 18px;margin:20px 0;font-size:15px}
 .tip{background:var(--c-tip);border-color:var(--c-tipb)}.warning{background:var(--c-warn);border-color:var(--c-warnb)}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr)),minmax(0,1fr));gap:16px;margin:24px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:24px 0}
 .cards a,.stat{display:block;border:1px solid var(--c-line);border-radius:14px;padding:18px 20px;color:var(--c-mut);font-size:15px;transition:border-color .15s}
 .cards a:hover{border-color:var(--c-pri)}
 .cards a b{display:block;color:var(--c-fg);font-size:16px;margin-bottom:2px}
@@ -67,6 +67,30 @@ aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut)
 :focus-visible{outline:2px solid var(--c-pri);outline-offset:2px}
 @media(max-width:1180px){.wrap{grid-template-columns:240px minmax(0,1fr)}aside{display:none}}
 @media(max-width:820px){.wrap{grid-template-columns:1fr}#menu{display:block}.cta{display:none}nav{display:none;position:static;height:auto;border-right:0;border-bottom:1px solid var(--c-line)}nav.open{display:block}main{padding:28px 20px 60px}.cards{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.search{max-width:none}header{padding:0 14px;gap:10px}.logo span{display:none}}
+.fig{border:1px solid var(--c-line);border-radius:14px;padding:16px 18px;margin:20px 0}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--c-mut);margin-top:10px}
+.btn{border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-fg);border-radius:999px;padding:0 16px;min-height:40px;font:600 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--c-pri);border-color:var(--c-pri);color:var(--c-bg)}
+.btn[aria-pressed=true]{background:var(--c-pri2);border-color:var(--c-pri);color:var(--c-pri)}
+.btn:disabled{opacity:.4;cursor:default}
+.ch text{fill:var(--c-mut);font:15px Inter,sans-serif}.ch .gl{stroke:var(--c-line)}.ch .band{fill:var(--c-pri2)}
+.ch .cl{fill:var(--c-pri);font-weight:600}.ch .ln{stroke:var(--c-pri)}.ch .gh{stroke:var(--c-line)}.ch .pt,.ch .hd{fill:var(--c-pri)}
+.ch .le{fill:var(--c-pri)}.ch .pk{fill:#a0522d}.ch text.v{fill:var(--c-fg);font-weight:600}
+.tr .ax{stroke:var(--c-line)}.tr text{fill:var(--c-mut);font:13px Inter,sans-serif}.tr .g{cursor:pointer}
+.tr .zl{fill:var(--c-pri);opacity:.08}.tr .zp{fill:#d97706;opacity:.1}.tr .bd{stroke:var(--c-fg);stroke-width:2;stroke-dasharray:6 5}
+.tr .rl{stroke:var(--c-pri)}.tr .rp{stroke:#d97706}.tr text.tl{fill:var(--c-pri);font-weight:700}.tr text.tp{fill:#d97706;font-weight:700}
+body.cls nav,body.cls aside,body.cls .pager{display:none}body.cls .wrap{grid-template-columns:1fr}body.cls main{max-width:1100px;width:100%;margin:0 auto}
+.slide{display:none;min-height:56vh}.slide.on{display:block}
+.slide .k{color:var(--c-pri);font-weight:600;font-size:18px}
+.slide h3{font-size:clamp(34px,5vw,60px);line-height:1.1;letter-spacing:-.02em;margin:6px 0 14px}
+.slide p.big{font-size:clamp(20px,2.4vw,28px);line-height:1.45;color:var(--c-mut);margin:0 0 20px}
+.slide .vis{margin:10px 0}.slide .vis svg{display:block;width:100%;max-width:620px;height:auto}
+.huge{font-size:clamp(72px,12vw,140px);font-weight:700;line-height:1;color:var(--c-pri);letter-spacing:-.04em}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:620px}.duo div{border:1px solid var(--c-line);border-radius:14px;padding:18px 20px;font-size:20px;color:var(--c-mut)}.duo b{display:block;font-size:clamp(36px,5vw,52px);color:var(--c-fg);line-height:1.1}
+.ask{font-size:clamp(20px,2.4vw,28px);line-height:1.4;border:1px solid color-mix(in srgb,var(--c-pri) 35%,transparent);background:var(--c-pri2);border-radius:14px;padding:16px 22px;margin-top:24px}.ask b{color:var(--c-pri)}
+.snav{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:28px;padding-top:18px;border-top:1px solid var(--c-line)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--c-line)}.dots i.on{background:var(--c-pri)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -81,20 +105,42 @@ aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut)
 <p>We took pictures of lentils and peanuts on white paper. We showed the computer which grain is which. Then it learned to find them by itself.</p>
 <div class="box note">A ready-made AI already knows 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it guesses the closest thing it knows: a peanut becomes a <b>donut</b>. That is why we teach our own.</div>
 <div class="cards"><a href="#journey"><b>Our journey</b>From camera to our own AI.</a>
-<a href="#steps"><b>The 4 steps</b>What to click, in order.</a><a href="#how-ai-learns"><b>How the AI learns</b>Examples in, guesses out.</a><a href="#results"><b>Our results</b>What our AI gets right, and wrong.</a><a href="#class-demo"><b>Class demo</b>A 25-minute plan for the class.</a></div>
+<a href="#steps"><b>The 4 steps</b>What to click, in order.</a><a href="#how-ai-learns"><b>How the AI learns</b>Examples in, guesses out.</a><a href="#results"><b>Our results</b>What our AI gets right, and wrong.</a><a href="#class-demo"><b>Class demo</b>A 25-minute plan for the class.</a><a href="#class"><b>Class mode</b>Big slides for the projector, one idea each.</a></div>
 </section>
 <section id="journey" data-g="Start" data-t="Our journey" data-d="From a camera to our own AI, step by step.">
 <ol class="tl"><li><small>Sat 13 Dec</small><h3>Live camera on the Mac</h3><p>A Wyze camera streams to the Mac. Every laptop in the room sees the same picture, and kids write simple rules that draw boxes on top.</p></li><li><small>Tue 16 Dec, 8:50 pm</small><h3>Ask a ready-made AI</h3><p>We tried a ready-made AI (YOLO) that knows 80 everyday things. It called a peanut a <b>donut</b> and missed the lentils. It had never seen them.</p></li><li><small>9:48 – 10:14 pm</small><h3>Take 22 pictures</h3><p>Lentils and peanuts on white paper, under the camera. Each <b>＋ Take picture</b> is saved only on the Mac.</p></li><li><small>10:03 pm</small><h3>Let the computer group the grains</h3><p>Our rules find every dark spot, then sort look-alikes into groups by colour and size. We named the groups once: Lentil, Peanut.</p></li><li><small>10:17 pm</small><h3>Label everything</h3><p>With the names set, one button labelled all the pictures. We checked them, fixed the wrong boxes by hand, and fixed a bug where some peanuts were labelled as lentils.</p></li><li><small>10:45 pm</small><h3>Train our own AI</h3><p>504 labelled grains, 100 rounds, about 7 minutes on the Mac. Its score climbed from 0% to 71%.</p></li><li><small>11:00 pm</small><h3>Test it</h3><p>Back in step 1 with <b>Our lentil AI</b>: lentils found well, peanuts weak (2 of 7 on one picture).</p></li><li><small>Thu 17 Dec</small><h3>Show the class</h3><p>A 25-minute demo, then the class helps make it better.</p></li></ol>
 <h2>What we labelled</h2>
-<div class="bar big"><span>Lentils</span><i style="width:100%"></i><b>413</b></div>
-<div class="bar big"><span>Peanuts</span><i class="pk" style="width:22%"></i><b>91</b></div>
+<div class="fig" data-w="labels"></div>
 <p>About 4 lentils for every peanut. That is why it learned lentils better.</p>
 <h2>How it learned</h2>
-<p>The score after each round of training (how well its boxes match ours):</p>
-<div class="bar"><span>Round 1</span><i style="width:1%"></i><b>0%</b></div><div class="bar"><span>Round 10</span><i style="width:18%"></i><b>18%</b></div><div class="bar"><span>Round 20</span><i style="width:53%"></i><b>53%</b></div><div class="bar"><span>Round 30</span><i style="width:56%"></i><b>56%</b></div><div class="bar"><span>Round 40</span><i style="width:60%"></i><b>60%</b></div><div class="bar"><span>Round 50</span><i style="width:64%"></i><b>64%</b></div><div class="bar"><span>Round 60</span><i style="width:68%"></i><b>68%</b></div><div class="bar"><span>Round 70</span><i style="width:69%"></i><b>69%</b></div><div class="bar"><span>Round 80</span><i style="width:70%"></i><b>70%</b></div><div class="bar"><span>Round 90</span><i style="width:71%"></i><b>71%</b></div><div class="bar"><span>Round 100</span><i style="width:71%"></i><b>71%</b></div>
+<p>The score after each round of training (mAP50: how well its boxes match ours). Press <b>Play</b> to watch it learn round by round.</p>
+<div class="fig"><div data-w="curve"></div><div class="row"><button class="btn pri" data-play>Play</button><span data-out>Round 100: 71%</span></div></div>
 <p>Most of the learning happened in the first 20 rounds. After round 60 it barely improved: to get better, it needs <b>more and different pictures</b>, not more rounds.</p>
 <h2>And then</h2>
 <ol class="steps"><li><h3>More peanuts</h3><p>About 10 more pictures with mostly peanuts.</p></li><li><h3>A fair test</h3><p>Try it on pictures it has never seen.</p></li><li><h3>Sort for real</h3><p>A fixed camera and a little arm or air puff that pushes bad grains away: that is how real grain sorters work.</p></li></ol>
+</section>
+<section id="class" data-g="Start" data-t="Class mode" data-d="One idea per slide. Use the arrow keys or the buttons.">
+<div class="slides">
+<div class="slide"><div class="k">1. The donut mistake</div><h3>A ready-made AI called our peanut a donut.</h3><p class="big">It knows 80 everyday things. It had never seen a peanut on paper, so it picked the closest thing it knew.</p>
+<div class="vis"><svg viewBox="0 0 620 200" aria-hidden="true"><rect x="200" y="30" width="220" height="150" rx="6" fill="none" stroke="#d97706" stroke-width="4" stroke-dasharray="10 7"/><rect x="200" y="2" width="120" height="30" rx="4" fill="#d97706"/><text x="212" y="24" fill="#fff" font-family="Inter,sans-serif" font-size="20" font-weight="700">donut?</text><ellipse cx="290" cy="105" rx="34" ry="52" transform="rotate(-25 290 105)" fill="#e0b97c"/><ellipse cx="330" cy="110" rx="28" ry="44" transform="rotate(-25 330 110)" fill="#d4a764"/></svg></div>
+<div class="ask"><b>Ask the class:</b> Why would a computer think a peanut is a donut?</div></div>
+<div class="slide"><div class="k">2. Pictures</div><div class="huge">22</div><h3>We took 22 pictures.</h3><p class="big">Lentils and peanuts on white paper, under the camera. They stay on the Mac.</p>
+<div class="ask"><b>Ask the class:</b> What should be in the pictures so the computer learns well?</div></div>
+<div class="slide"><div class="k">3. Labels</div><div class="huge">504</div><h3>We labelled 504 grains.</h3><p class="big">A box and a name for every grain: 413 lentils and 91 peanuts. The computer helped, and we checked its work.</p>
+<div class="ask"><b>Ask the class:</b> Why do people still check the computer's labels?</div></div>
+<div class="slide"><div class="k">4. Practice</div><h3>The computer practised 100 rounds.</h3><p class="big">Its score went from 0% to 71%. After round 60 it barely moved.</p>
+<div class="vis" data-w="mini"></div>
+<div class="ask"><b>Ask the class:</b> Why did the score stop going up after round 60?</div></div>
+<div class="slide"><div class="k">5. The test</div><h3>Lentils: good. Peanuts: 2 of 7.</h3><p class="big">On one test picture it found most lentils, but only 2 of the 7 peanuts.</p>
+<div class="duo"><div><b>Good</b>Lentils</div><div><b>2 of 7</b>Peanuts</div></div>
+<div class="ask"><b>Ask the class:</b> Which grain would you trust it to find? Why?</div></div>
+<div class="slide"><div class="k">6. Why</div><h3>It saw 413 lentils but only 91 peanuts.</h3><p class="big">It practised lentils about 4 times more. An AI only knows what we show it.</p>
+<div class="vis" data-w="labels"></div>
+<div class="ask"><b>Ask the class:</b> How could we make it fair for peanuts?</div></div>
+<div class="slide"><div class="k">7. What next</div><h3>More peanuts, a fair test, then sort for real.</h3><p class="big">About 10 more peanut pictures. Test on pictures it has never seen. One day: a camera and an air puff that pushes bad grains away.</p>
+<div class="ask"><b>Ask the class:</b> If you could teach a computer to spot anything, what would it be?</div></div>
+</div>
+<div class="snav"><button class="btn" data-prev>← Back</button><div class="dots"></div><span data-n></span><button class="btn pri" data-next>Next →</button></div>
 </section>
 <section id="steps" data-g="Start" data-t="The 4 steps" data-d="The numbered steps at the top of the Lab tab.">
 <ol class="steps"><li><h3>What the AI sees</h3><p>Pick a picture from the strip under the big picture. See what the ready-made AI thinks. After training, switch to <b>Our lentil AI</b>.</p></li><li><h3>Group the grains</h3><p>The computer finds every dark spot and puts look-alike grains in groups (by colour and size). Name each group with a chip: <b>Lentil</b>, <b>Peanut</b>, <b>Bad lentil</b> or <b>Not a grain</b>. Your names are used for every picture.</p></li><li><h3>Check labels</h3><p>Every grain gets a box and a name. Pick a kind, drag a box around a missed grain, click a wrong box to change it. Then press <b>Save labels</b>.</p></li><li><h3>Train and test</h3><p>See every picture with its labels side by side. Press <b>Train</b>. When it is done, go back to step 1 and pick <b>Our lentil AI</b>.</p></li></ol>
@@ -108,6 +154,11 @@ aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut)
 <section id="how-ai-learns" data-g="The AI" data-t="How the AI learns" data-d="Examples in, guesses out.">
 <ol class="steps"><li><h3>Examples in</h3><p>We give it pictures with boxes and names.</p></li><li><h3>Guess</h3><p>It draws its own boxes.</p></li><li><h3>Check</h3><p>It compares its boxes with ours and sees how wrong it was.</p></li><li><h3>Adjust</h3><p>It changes itself a tiny bit to be less wrong.</p></li><li><h3>Repeat</h3><p>For every picture, 100 rounds.</p></li></ol>
 <div class="box tip"><b>The big idea:</b> the AI only knows what we showed it. If our labels are wrong, it learns the wrong thing. If we show it few peanuts, it is bad at peanuts.</div>
+<h2>Try it: teach a tiny AI</h2>
+<p>Each dot is a grain. Further right means bigger; lower down means darker. Pick a name, click some grains to label them, then press <b>Train</b>. The tiny AI finds the middle of each group and draws a line halfway between them. Then it sorts 8 new grains it has never seen.</p>
+<div class="fig" data-w="try"><svg class="tr" viewBox="0 0 400 300" role="img" aria-label="Grains by size and colour. Click to label, then train."></svg>
+<div class="row"><span>Label as:</span><button class="btn" data-m="l" aria-pressed="true">Lentil</button><button class="btn" data-m="p" aria-pressed="false">Peanut</button><button class="btn pri" data-train>Train</button><button class="btn" data-reset>Start again</button></div>
+<p class="row" data-msg>Click a grain to label it.</p></div>
 <h2>Labelling fast</h2>
 <p>Boxing 500 grains by hand takes too long. So we name the groups once in step 2, and the button <b>Label the pictures that have no labels yet</b> (step 4) labels the rest the same way. Then we check a few in step 3 and fix mistakes.</p>
 <p>People still check the computer's work.</p>
@@ -166,6 +217,87 @@ function show(){
   nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===s.id));
   nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
   document.title=(i?s.dataset.t+' · ':'')+'Grain Lab guide';scrollTo(0,0);
+  document.body.classList.toggle('cls',s.id==='class');cur=s.id;cancelAnimationFrame(raf);widgets();
+}
+/* widgets: learning curve, label bar, class slides, tiny AI */
+let cur='',raf=0,goSlide=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=[1,10,20,30,40,50,60,70,80,90,100],V=[0,18,53,56,60,64,68,69,70,71,71];
+const val=r=>{for(let k=1;k<R.length;k++)if(r<=R[k])return V[k-1]+(r-R[k-1])/(R[k]-R[k-1])*(V[k]-V[k-1]);return 71};
+function curve(box,mini){
+  const W=640,H=mini?240:320,L=mini?14:58,Rt=18,T=mini?14:20,B=mini?14:52,X=r=>L+(r-1)/99*(W-L-Rt),Y=v=>T+(1-v/80)*(H-T-B);
+  let s=`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score by round: 0% at round 1, 53% at round 20, 68% at round 60, 71% at round 100. Flat after round 60."><rect class="band" x="${X(60)}" y="${T}" width="${X(100)-X(60)}" height="${H-T-B}" rx="6"/>`;
+  if(!mini){[0,20,40,60,80].forEach(v=>s+=`<line class="gl" x1="${L}" x2="${W-Rt}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-10}" y="${Y(v)+5}" text-anchor="end">${v}%</text>`);
+    [1,20,40,60,80,100].forEach(r=>s+=`<text x="${X(r)}" y="${H-B+24}" text-anchor="middle">${r}</text>`);
+    s+=`<text x="${(L+W-Rt)/2}" y="${H-6}" text-anchor="middle">Round of training</text>`}
+  s+=`<text class="cl" x="${(X(60)+X(100))/2}" y="${Y(40)}" text-anchor="middle">Flat after round 60</text><text x="${(X(60)+X(100))/2}" y="${Y(40)+22}" text-anchor="middle">more rounds barely help</text>`;
+  let g='';for(let i=1;i<=100;i++)g+=(i>1?'L':'M')+X(i).toFixed(1)+' '+Y(val(i)).toFixed(1);
+  s+=`<path class="gh" d="${g}" fill="none" stroke-width="2" stroke-dasharray="4 5"/><path class="ln" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  R.forEach((r,k)=>s+=`<circle class="pt" cx="${X(r)}" cy="${Y(V[k])}" r="4"/>`+(!mini&&(r===20||r===60||r===100)?`<text class="v" x="${X(r)}" y="${Y(V[k])-12}" text-anchor="middle">${V[k]}%</text>`:''));
+  box.innerHTML=s+`<circle class="hd" r="7"/></svg>`;
+  const ln=box.querySelector('.ln'),hd=box.querySelector('.hd'),pts=[...box.querySelectorAll('.pt,.v')];
+  return r=>{let d='';for(let i=1;i<=r;i++)d+=(i>1?'L':'M')+X(i).toFixed(1)+' '+Y(val(i)).toFixed(1);ln.setAttribute('d',d);hd.setAttribute('cx',X(r));hd.setAttribute('cy',Y(val(r)));
+    pts.forEach(p=>{const x=+(p.getAttribute('cx')||p.getAttribute('x'));p.style.opacity=x<=X(r)+.5?1:0});return val(r)};
+}
+function play(draw,out,ms){
+  cancelAnimationFrame(raf);if(reduce){draw(100);out&&(out.textContent='Round 100: 71%');return}
+  let st=0;const f=t=>{st=st||t;const r=Math.min(100,1+Math.floor((t-st)/ms*99)),v=draw(r);if(out)out.textContent=`Round ${r}: ${Math.round(v)}%`;if(r<100)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);
+}
+function labels(box){
+  const W=640,x0=0,w=W,a=413/504*w;
+  box.innerHTML=`<svg class="ch" viewBox="0 0 ${W} 110" role="img" aria-label="504 grains labelled: 413 lentils, 91 peanuts"><text class="v" x="0" y="22">Lentils 413</text><text class="v" x="${W}" y="22" text-anchor="end">Peanuts 91</text>
+  <rect class="le" x="${x0}" y="36" width="${a-3}" height="40" rx="8"/><rect class="pk" x="${a+3}" y="36" width="${w-a-3}" height="40" rx="8"/>
+  <text x="0" y="102">82% lentils</text><text x="${W}" y="102" text-anchor="end">18% peanuts · 504 grains</text></svg>`;
+}
+function slides(){
+  const ss=[...main.querySelectorAll('.slide')],dots=main.querySelector('.dots'),n=main.querySelector('[data-n]'),pv=main.querySelector('[data-prev]'),nx=main.querySelector('[data-next]');
+  dots.innerHTML=ss.map(()=>'<i></i>').join('');let k=0,mini=null;
+  goSlide=j=>{k=Math.max(0,Math.min(ss.length-1,j));ss.forEach((e,i)=>e.classList.toggle('on',i===k));[...dots.children].forEach((e,i)=>e.classList.toggle('on',i===k));
+    n.textContent=`${k+1} / ${ss.length}`;pv.disabled=k===0;nx.disabled=k===ss.length-1;
+    const m=ss[k].querySelector('[data-w=mini]');cancelAnimationFrame(raf);if(m){mini=mini||curve(m,true);mini(1);play(mini,null,2500)}};
+  pv.onclick=()=>goSlide(k-1);nx.onclick=()=>goSlide(k+1);goSlide(0);
+}
+addEventListener('keydown',e=>{if(cur!=='class'||!goSlide||e.target.matches('input,textarea'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();goSlide(+main.querySelector('[data-n]').textContent.split('/')[0])}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goSlide(+main.querySelector('[data-n]').textContent.split('/')[0]-2)}});
+function tiny(box){
+  const svg=box.querySelector('svg'),msg=box.querySelector('[data-msg]'),PX=s=>60+s*320,PY=c=>16+c*236;
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,cl=v=>Math.max(.04,Math.min(.96,v)),gen=(s,c,ex=[])=>{let g;for(let k=0;k<60;k++){g={s:cl(s+(rnd()-.5)*.4),c:cl(c+(rnd()-.5)*.46)};if(ex.every(o=>Math.hypot(PX(o.s)-PX(g.s),PY(o.c)-PY(g.c))>34))break}return g};
+  let mode='l',gs=[],nw=[];
+  const reset=()=>{seed=7;gs=[];for(let i=0;i<8;i++)gs.push({...gen(.22,.68,gs),t:''});for(let i=0;i<6;i++)gs.push({...gen(.72,.3,gs),t:''});nw=[];draw(null);msg.textContent='Click a grain to label it.'};
+  const col=c=>{const a=[240,217,168],b=[107,62,30];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*c))})`};
+  const dot=(g,i,cls)=>{const x=PX(g.s),y=PY(g.c),r=6+g.s*9,t=g.t||g.p;
+    return `<g class="g ${cls}" data-i="${i}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col(g.c)}"/>${t?`<circle class="${t==='l'?'rl':'rp'}" cx="${x}" cy="${y}" r="${r+4}" fill="none" stroke-width="3"${g.p?' stroke-dasharray="4 3"':''}/>${g.p?'':`<text class="${t==='l'?'tl':'tp'}" x="${x+r+6}" y="${y-r+2}">${t==='l'?'L':'P'}</text>`}`:''}</g>`};
+  function draw(cut){
+    let s='';
+    if(cut){const {m,d}=cut,rect=[[60,16],[380,16],[380,252],[60,252]],side=p=>(p[0]-m[0])*d[0]+(p[1]-m[1])*d[1];
+      const ix=[],clip=sg=>{const o=[];rect.forEach((p,i)=>{const q=rect[(i+1)%4],a=sg*side(p),b=sg*side(q);if(a<=0)o.push(p);if((a<0)!==(b<0)&&a!==b){const t=a/(a-b),z=[p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])];o.push(z);if(sg>0)ix.push(z)}});return o};
+      s+=`<polygon class="zl" points="${clip(1).join(' ')}"/><polygon class="zp" points="${clip(-1).join(' ')}"/>`;
+      const ed=ix;if(ed.length>1)s+=`<line class="bd" x1="${ed[0][0]}" y1="${ed[0][1]}" x2="${ed[ed.length-1][0]}" y2="${ed[ed.length-1][1]}"/>`;
+      cut.cs.forEach(([x,y],k)=>s+=`<path class="${k?'rp':'rl'}" d="M${x-7} ${y-7}L${x+7} ${y+7}M${x-7} ${y+7}L${x+7} ${y-7}" stroke-width="3"/>`)}
+    s+=`<line class="ax" x1="60" y1="256" x2="380" y2="256"/><line class="ax" x1="56" y1="16" x2="56" y2="252"/><text x="220" y="282" text-anchor="middle">Size: small → big</text><text x="44" y="134" text-anchor="middle" transform="rotate(-90 44 134)">Colour: light → dark</text>`;
+    s+=gs.map((g,i)=>dot(g,i,'')).join('')+nw.map((g,i)=>dot(g,i,'new')).join('');
+    svg.innerHTML=s;
+  }
+  function train(){
+    const c=t=>{const a=gs.filter(g=>g.t===t);return a.length?[a.reduce((v,g)=>v+PX(g.s),0)/a.length,a.reduce((v,g)=>v+PY(g.c),0)/a.length]:null};
+    const L=c('l'),P=c('p');if(!L||!P){msg.textContent='Label at least one lentil and one peanut first.';return}
+    const m=[(L[0]+P[0])/2,(L[1]+P[1])/2],d=[P[0]-L[0],P[1]-L[1]];
+    seed=99;nw=[];for(let i=0;i<8;i++){const g=gen(i%2?.72:.22,i%2?.3:.68,gs.concat(nw));g.p=(PX(g.s)-m[0])*d[0]+(PY(g.c)-m[1])*d[1]<=0?'l':'p';nw.push(g)}
+    const nl=nw.filter(g=>g.p==='l').length;draw({m,d,cs:[L,P]});
+    msg.textContent=`The AI sorted 8 new grains: ${nl} lentils, ${8-nl} peanuts (dashed rings). Do you agree? Change your labels and train again.`;
+  }
+  svg.onclick=e=>{const g=e.target.closest('.g:not(.new)');if(!g)return;const o=gs[+g.dataset.i];o.t=o.t===mode?'':mode;nw=[];draw(null);
+    const n=gs.filter(x=>x.t).length;msg.textContent=`${n} grain${n===1?'':'s'} labelled. Press Train when you have both kinds.`};
+  box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;box.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  box.querySelector('[data-train]').onclick=train;box.querySelector('[data-reset]').onclick=reset;reset();
+}
+function widgets(){
+  goSlide=null;
+  main.querySelectorAll('[data-w=labels]').forEach(labels);
+  const c=main.querySelector('[data-w=curve]');if(c){const d=curve(c,false);d(100);const b=main.querySelector('[data-play]');b.onclick=()=>play(d,main.querySelector('[data-out]'),4000)}
+  if(main.querySelector('.slides'))slides();
+  const t=main.querySelector('[data-w=try]');if(t)tiny(t);
 }
 q.addEventListener('input',()=>{
   const t=q.value.trim().toLowerCase();if(!t){hits.style.display='none';return}
