@@ -36,7 +36,7 @@ h1{font-size:34px;line-height:1.2;margin:4px 0 8px;letter-spacing:-.02em}
 h2{font-size:22px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:84px}
 .box{border:1px solid var(--c-pri);border-color:color-mix(in srgb,var(--c-pri) 35%,transparent);background:var(--c-pri2);border-radius:12px;padding:14px 18px;margin:20px 0;font-size:15px}
 .tip{background:var(--c-tip);border-color:var(--c-tipb)}.warning{background:var(--c-warn);border-color:var(--c-warnb)}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr)),minmax(0,1fr));gap:16px;margin:24px 0}
 .cards a,.stat{display:block;border:1px solid var(--c-line);border-radius:14px;padding:18px 20px;color:var(--c-mut);font-size:15px;transition:border-color .15s}
 .cards a:hover{border-color:var(--c-pri)}
 .cards a b{display:block;color:var(--c-fg);font-size:16px;margin-bottom:2px}
@@ -56,6 +56,12 @@ summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:44px;list-st
 details p{margin:0;padding:0 16px 14px 34px;color:var(--c-mut)}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:56px;padding-top:24px;border-top:1px solid var(--c-line)}
 .pager a{border:1px solid var(--c-line);border-radius:12px;padding:12px 16px;color:var(--c-fg);font-weight:600}.pager a small{display:block;color:var(--c-mut);font-weight:400}.pager a:last-child{text-align:right}
+ol.tl{list-style:none;padding:0;margin:24px 0;border-left:2px solid var(--c-line);margin-left:7px}
+ol.tl li{position:relative;padding:0 0 22px 26px}ol.tl li::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--c-pri);border:3px solid var(--c-bg)}
+ol.tl small{color:var(--c-pri);font-weight:600}ol.tl h3{margin:0 0 2px;font-size:17px}ol.tl p{margin:0;color:var(--c-mut)}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--c-pri)}.bar i.pk{background:#a0522d}.bar b{text-align:right}.bar span{color:var(--c-mut)}
+.bar.big i{height:22px}
 aside{position:sticky;top:64px;align-self:start;padding:40px 24px;font-size:13.5px}
 aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut);padding:3px 0}
 :focus-visible{outline:2px solid var(--c-pri);outline-offset:2px}
@@ -74,7 +80,21 @@ aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut)
 <p>Sorting grains by hand is slow. Can a camera and a computer do it?</p>
 <p>We took pictures of lentils and peanuts on white paper. We showed the computer which grain is which. Then it learned to find them by itself.</p>
 <div class="box note">A ready-made AI already knows 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it guesses the closest thing it knows: a peanut becomes a <b>donut</b>. That is why we teach our own.</div>
-<div class="cards"><a href="#steps"><b>The 4 steps</b>What to click, in order.</a><a href="#how-ai-learns"><b>How the AI learns</b>Examples in, guesses out.</a><a href="#results"><b>Our results</b>What our AI gets right, and wrong.</a><a href="#class-demo"><b>Class demo</b>A 25-minute plan for the class.</a></div>
+<div class="cards"><a href="#journey"><b>Our journey</b>From camera to our own AI.</a>
+<a href="#steps"><b>The 4 steps</b>What to click, in order.</a><a href="#how-ai-learns"><b>How the AI learns</b>Examples in, guesses out.</a><a href="#results"><b>Our results</b>What our AI gets right, and wrong.</a><a href="#class-demo"><b>Class demo</b>A 25-minute plan for the class.</a></div>
+</section>
+<section id="journey" data-g="Start" data-t="Our journey" data-d="From a camera to our own AI, step by step.">
+<ol class="tl"><li><small>Sat 13 Dec</small><h3>Live camera on the Mac</h3><p>A Wyze camera streams to the Mac. Every laptop in the room sees the same picture, and kids write simple rules that draw boxes on top.</p></li><li><small>Tue 16 Dec, 8:50 pm</small><h3>Ask a ready-made AI</h3><p>We tried a ready-made AI (YOLO) that knows 80 everyday things. It called a peanut a <b>donut</b> and missed the lentils. It had never seen them.</p></li><li><small>9:48 – 10:14 pm</small><h3>Take 22 pictures</h3><p>Lentils and peanuts on white paper, under the camera. Each <b>＋ Take picture</b> is saved only on the Mac.</p></li><li><small>10:03 pm</small><h3>Let the computer group the grains</h3><p>Our rules find every dark spot, then sort look-alikes into groups by colour and size. We named the groups once: Lentil, Peanut.</p></li><li><small>10:17 pm</small><h3>Label everything</h3><p>With the names set, one button labelled all the pictures. We checked them, fixed the wrong boxes by hand, and fixed a bug where some peanuts were labelled as lentils.</p></li><li><small>10:45 pm</small><h3>Train our own AI</h3><p>504 labelled grains, 100 rounds, about 7 minutes on the Mac. Its score climbed from 0% to 71%.</p></li><li><small>11:00 pm</small><h3>Test it</h3><p>Back in step 1 with <b>Our lentil AI</b>: lentils found well, peanuts weak (2 of 7 on one picture).</p></li><li><small>Thu 17 Dec</small><h3>Show the class</h3><p>A 25-minute demo, then the class helps make it better.</p></li></ol>
+<h2>What we labelled</h2>
+<div class="bar big"><span>Lentils</span><i style="width:100%"></i><b>413</b></div>
+<div class="bar big"><span>Peanuts</span><i class="pk" style="width:22%"></i><b>91</b></div>
+<p>About 4 lentils for every peanut. That is why it learned lentils better.</p>
+<h2>How it learned</h2>
+<p>The score after each round of training (how well its boxes match ours):</p>
+<div class="bar"><span>Round 1</span><i style="width:1%"></i><b>0%</b></div><div class="bar"><span>Round 10</span><i style="width:18%"></i><b>18%</b></div><div class="bar"><span>Round 20</span><i style="width:53%"></i><b>53%</b></div><div class="bar"><span>Round 30</span><i style="width:56%"></i><b>56%</b></div><div class="bar"><span>Round 40</span><i style="width:60%"></i><b>60%</b></div><div class="bar"><span>Round 50</span><i style="width:64%"></i><b>64%</b></div><div class="bar"><span>Round 60</span><i style="width:68%"></i><b>68%</b></div><div class="bar"><span>Round 70</span><i style="width:69%"></i><b>69%</b></div><div class="bar"><span>Round 80</span><i style="width:70%"></i><b>70%</b></div><div class="bar"><span>Round 90</span><i style="width:71%"></i><b>71%</b></div><div class="bar"><span>Round 100</span><i style="width:71%"></i><b>71%</b></div>
+<p>Most of the learning happened in the first 20 rounds. After round 60 it barely improved: to get better, it needs <b>more and different pictures</b>, not more rounds.</p>
+<h2>And then</h2>
+<ol class="steps"><li><h3>More peanuts</h3><p>About 10 more pictures with mostly peanuts.</p></li><li><h3>A fair test</h3><p>Try it on pictures it has never seen.</p></li><li><h3>Sort for real</h3><p>A fixed camera and a little arm or air puff that pushes bad grains away: that is how real grain sorters work.</p></li></ol>
 </section>
 <section id="steps" data-g="Start" data-t="The 4 steps" data-d="The numbered steps at the top of the Lab tab.">
 <ol class="steps"><li><h3>What the AI sees</h3><p>Pick a picture from the strip under the big picture. See what the ready-made AI thinks. After training, switch to <b>Our lentil AI</b>.</p></li><li><h3>Group the grains</h3><p>The computer finds every dark spot and puts look-alike grains in groups (by colour and size). Name each group with a chip: <b>Lentil</b>, <b>Peanut</b>, <b>Bad lentil</b> or <b>Not a grain</b>. Your names are used for every picture.</p></li><li><h3>Check labels</h3><p>Every grain gets a box and a name. Pick a kind, drag a box around a missed grain, click a wrong box to change it. Then press <b>Save labels</b>.</p></li><li><h3>Train and test</h3><p>See every picture with its labels side by side. Press <b>Train</b>. When it is done, go back to step 1 and pick <b>Our lentil AI</b>.</p></li></ol>
