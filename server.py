@@ -6,7 +6,7 @@ serves the kids' page, and saves each kid's layer code in ./layers.
 Nothing is sent to the internet. The camera login stays in
 ~/.config/fll-seed/wyze.env and is never sent to browsers.
 """
-import json, os, re, socket, subprocess, threading, time, urllib.request
+import json, os, re, socket, subprocess, threading, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -14,6 +14,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAYERS = HERE / "layers"
 LAYERS.mkdir(exist_ok=True)
+CAPS = HERE / "captures"  # pictures saved only when someone presses Capture; on this Mac only
+CAPS.mkdir(exist_ok=True)
+TRAIN = None  # the training process, if one is running
+CAP = re.compile(r"^\d{8}-\d{6}(-\d+)?\.jpg$")
 SHEET = HERE / "data" / "worksheet.json"
 SHEET.parent.mkdir(exist_ok=True)
 PORT = int(os.environ.get("GRAIN_LAB_PORT", "8730"))
@@ -140,6 +144,8 @@ class H(BaseHTTPRequestHandler):
     def send(self, code, body, ctype="application/json"):
         if isinstance(body, (dict, list)):
             body = json.dumps(body).encode()
+        elif isinstance(body, str):
+            body = body.encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
@@ -162,16 +168,44 @@ class H(BaseHTTPRequestHandler):
                         self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(jpg) + jpg + b"\r\n")
             except (BrokenPipeError, ConnectionResetError):
                 return
+        if path == "/frame.jpg":  # newest single picture, for browsers that can't read pixels from the stream (Safari)
+            return self.send(200, CAM.frame, "image/jpeg") if CAM.frame else self.send(503, {"error": "no picture yet"})
         if path == "/info":
             ip = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
                 or subprocess.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()
             return self.send(200, {"address": f"http://{ip}:{PORT}/" if ip else None})
         if path == "/objects":  # the YOLO side program (yolo_sidecar.py), same Mac, memory only
             try:
-                with urllib.request.urlopen("http://127.0.0.1:8731/objects", timeout=1) as r:
+                pic = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("pic", [""])[0]
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                ours = q.get("model", [""])[0] == "ours"
+                url = "http://127.0.0.1:8731/objects?" + urllib.parse.urlencode({**({"pic": pic} if CAP.match(pic) else {}), **({"model": "ours"} if ours else {})})
+                with urllib.request.urlopen(url, timeout=8 if (pic or ours) else 1) as r:
                     return self.send(200, r.read())
             except OSError:
                 return self.send(200, {"off": True})
+        m = re.match(r"^/labels/([^/]+)$", path)
+        if m:  # YOLO labels for a capture: "class cx cy w h" per line, 0..1
+            f = CAPS / (m.group(1)[:-4] + ".txt")
+            if not CAP.match(m.group(1)):
+                return self.send(404, {"error": "not found"})
+            return self.send(200, f.read_text() if f.exists() else "", "text/plain; charset=utf-8")
+        if path == "/labels":  # how many pictures have labels
+            return self.send(200, {"pictures": len(list(CAPS.glob("*.txt"))),
+                                   "boxes": sum(len(f.read_text().split("\n")) - 1 for f in CAPS.glob("*.txt"))})
+        if path == "/train":
+            f = HERE / "data" / "train.json"
+            st = json.loads(f.read_text()) if f.exists() else {"state": "none"}
+            st["model"] = (HERE / "models" / "lentils.pt").exists()
+            return self.send(200, st)
+        if path == "/captures":
+            return self.send(200, [f.name for f in sorted(CAPS.glob("*.jpg"), reverse=True)])
+        m = re.match(r"^/captures/([^/]+)$", path)
+        if m:
+            f = CAPS / m.group(1)
+            if not CAP.match(m.group(1)) or not f.exists():
+                return self.send(404, {"error": "not found"})
+            return self.send(200, f.read_bytes(), "image/jpeg")
         if path == "/worksheet":
             return self.send(200, SHEET.read_bytes() if SHEET.exists() else b"{}")
         if path == "/cameras":
@@ -190,6 +224,36 @@ class H(BaseHTTPRequestHandler):
             return self.send(404, b"not found", "text/plain")
         return self.send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
 
+    def do_POST(self):
+        if self.path == "/train":  # train our lentil model from the labelled captures (train.py), one at a time
+            global TRAIN
+            if TRAIN and TRAIN.poll() is None:
+                return self.send(409, {"error": "already training"})
+            py = os.environ.get("GRAIN_LAB_YOLO_PYTHON", str(HERE / ".venv" / "bin" / "python"))
+            (HERE / "data").mkdir(exist_ok=True)
+            (HERE / "data" / "train.json").write_text(json.dumps({"state": "starting"}))
+            TRAIN = subprocess.Popen([py, str(HERE / "train.py")], cwd=HERE, stdout=open(HERE / "data" / "train.log", "w"), stderr=subprocess.STDOUT)
+            return self.send(200, {"started": True})
+        if self.path == "/capture":
+            jpg = CAM.frame
+            if not jpg:
+                return self.send(503, {"error": "no camera picture yet"})
+            name, i = time.strftime("%Y%m%d-%H%M%S"), 1
+            f = CAPS / f"{name}.jpg"
+            while f.exists():
+                i += 1; f = CAPS / f"{name}-{i}.jpg"
+            f.write_bytes(jpg)
+            return self.send(200, {"saved": f.name})
+        return self.send(404, {"error": "not found"})
+
+    def do_DELETE(self):
+        m = re.match(r"^/captures/([^/]+)$", self.path)
+        if not m or not CAP.match(m.group(1)):
+            return self.send(404, {"error": "not found"})
+        (CAPS / m.group(1)).unlink(missing_ok=True)
+        (CAPS / (m.group(1)[:-4] + ".txt")).unlink(missing_ok=True)  # its labels go too
+        return self.send(200, {"deleted": m.group(1)})
+
     def do_PUT(self):
         if self.path == "/camera":
             want = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode().strip()
@@ -207,6 +271,16 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"error": "bad worksheet"})
             SHEET.write_text(json.dumps(data, indent=1))
             return self.send(200, {"saved": True})
+        m = re.match(r"^/labels/([^/]+)$", self.path)
+        if m:
+            n = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(n).decode() if n <= 200_000 else ""
+            line = re.compile(r"^[0-2] (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+)$")
+            rows = [r for r in body.split("\n") if r.strip()]
+            if not CAP.match(m.group(1)) or not (CAPS / m.group(1)).exists() or not all(line.match(r) for r in rows):
+                return self.send(400, {"error": "bad labels"})
+            (CAPS / (m.group(1)[:-4] + ".txt")).write_text("".join(r + "\n" for r in rows))
+            return self.send(200, {"saved": len(rows)})
         m = re.match(r"^/layers/([^/]+)$", self.path)
         n = int(self.headers.get("Content-Length", 0))
         if not m or not NAME.match(m.group(1)) or n > 50_000:

@@ -14,7 +14,8 @@ function square() { const w = cam.naturalWidth, h = cam.naturalHeight, s = Math.
 
 function features() {
   const [x, y, s] = square();
-  wctx.drawImage(cam, x, y, s, s, 0, 0, 32, 32);
+  Snap.refresh(); const src = Snap.ready() ? Snap.img : cam;
+  wctx.drawImage(src, x, y, s, s, 0, 0, 32, 32);
   const d = wctx.getImageData(0, 0, 32, 32).data, f = new Float32Array(G * G * 3), n = 32 / G;
   for (let gy = 0; gy < G; gy++) for (let gx = 0; gx < G; gx++) {
     let r = 0, g = 0, b = 0;

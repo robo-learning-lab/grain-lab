@@ -1,0 +1,183 @@
+/* Lab workspace in the Twirbo look (robot-lab/public/twirbo/twirbo.css): cream paper, ink outlines,
+   chunky blue buttons, night-sky viewer. Scoped to #v-lab so other tabs keep their styles. */
+#v-lab{--night:#0a1230;--night2:#16245a;--cream:#f3eee2;--paper:#fffaf0;--ink:#131b2d;--mut:#4c5366;
+  --blue:#3d63c4;--blue-s:#243d7a;--sun:#eab766;--mint:#18b85a;--pk:#d64545;--lav:#7d70bf;
+  font-family:'Baloo 2',ui-rounded,system-ui,sans-serif;color:var(--ink)}
+#v-lab *{box-sizing:border-box}
+.lab2{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:14px;
+  height:calc(100vh - 92px);min-height:600px}
+.lab2 .mut{color:var(--mut);font-weight:500}
+.lab2 .fine{margin:0;font-size:.82rem;color:var(--mut);line-height:1.35}
+
+/* stepper */
+.stepper{grid-column:1/-1;display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.stepper .st{display:inline-flex;align-items:center;gap:9px;padding:7px 16px 7px 7px;border-radius:999px;font:700 1rem/1 inherit;font-family:inherit;
+  background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;white-space:nowrap;transition:transform .1s,box-shadow .1s}
+.stepper .st i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:.9rem}
+.stepper .st.done{cursor:default;box-shadow:none;border-style:dashed}
+.stepper .st.done i{background:transparent;font-size:1.1rem}
+.stepper .st.on{background:var(--blue);color:#fff}
+.stepper .st.on i{background:#fff;color:var(--blue)}
+.stepper button.st:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.stepper button.st:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.stepper .ln{width:26px;height:3px;background:var(--ink);border-radius:2px;margin:0 4px}
+.stepper .hint{margin-left:16px;color:var(--mut);font-weight:600;flex:1;min-width:200px}
+
+/* columns + cards */
+.lab2 .col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.lab2 .cl,.lab2 .cr{overflow:auto;padding:2px 4px 8px 2px}
+.lab2 .card{background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.lab2 .card.grow{flex:1 1 auto;min-height:160px}
+.lab2 .card-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05rem;list-style:none}
+.lab2 summary.card-h{cursor:pointer}
+.lab2 summary.card-h::-webkit-details-marker{display:none}
+.lab2 summary.card-h::before{content:"▸";font-size:.9rem;transition:transform .15s}
+.lab2 details[open]>summary.card-h::before{transform:rotate(90deg)}
+.lab2 .badge{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:.85rem}
+.lab2 .sp{flex:1}
+.lab2 select,.lab2 input[type=text]{width:100%;font:600 .92rem inherit;font-family:inherit;border:2px solid var(--ink);border-radius:12px;padding:6px 9px;background:#fff}
+
+/* buttons */
+.lab2 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 .95rem/1 inherit;font-family:inherit;padding:9px 14px;border-radius:999px;
+  background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;white-space:nowrap;transition:transform .1s,box-shadow .1s}
+.lab2 .btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--ink)}
+.lab2 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.lab2 .btn.blue{background:var(--blue);color:#fff}
+.lab2 .btn.sm{padding:6px 11px;font-size:.85rem}
+.lab2 .btn.wide{width:100%;padding:11px 14px;font-size:1.02rem}
+.lab2 .seg2{display:flex;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.lab2 .seg2 button{flex:1;border:0;background:var(--paper);font:700 .88rem inherit;font-family:inherit;padding:7px 0;cursor:pointer;color:var(--ink)}
+.lab2 .seg2 button+button{border-left:2.5px solid var(--ink)}
+.lab2 .seg2 button.on{background:var(--ink);color:#fff}
+.lab2 .seg2 button.on.pic{background:var(--blue)}
+.lab2 .seg2 button:disabled{opacity:.5}
+
+/* pictures */
+.lab2 .caps{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;padding:0;margin:0}
+.lab2 .caps li{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--mut)}
+.lab2 .caps li a{color:var(--mut);text-decoration:none}
+.lab2 .caps li img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:#111;cursor:pointer;display:block}
+.lab2 .caps li.sel img{outline:3px solid var(--blue);outline-offset:2px}
+.lab2 .caps li button{align-self:flex-start;border:1.5px solid var(--mut);background:transparent;border-radius:999px;padding:1px 8px;font:600 .72rem inherit;font-family:inherit;color:var(--mut);cursor:pointer}
+
+/* viewer: the picture is the hero */
+.lab2 .mid{min-width:0}
+.lab2 .viewer{flex:1 1 auto;min-height:260px;display:flex;flex-direction:column;background:radial-gradient(120% 90% at 50% 0%,var(--night2),var(--night) 70%);
+  border:2.5px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:10px 12px;color:#fff3d6}
+.lab2 .vbar{display:flex;align-items:center;gap:12px;font-size:.88rem;min-height:26px}
+.lab2 .vbar .mut{color:#aeb9e6}
+.lab2 .vbar.foot{margin-top:6px}
+.lab2 .vbar #fps{margin-left:auto}
+.lab2 .vbar .probe{font-weight:600}
+.lab2 .vbar .probe .chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid #fff6}
+.lab2 .vbar #areaMsg{margin-left:auto}
+.lab2 .vbox{flex:1 1 auto;min-height:0;container-type:size;display:grid;place-items:center}
+.lab2 .stage{position:relative;aspect-ratio:16/9;width:min(100cqw,calc(100cqh * 16 / 9));border-radius:12px;overflow:hidden;background:#000}
+.lab2 .stage img,.lab2 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab2 .stage img{object-fit:fill}
+.lab2 .stage canvas{cursor:crosshair}
+.lab2 .stage .wait{position:absolute;inset:0;display:grid;place-items:center;color:#dfe6ff;font-weight:700;z-index:1}
+
+/* rules editor */
+.lab2 .rules{flex:0 0 auto;max-height:42%;overflow:auto}
+.lab2 .rules .code{width:100%;min-height:150px;height:190px;font:500 .82rem/1.45 ui-monospace,Menlo,monospace;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;resize:vertical}
+.lab2 .what{margin:0;font-weight:700;background:#e8eefc;border:2px solid var(--blue);border-radius:12px;padding:7px 11px;font-size:.92rem}
+.lab2 .msg{font-weight:700;font-size:.88rem;color:var(--mint)}
+.lab2 .msg .err{color:var(--pk)}
+.lab2 .opts{display:flex;gap:16px;font-size:.85rem;font-weight:600}
+
+/* results */
+.lab2 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lab2 .tile{border:2.5px solid var(--ink);border-radius:14px;text-align:center;padding:8px 4px 6px;font-weight:700;font-size:.85rem;box-shadow:0 3px 0 var(--ink)}
+.lab2 .tile b{display:block;font-size:2rem;line-height:1}
+.lab2 .tile.g{background:#dff5e6}.lab2 .tile.b{background:#fbe1dc}.lab2 .tile.q{background:#fdf0cf}
+.lab2 .list{list-style:none;margin:0;padding:0;font-size:.92rem}
+.lab2 .list li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1.5px dashed #d8d0bd}
+.lab2 .list li:last-child{border-bottom:0}
+.lab2 .list .pill{display:inline-block;min-width:74px;text-align:center;border-radius:999px;padding:2px 9px;color:#fff;font-weight:800;font-size:.78rem}
+.lab2 .list li.tot{font-size:1rem}
+.lab2 .callout{margin:0;background:#fff3d6;border:2px solid var(--sun);border-radius:12px;padding:8px 11px;font-weight:600;font-size:.9rem;line-height:1.4}
+.lab2 .scroll{overflow:auto;min-height:0;flex:1}
+.lab2 .flist{width:100%;border-collapse:collapse;font-size:.85rem}
+.lab2 .flist th{text-align:left;font-size:.75rem;color:var(--mut);border-bottom:2px solid var(--ink);padding:3px 4px;position:sticky;top:0;background:var(--paper)}
+.lab2 .flist td{padding:4px;border-bottom:1px solid #e6dfcd}
+.lab2 .flist .pill{display:inline-block;border-radius:999px;padding:1px 8px;color:#fff;font-weight:800;font-size:.74rem}
+.lab2 .flist .chip{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid #0003}
+
+/* label step */
+.lab2 .lclass{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lab2 .lclass button{font:800 .9rem inherit;font-family:inherit;border:2.5px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:8px 2px;cursor:pointer}
+.lab2 .lclass button.on{background:var(--c);color:#fff;box-shadow:0 3px 0 var(--ink)}
+.lab2 .how{margin:0 0 0 18px;padding:0;font-size:.88rem}
+.lab2 .row3{display:flex;gap:6px;flex-wrap:wrap}
+
+/* show only the current step */
+.lab2.yolo .rules-only,.lab2.label .rules-only,.lab2.yolo .label-only,.lab2:not(.label) .label-only,.lab2:not(.yolo) .yolo-only{display:none!important}
+
+@media (max-width:1100px){.lab2{grid-template-columns:1fr;height:auto}.lab2 .cl,.lab2 .cr{overflow:visible}.lab2 .viewer{min-height:0}.lab2 .vbox{container-type:inline-size}.lab2 .stage{width:100%}.stepper .hint{margin:8px 0 0;flex-basis:100%}}
+.lab2 [hidden]{display:none!important}
+.lab2 .cr,.lab2 .cl{text-align:left}
+.lab2 .caps li img{margin-bottom:4px}
+.lab2 .caps li.sel img{outline-offset:1px}
+.lab2 .badge{margin-left:0;padding:0;border:0}
+.lab2 .tiles{grid-template-columns:1fr 1fr}
+.lab2 .tile b{font-size:2.6rem}
+.lab2 .key2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-weight:700}
+.lab2 .key2 li{display:flex;align-items:center;gap:12px}
+.lab2 .key2 .bx{width:30px;height:22px;border:3px solid;border-radius:3px}
+.lab2 .key2 .bx.g{border-color:#2fbf55}.lab2 .key2 .bx.r{border-color:#f42324}.lab2 .key2 .bx.dash{border-style:dashed}
+.lab2 .kseg{flex:1}
+.lab2 .clist{display:flex;flex-direction:column;gap:10px}
+.lab2 .grp{border:2.5px solid var(--c);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.lab2 .grp .top{display:flex;align-items:center;gap:8px;font-weight:800}
+.lab2 .grp .sw{width:16px;height:16px;border-radius:4px;background:var(--c)}
+.lab2 .grp .thumbs{display:flex;gap:5px}
+.lab2 .grp .thumbs canvas{width:44px;height:44px;border-radius:8px;border:1.5px solid #0002;background:#ddd}
+.lab2 .grp select{font-weight:700}
+.lab2.train .rules-only,.lab2.train .label-only,.lab2.train .yolo-only,.lab2:not(.train) .train-only{display:none!important}
+.lab2 .bar{height:16px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.lab2 .bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
+.lab2 .seg2 button[data-m]{font-size:.82rem}
+.lab2.train .viewer{display:none}
+.lab2 .gallery{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start;padding:2px 4px 8px}
+.lab2 .gal{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:5px}
+.lab2 .gal:hover{transform:translateY(-2px)}
+.lab2 .gal canvas{width:100%;aspect-ratio:16/9;border-radius:9px;display:block;background:#111}
+.lab2 .gal .cap{display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:700;flex-wrap:wrap}
+.lab2 .gal .cap .pill{border-radius:999px;padding:1px 8px;color:#fff;font-size:.74rem}
+.lab2 .gal.none{opacity:.6;border-style:dashed}
+.lab2 .proj{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.95rem}
+.lab2 .proj span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700}
+.lab2 .proj span.ok{background:#dff5e6}.lab2 .proj span.run{background:#e8eefc}
+.lab2{grid-template-rows:auto auto minmax(0,1fr)}
+.lab2 .plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.lab2 .plain b{margin-right:4px}
+.lab2 .code-wrap summary{cursor:pointer;font-weight:700;font-size:.85rem}
+.lab2 .code-wrap{display:flex;flex-direction:column;gap:8px}
+.lab2 .code-wrap[open]{gap:8px}
+
+/* Stitch layout (project 10640251108773947809): two columns, filmstrip under the picture, one primary button per step */
+.lab2{grid-template-columns:minmax(0,1fr) 360px}
+.lab2 .film{display:flex;gap:10px;align-items:stretch;background:var(--paper);border:2.5px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px;overflow-x:auto;flex:0 0 auto}
+.lab2 .film .tile{flex:0 0 108px;height:70px;border:2.5px solid var(--ink);border-radius:12px;background:var(--cream);font:700 .8rem/1.1 inherit;font-family:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 var(--ink)}
+.lab2 .film .tile b{font-size:1.2rem;line-height:1}
+.lab2 .film .tile.on{background:var(--blue);color:#fff}
+.lab2 .film .tile .mut{font-size:.7rem}
+.lab2 .film .caps{display:flex;gap:10px;list-style:none;margin:0;padding:0}
+.lab2 .film .caps li{position:relative;flex:0 0 124px;display:block;font-size:.7rem}
+.lab2 .film .caps li img{width:124px;height:70px;object-fit:cover;border-radius:12px;border:2.5px solid var(--ink);margin:0;display:block}
+.lab2 .film .caps li.sel img{outline:3.5px solid var(--blue);outline-offset:2px}
+.lab2 .film .caps li a span{display:none}
+.lab2 .film .caps .cnt{position:absolute;right:5px;bottom:5px;font-style:normal;background:var(--ink);color:#fff;border-radius:999px;padding:0 7px;font-size:.72rem;font-weight:800;border:1.5px solid #fff}
+.lab2 .film .caps .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--ink);background:#fff;color:var(--ink);font:800 .9rem/1 inherit;font-family:inherit;opacity:0;transition:opacity .15s;cursor:pointer}
+.lab2 .film .caps li:hover .x{opacity:1}
+.lab2.train .film{display:none}
+.lab2 .camrow{gap:8px}.lab2 .camrow select{flex:1}
+.lab2 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.lab2 .chips button{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:3px 12px;font:700 .85rem inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.lab2 .chips button.on[data-n="Lentil"]{background:#2fbf55;color:#fff}
+.lab2 .chips button.on[data-n="Peanut"]{background:#a0522d;color:#fff}
+.lab2 .chips button.on[data-n="Bad lentil"]{background:#f42324;color:#fff}
+.lab2 .chips button.on[data-n="Not a grain"]{background:var(--ink);color:#fff}
+@media (max-width:1100px){.lab2{grid-template-columns:1fr}}
+.lab2 .film .caps{flex:0 0 auto}

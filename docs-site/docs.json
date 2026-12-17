@@ -1,0 +1,18 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "maple",
+  "name": "Grain Lab",
+  "colors": { "primary": "#3d63c4", "light": "#6f8fe0", "dark": "#243d7a" },
+  "fonts": { "family": "Baloo 2", "weight": 600 },
+  "background": { "color": { "light": "#f3eee2", "dark": "#131b2d" } },
+  "appearance": { "default": "light" },
+  "navigation": {
+    "groups": [
+      { "group": "Start", "pages": ["index", "steps", "words"] },
+      { "group": "The AI", "pages": ["how-ai-learns", "results", "make-it-better"] },
+      { "group": "Class demo", "pages": ["class-demo", "class-questions", "troubleshooting"] },
+      { "group": "About", "pages": ["privacy"] }
+    ]
+  },
+  "navbar": { "primary": { "type": "button", "label": "Open the Lab", "href": "http://localhost:8730/#lab" } }
+}

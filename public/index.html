@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grain Lab</title>
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/lab.css">
 </head><body><div class="gl">
 
 <header class="top">
@@ -97,37 +98,97 @@
 
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
- <div class="lab">
-  <section class="box">
-   <div class="hd"><span class="n">1</span><h2>Camera</h2><select id="camSel" aria-label="Pick a camera" style="margin-left:auto"></select></div>
-   <div class="stage"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
-   <div class="row">
-    <label class="t"><input type="checkbox" id="showBoxes" checked> Show my boxes</label>
-    <label class="t"><input type="checkbox" id="showMask"> Show the pixels my rule picks</label>
-    <span class="sub" id="fps"></span>
+ <div class="lab2 yolo" id="wsLab">
+  <div class="proj" id="proj"><b>📁 Project: Lentil sorter</b><span id="pPics">…</span><span id="pLab"></span><span id="pAI"></span></div>
+  <nav class="stepper" aria-label="Steps">
+   <button class="st on" id="viewYolo"><i>1</i>What the AI sees</button><span class="ln"></span>
+   <button class="st" id="viewRules"><i>2</i>Group the grains</button><span class="ln"></span>
+   <button class="st" id="viewLabel"><i>3</i>Check labels</button><span class="ln"></span>
+   <button class="st" id="viewTrain"><i>4</i>Train and test</button>
+   <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
+  </nav>
+
+  <details class="card extra" hidden><summary class="card-h">Save and compare rules</summary>
+   <input type="text" id="who" placeholder="your name" maxlength="24">
+   <button id="save" class="btn wide">Save my rules</button>
+   <div class="msg" id="saveMsg"></div>
+   <ul class="team" id="team"></ul>
+  </details>
+
+  <main class="col mid">
+   <div class="gallery train-only" id="gallery"></div>
+   <div class="viewer">
+    <div class="vbar"><b id="camName">camera</b><span class="mut" id="fps" hidden></span></div>
+    <div class="vbox"><div class="stage" id="stage"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Camera picture"><canvas id="layer"></canvas></div></div>
+    <div class="vbar foot"><span class="probe" id="probe" hidden>Point at the picture to see its numbers</span>
+     <span class="mut rules-only" id="areaMsg">Drag on the picture to check only part of it.</span><button class="btn sm" id="clearArea" hidden>Whole picture</button></div>
    </div>
-   <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's layer (compare)</p>
-  </section>
-  <section class="box">
-   <div class="hd"><span class="n">2</span><h2>Your rules</h2></div>
-   <textarea class="code" id="code" spellcheck="false"></textarea>
-   <div class="row"><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button></div>
-   <div class="msg" id="msg"></div>
-  </section>
-  <div class="side">
-   <section class="box">
-    <div class="hd"><span class="n">3</span><h2>What it found</h2></div>
-    <div class="counts"><div class="tile g"><b id="cGood">0</b>good</div><div class="tile b"><b id="cBad">0</b>bad</div><div class="tile q"><b id="cQ">0</b>not sure</div></div>
-    <p class="key" id="cmpCount"></p>
-   </section>
-   <section class="box">
-    <div class="hd"><span class="n">4</span><h2>Save and compare</h2></div>
-    <input type="text" id="who" placeholder="your name" maxlength="24">
-    <div class="row"><button id="save">Save my layer</button></div>
-    <div class="msg" id="saveMsg"></div>
-    <ul class="team" id="team"></ul>
-   </section>
-  </div>
+   <div class="film" id="film">
+    <button class="tile add" id="capBtn"><b>＋</b>Take picture<span class="mut" id="capMsg"></span></button>
+    <button class="tile livet on" id="modeLive"><b>●</b>Live camera</button><button id="modePic" hidden></button>
+    <ul class="caps" id="capList"></ul>
+   </div>
+   <details class="card rules rules-only">
+    <summary class="card-h">How the computer finds grains</summary>
+    <ol class="plain"><li><b>Dark dot?</b> A dot belongs to a grain if it is darker than the paper.</li>
+     <li><b>Big enough?</b> Touching dark dots make a group. A group bigger than a speck is a grain.</li>
+     <li><b>Look-alikes</b> Grains with the same colour and size go in the same group (step 2).</li></ol>
+    <p class="what" id="what">…</p>
+    <details class="code-wrap"><summary class="mut">Show the code (for coders)</summary>
+     <div class="row3"><button class="btn blue sm" id="run">▶ Run</button><button class="btn sm" id="reset">Start over</button><span class="msg" id="msg"></span></div>
+     <textarea class="code" id="code" spellcheck="false"></textarea>
+     <div class="opts"><label><input type="checkbox" id="showBoxes" checked> Show boxes</label><label><input type="checkbox" id="showMask"> Show the dark dots</label></div>
+    </details>
+   </details>
+  </main>
+
+  <aside class="col cr">
+   <div class="card yolo-only">
+    <div class="card-h"><i class="badge">1</i>What the AI sees</div>
+    <div class="seg2" id="mSeg"><button data-m="base" class="on">Ready-made AI</button><button data-m="ours" id="mOurs" disabled>Our lentil AI</button></div>
+    <p class="mut" id="yModel" hidden>Model: YOLO26n · trained on 80 everyday things</p>
+    <ul class="list" id="yList"><li class="mut">Looking…</li></ul>
+    <label class="row3 camrow"><span class="mut">Camera</span><select id="camSel" aria-label="Pick a camera"></select></label>
+    <p class="callout" id="yNote">This AI was trained on 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it names the closest thing it knows. A peanut becomes a “donut”.</p>
+    <button class="btn blue wide" id="toRules">Next: group the grains →</button>
+   </div>
+
+   <div class="card rules-only">
+    <div class="card-h"><i class="badge">2</i>Groups the computer found</div>
+    <p class="mut">It put grains that look alike (colour and size) in the same group. Give each group a name.</p>
+    <div class="row3"><span class="mut">How many groups?</span><div class="seg2 kseg" id="kSeg"><button data-k="2" class="on">2</button><button data-k="3">3</button><button data-k="4">4</button></div></div>
+    <div id="clList" class="clist"></div>
+    <button class="btn blue wide" id="toLabel">Next: check labels →</button>
+    <p class="fine" id="cmpCount" hidden></p>
+    <div hidden><b id="cGood"></b><b id="cBad"></b><b id="cQ"></b><ul id="gList"></ul></div>
+   </div>
+   <div class="card grow rules-only" hidden>
+    <div class="card-h">Each grain <span class="mut" id="fCount"></span></div>
+    <div class="scroll"><table class="flist"><thead><tr><th>#</th><th>Label</th><th>Size</th><th>Colour</th></tr></thead><tbody id="fList"><tr><td colspan="4" class="mut">Nothing yet.</td></tr></tbody></table></div>
+   </div>
+
+   <div class="card train-only">
+    <div class="card-h"><i class="badge">4</i>Train our AI</div>
+    <p class="mut">The AI looks at our labelled pictures again and again, and slowly learns what a lentil and a peanut look like.</p>
+    <p class="callout" id="tHave">…</p>
+    <button class="btn blue wide" id="tGo">🧠 Start training</button>
+    <div class="bar" id="tBarW" hidden><i id="tBar"></i></div>
+    <button class="btn sm" id="tAuto">🏷 Label the pictures that have no labels yet</button>
+    <p class="what" id="tMsg">Training runs on this Mac. Nothing is uploaded.</p>
+    <button class="btn wide" id="tTry" hidden>Try our lentil AI →</button>
+   </div>
+   <div class="card label-only">
+    <div class="card-h"><i class="badge">3</i>Label to teach the AI</div>
+    <p class="mut">Box each grain and say what it is. The AI learns from these labels.</p>
+    <div class="lclass" id="lClass"><button data-c="0" class="on" style="--c:#18b85a">Lentil</button><button data-c="1" style="--c:#a0522d">Peanut</button><button data-c="2" style="--c:#d64545">Bad lentil</button></div>
+    <ol class="how"><li>Pick a kind.</li><li>Drag a box around a grain.</li><li>Click a box to change it (again to remove).</li></ol>
+    <div class="row3"><button class="btn sm" id="lFill">Fill from the groups</button><button class="btn sm" id="lUndo">Undo</button><button class="btn sm" id="lClear">Clear</button></div>
+    <ul class="list" id="lCounts"></ul>
+    <button class="btn blue wide" id="lSave">💾 Save labels</button>
+    <p class="callout" id="lMsg">Labels stay on this Mac, next to the picture.</p>
+    <p class="fine" id="lTotal"></p>
+   </div>
+  </aside>
  </div>
 </section>
 
@@ -202,6 +263,7 @@
 </section>
 
 </div>
+<script src="/snap.js"></script>
 <script src="/flow.js"></script>
 <script src="/objects.js"></script>
 <script src="/teach.js"></script>

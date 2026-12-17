@@ -21,6 +21,12 @@
 | 5 min | Worksheet | Show the test log: guess first, then test 20 grains. |
 | 5 min | none | Questions. |
 
+## Analyse a saved picture
+
+In the Lab, press **📸 Capture**, then switch **● Live / 🖼 Saved picture** (or click a capture).
+The rules, boxes and list run on that still picture, so the class can study one picture calmly.
+Point at any spot to see its r, g, b and brightness: that is how you find the numbers for your rules.
+
 ## If something goes wrong
 
 - Black camera picture: pick the other camera in the Lab tab's list, or unplug and replug the USB camera.

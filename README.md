@@ -21,7 +21,7 @@ New here? Start with the introduction for your age:
 ## Privacy: what stays where
 
 - Everything runs on one Mac on your own Wi-Fi. Nothing goes to the internet: no fonts, no analytics, no cloud.
-- **No pictures are saved.** The camera picture lives only in memory and is replaced about 10 times a second.
+- **No pictures are saved unless you press 📸 Capture** in the Lab tab. Captures stay on this Mac (`captures/`, left out of git) until you press Delete. Nothing is ever uploaded.
 - The camera password stays on the Mac and is never sent to a browser.
 - The Teach tab keeps its examples (16 coloured squares each) in the page's memory only. Reload and they are gone.
 - The only things written to disk are the rules kids save (`layers/`) and the worksheet (`data/`). Both are left out of git.
@@ -71,3 +71,11 @@ The model runs on the Mac's GPU, reads the same camera picture in memory, and sa
 - Lentil-sorting idea: Rojas Yana & Salcedo, *arXiv 2507.20531* (2025): black belt, 6 grain classes, 87.2% accuracy.
 - Object model: YOLO26n by Ultralytics, trained on the COCO photo set (80 everyday things).
 - FIRST® and FIRST LEGO League are trademarks of FIRST. This project is not made or endorsed by FIRST or LEGO.
+
+## Guide (Mintlify docs, local only)
+
+The class guide lives in `docs-site/` (Mintlify). Run it on this Mac only:
+
+    cd docs-site && npx mint@4.3.187 dev --port 8748 --no-open
+
+then open http://localhost:8748/. Nothing is published.
