@@ -123,7 +123,7 @@
 
   <main class="center">
    <div class="stagebar"><span class="n">2</span><span>The video</span><span class="seg" role="group" aria-label="What to analyse"><button id="modeLive" class="on">● Live</button><button id="modePic">🖼 Saved picture</button></span><span class="sub" id="camName">camera</span><span class="sub" id="fps" style="margin-left:auto"></span></div>
-   <div class="abbar"><button class="ab on" id="viewYolo"><b>A</b> 🤖 What YOLO sees</button><span class="arr">→</span><button class="ab" id="viewRules"><b>B</b> 📏 Our rules</button>
+   <div class="abbar"><button class="ab on" id="viewYolo"><b>A</b> 🤖 What YOLO sees</button><span class="arr">→</span><button class="ab" id="viewRules"><b>B</b> 📏 Our rules</button><span class="arr">→</span><button class="ab" id="viewLabel"><b>C</b> ✏️ Label</button>
     <span class="sub" id="abHint">A trained model looks first. Then our own rules.</span></div>
    <div class="stage big"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
    <div class="row" style="margin:0"><p class="probe" id="probe">Point at the picture to see its numbers</p>
@@ -137,6 +137,19 @@
   </main>
 
   <aside class="found">
+   <div class="panel label-only">
+    <h3><span class="n">C</span>Label: teach a model</h3>
+    <p class="sub">Draw a box around each grain and say what it is. These labels are what a model learns from.</p>
+    <div class="lclass" id="lClass">
+     <button data-c="0" class="on" style="--c:#2fbf55">Lentil</button><button data-c="1" style="--c:#a0522d">Peanut</button><button data-c="2" style="--c:#f42324">Bad lentil</button>
+    </div>
+    <ol class="lhow"><li>Pick a kind above.</li><li>Drag a box around a grain.</li><li>Click a box to change it to the picked kind (click again to remove it).</li></ol>
+    <div class="row"><button id="lFill">Fill from our rules</button><button id="lUndo">Undo</button><button id="lClear">Clear</button></div>
+    <ul class="glist" id="lCounts"></ul>
+    <button class="go" id="lSave">💾 Save labels</button>
+    <p class="what" id="lMsg">Labels stay on this Mac, next to the picture.</p>
+    <p class="sub" id="lTotal"></p>
+   </div>
    <div class="panel yolo-only">
     <h3><span class="n">A</span>YOLO found</h3>
     <p class="sub" id="yModel">Model: YOLO26n · trained on 80 everyday things</p>

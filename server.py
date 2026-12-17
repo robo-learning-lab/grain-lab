@@ -179,6 +179,15 @@ class H(BaseHTTPRequestHandler):
                     return self.send(200, r.read())
             except OSError:
                 return self.send(200, {"off": True})
+        m = re.match(r"^/labels/([^/]+)$", path)
+        if m:  # YOLO labels for a capture: "class cx cy w h" per line, 0..1
+            f = CAPS / (m.group(1)[:-4] + ".txt")
+            if not CAP.match(m.group(1)):
+                return self.send(404, {"error": "not found"})
+            return self.send(200, f.read_text() if f.exists() else "", "text/plain; charset=utf-8")
+        if path == "/labels":  # how many pictures have labels
+            return self.send(200, {"pictures": len(list(CAPS.glob("*.txt"))),
+                                   "boxes": sum(len(f.read_text().split("\n")) - 1 for f in CAPS.glob("*.txt"))})
         if path == "/captures":
             return self.send(200, [f.name for f in sorted(CAPS.glob("*.jpg"), reverse=True)])
         m = re.match(r"^/captures/([^/]+)$", path)
@@ -223,6 +232,7 @@ class H(BaseHTTPRequestHandler):
         if not m or not CAP.match(m.group(1)):
             return self.send(404, {"error": "not found"})
         (CAPS / m.group(1)).unlink(missing_ok=True)
+        (CAPS / (m.group(1)[:-4] + ".txt")).unlink(missing_ok=True)  # its labels go too
         return self.send(200, {"deleted": m.group(1)})
 
     def do_PUT(self):
@@ -242,6 +252,16 @@ class H(BaseHTTPRequestHandler):
                 return self.send(400, {"error": "bad worksheet"})
             SHEET.write_text(json.dumps(data, indent=1))
             return self.send(200, {"saved": True})
+        m = re.match(r"^/labels/([^/]+)$", self.path)
+        if m:
+            n = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(n).decode() if n <= 200_000 else ""
+            line = re.compile(r"^[0-2] (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+)$")
+            rows = [r for r in body.split("\n") if r.strip()]
+            if not CAP.match(m.group(1)) or not (CAPS / m.group(1)).exists() or not all(line.match(r) for r in rows):
+                return self.send(400, {"error": "bad labels"})
+            (CAPS / (m.group(1)[:-4] + ".txt")).write_text("".join(r + "\n" for r in rows))
+            return self.send(200, {"saved": len(rows)})
         m = re.match(r"^/layers/([^/]+)$", self.path)
         n = int(self.headers.get("Content-Length", 0))
         if not m or not NAME.match(m.group(1)) or n > 50_000:

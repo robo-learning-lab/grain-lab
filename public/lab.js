@@ -115,13 +115,60 @@ function foundList(boxes) {
 // Step A: what a trained model (YOLO) sees. Step B: our own rules.
 let view = "yolo", yAns = null, yBusy = false, yFor = null;
 function setView(v) {
-  view = v; $("wsLab").classList.toggle("yolo", v === "yolo");
+  if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Captures first."; return; }
+  view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label");
+  $("viewLabel").classList.toggle("on", v === "label");
+  if (v === "label") loadLabels();
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
-  $("abHint").textContent = v === "yolo" ? "A trained model looks first. Then our own rules." : "Our rules: Load plate-rules or write your own, then drag a box around the plate.";
+  $("abHint").textContent = v === "yolo" ? "A trained model looks first. Then our own rules." : v === "rules" ? "Our rules: Load plate-rules or write your own, then drag a box around the plate." : "Label the picture so a model can learn lentils.";
   yAns = null; yFor = null;
 }
 $("viewYolo").onclick = () => setView("yolo");
 $("viewRules").onclick = $("toRules").onclick = () => setView("rules");
+$("viewLabel").onclick = () => setView("label");
+
+// Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: 0 lentil, 1 peanut, 2 bad lentil.
+const LCOL = ["#2fbf55", "#a0522d", "#f42324"], LNAME = ["Lentil", "Peanut", "Bad lentil"];
+let labels = [], lClass = 0, lastRule = [], lDirty = false;
+document.querySelectorAll("#lClass button").forEach(b => b.onclick = () => {
+  lClass = +b.dataset.c; document.querySelectorAll("#lClass button").forEach(x => x.classList.toggle("on", x === b));
+});
+function lShow() {
+  const n = [0, 0, 0]; labels.forEach(l => n[l.c]++);
+  $("lCounts").innerHTML = LNAME.map((nm, i) => `<li><span class="pill" style="background:${LCOL[i]}">${nm}</span><b>${n[i]}</b> boxes</li>`).join("");
+}
+function lChanged(msg) { lDirty = true; lShow(); $("lMsg").textContent = msg || "Not saved yet."; }
+async function lTotal() {
+  const t = await (await fetch("/labels")).json();
+  $("lTotal").textContent = `${t.pictures} picture${t.pictures === 1 ? "" : "s"} labelled, ${t.boxes} boxes in all. A first model needs about 20 pictures.`;
+}
+async function loadLabels() {
+  labels = []; lDirty = false;
+  const txt = await (await fetch("/labels/" + still)).text();
+  txt.split("\n").filter(Boolean).forEach(r => { const [c, cx, cy, w, h] = r.split(" ").map(Number); labels.push({c, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}); });
+  lShow(); lTotal(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or start with Fill from our rules.";
+}
+$("lFill").onclick = () => {
+  if (!lastRule.length) { $("lMsg").textContent = "Run our rules first (step B), then come back."; return; }
+  labels = lastRule.map(b => ({c: b.label === "bad" ? 1 : 0, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1}));
+  lChanged("Filled " + labels.length + " boxes from our rules. Check each one: fix the wrong kinds, remove the mistakes, add the missed grains.");
+};
+$("lUndo").onclick = () => { labels.pop(); lChanged(); };
+$("lClear").onclick = () => { labels = []; lChanged(); };
+$("lSave").onclick = async () => {
+  const f = v => Math.min(1, Math.max(0, v)).toFixed(5);
+  const body = labels.map(l => `${l.c} ${f((l.x0 + l.x1) / 2)} ${f((l.y0 + l.y1) / 2)} ${f(l.x1 - l.x0)} ${f(l.y1 - l.y0)}`).join("\n");
+  const r = await fetch("/labels/" + still, {method: "PUT", body});
+  $("lMsg").textContent = r.ok ? `Saved ${labels.length} labels on this Mac.` : "Could not save the labels.";
+  if (r.ok) { lDirty = false; lTotal(); }
+};
+function drawLabels(g) {
+  const d = devicePixelRatio, Wd = layer.width, Hd = layer.height;
+  labels.forEach(l => {
+    g.strokeStyle = LCOL[l.c]; g.lineWidth = 3 * d; g.strokeRect(l.x0 * Wd, l.y0 * Hd, (l.x1 - l.x0) * Wd, (l.y1 - l.y0) * Hd);
+  });
+  if (drag) { g.strokeStyle = LCOL[lClass]; g.setLineDash([5 * d, 4 * d]); g.lineWidth = 2 * d; g.strokeRect(drag.x0 * Wd, drag.y0 * Hd, (drag.x1 - drag.x0) * Wd, (drag.y1 - drag.y0) * Hd); g.setLineDash([]); }
+}
 async function askYolo() {
   if (yBusy) return; const key = still || "live";
   if (still && yFor === key) return; // a picture only needs one look
@@ -175,6 +222,7 @@ function tick() {
   }
   const counts = {good: 0, bad: 0, "?": 0};
   if (view === "yolo") { askYolo(); drawYolo(g); }
+  else if (view === "label") { drawLabels(g); }
   else if (mine) {
     try {
       const res = findBoxes(mine, img, h);
@@ -203,6 +251,7 @@ function tick() {
         g.fillStyle = "#fff"; g.fillText(t, b.x * sx + 4 * d, b.y * sy - 4 * d);
       });
       foundList(res.boxes); groups(res.boxes, typical);
+      lastRule = res.boxes.map(b => ({label: b.label, x0: (b.x - 1) / W, y0: (b.y - 1) / h, x1: (b.x + b.w + 1) / W, y1: (b.y + b.h + 1) / h}));
     } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
   }
   if (theirs && view === "rules") {
@@ -285,7 +334,7 @@ function live() {
 }
 let lastPic = null;
 function usePicture(n, when) {
-  yAns = null; yFor = null;
+  yAns = null; yFor = null; setTimeout(() => { if (view === "label") loadLabels(); }, 0);
   still = n; lastPic = n; cam.src = "/captures/" + n;
   $("modeLive").className = ""; $("modePic").className = "on pic"; $("camName").textContent = "captured " + when;
   $("camSel").disabled = true; okMsg(); caps();
@@ -312,6 +361,15 @@ function rel(e) { const r = layer.getBoundingClientRect(); return [Math.min(1, M
 layer.addEventListener("pointerdown", e => { start = rel(e); drag = null; layer.setPointerCapture(e.pointerId); });
 layer.addEventListener("pointermove", e => { if (!start) return; const p = rel(e); drag = {x0: Math.min(start[0], p[0]), y0: Math.min(start[1], p[1]), x1: Math.max(start[0], p[0]), y1: Math.max(start[1], p[1])}; });
 layer.addEventListener("pointerup", () => {
+  if (view === "label") {
+    if (drag && drag.x1 - drag.x0 > .006 && drag.y1 - drag.y0 > .006) { labels.push({c: lClass, ...drag}); lChanged(); }
+    else if (start) {
+      const [x, y] = start, hit = labels.findIndex(l => x >= l.x0 && x <= l.x1 && y >= l.y0 && y <= l.y1);
+      if (hit >= 0) { if (labels[hit].c === lClass) labels.splice(hit, 1); else labels[hit].c = lClass; lChanged(); }
+    }
+    start = null; drag = null; return;
+  }
+  if (view === "yolo") { start = null; drag = null; return; }
   if (drag && drag.x1 - drag.x0 > .03 && drag.y1 - drag.y0 > .03) { area = drag; $("areaMsg").textContent = "Checking only inside the box."; $("clearArea").hidden = false; }
   start = null; drag = null;
 });
