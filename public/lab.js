@@ -39,7 +39,9 @@ function friendly(e) {
   const m = /<anonymous>:(\d+)/.exec(e.stack || "");
   return (m ? "Line " + (Number(m[1]) - 2) + ": " : "") + e.message;
 }
-function okMsg() { if (mine) $("msg").innerHTML = '<span class="ok">Running your rules on the ' + (still ? "saved picture" : "live camera") + ".</span>"; }
+// A saved picture is checked once, and again only when something changes. Live video is checked 5 times a second.
+let dirty = true; const redo = () => { dirty = true; };
+function okMsg() { redo(); if (mine) $("msg").innerHTML = '<span class="ok">' + (still ? "Done: checked the saved picture." : "Checking the live camera 5 times a second.") + "</span>"; }
 function run() {
   try { mine = compile(code.value); localStorage.setItem("grainlab-code", code.value);
     okMsg(); }
@@ -114,12 +116,10 @@ function splitGroup(b, k) {
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
 const NAME = {good: "good", bad: "bad", "?": "not sure"};
 function groups(boxes, typical, nClusters) {
-  const g = {good: 0, bad: 0, "?": 0}; boxes.forEach(b => g[b.label]++);
   const inCl = boxes.filter(b => b.split).length;
-  $("gList").innerHTML =
-    ["good", "bad", "?"].map(k => `<li><span class="pill" style="background:${COL[k]}">${NAME[k]}</span><b>${g[k]}</b> grains</li>`).join("") +
-    `<li><span class="pill" style="background:#7b3fbf">split</span><b>${nClusters}</b> touching groups split into <b>${inCl}</b> grains (dashed boxes)</li>` +
-    `<li class="tot">Lentils found: <b>${g.good}</b> <span class="sub">(a typical grain is ${typical} dots)</span></li>`;
+  $("gList").innerHTML = nClusters
+    ? `<li><span class="pill" style="background:#7d70bf">split</span><span><b>${inCl}</b> touching lentils split apart (dashed boxes)</span></li>`
+    : "";
 }
 function foundList(boxes) {
   const tb = $("fList");
@@ -131,13 +131,17 @@ function foundList(boxes) {
 }
 // Step A: what a trained model (YOLO) sees. Step B: our own rules.
 let view = "yolo", yAns = null, yBusy = false, yFor = null;
+["showBoxes", "showMask"].forEach(id => $(id).addEventListener("change", redo));
+$("team").addEventListener("click", () => setTimeout(redo, 300)); // compare on/off
+cam.addEventListener("load", redo);
 function setView(v) {
-  if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Captures first."; return; }
+  redo();
+  if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Pictures first."; return; }
   view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label");
   $("viewLabel").classList.toggle("on", v === "label");
   if (v === "label") loadLabels();
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
-  $("abHint").textContent = v === "yolo" ? "A trained model looks first. Then our own rules." : v === "rules" ? "Our rules: Load plate-rules or write your own, then drag a box around the plate." : "Label the picture so a model can learn lentils.";
+  $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Our rules count each lentil." : "Box each grain so the AI can learn lentils.";
   yAns = null; yFor = null;
 }
 $("viewYolo").onclick = () => setView("yolo");
@@ -159,13 +163,13 @@ function lShow() {
   const n = [0, 0, 0]; labels.forEach(l => n[l.c]++);
   $("lCounts").innerHTML = LNAME.map((nm, i) => `<li><span class="pill" style="background:${LCOL[i]}">${nm}</span><b>${n[i]}</b> boxes</li>`).join("");
 }
-function lChanged(msg) { lDirty = true; lShow(); $("lMsg").textContent = msg || "Not saved yet."; }
+function lChanged(msg) { redo(); lDirty = true; lShow(); $("lMsg").textContent = msg || "Not saved yet."; }
 async function lTotal() {
   const t = await (await fetch("/labels")).json();
   $("lTotal").textContent = `${t.pictures} picture${t.pictures === 1 ? "" : "s"} labelled, ${t.boxes} boxes in all. A first model needs about 20 pictures.`;
 }
 async function loadLabels() {
-  labels = []; lDirty = false;
+  redo(); labels = []; lDirty = false;
   const txt = await (await fetch("/labels/" + still)).text();
   txt.split("\n").filter(Boolean).forEach(r => { const [c, cx, cy, w, h] = r.split(" ").map(Number); labels.push({c, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}); });
   lShow(); lTotal(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or start with Fill from our rules.";
@@ -197,12 +201,12 @@ async function askYolo() {
   yBusy = true;
   try {
     const r = await (await fetch("/objects" + (still ? "?pic=" + encodeURIComponent(still) : ""))).json();
-    yAns = r; yFor = key;
+    yAns = r; yFor = key; redo();
     const seen = (r.objects || []).filter(o => o.conf >= 0.25);
     if (r.off) { $("yList").innerHTML = '<li class="sub">YOLO is not running on this Mac. Start Grain Lab with ./start.sh.</li>'; }
     else {
       const byName = {}; seen.forEach(o => byName[o.name] = (byName[o.name] || 0) + 1);
-      $("yList").innerHTML = seen.length ? Object.entries(byName).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<li><span class="pill" style="background:#1e78d7">${n}</span><b>${k}</b></li>`).join("")
+      $("yList").innerHTML = seen.length ? Object.entries(byName).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<li><span class="pill" style="background:#3d63c4">${n}</span><b>${k}</b></li>`).join("")
         : '<li class="sub">Nothing it knows.</li>';
       $("yModel").textContent = `Model: ${String(r.model || "yolo").replace(/^yolo/i, "YOLO")} · knows ${r.classes || 80} things · ${r.ms} ms a look`;
       $("what").textContent = "";
@@ -227,6 +231,8 @@ function tick() {
   const src = still ? cam : (Snap.ready() ? Snap.img : null); // read pixels from a still frame, never the stream
   if (!src) return;
   const now = performance.now(); if (now - (tick.last || 0) < 200) return; tick.last = now; // 5 times a second
+  if (still && !dirty && !drag && !(view === "yolo" && !yAns)) return; // saved picture: nothing changed, keep the answer
+  dirty = false;
   const h = Math.round(W * cam.naturalHeight / cam.naturalWidth);
   work.width = W; work.height = h; wctx.drawImage(src, 0, 0, W, h);
   const img = wctx.getImageData(0, 0, W, h); last = {img, h};
@@ -270,10 +276,7 @@ function tick() {
         g.strokeStyle = COL[b.label]; g.lineWidth = 3 * d; g.setLineDash([]);
         if (b.split) { g.setLineDash([4 * d, 3 * d]); g.lineWidth = 2 * d; }
         g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy); g.setLineDash([]);
-        g.font = `800 ${12 * d}px ui-rounded, system-ui, sans-serif`;
-        const t = String(i + 1), tw = g.measureText(t).width + 8 * d;
-        g.fillStyle = COL[b.label]; g.fillRect(b.x * sx, b.y * sy - 16 * d, tw, 16 * d);
-        g.fillStyle = "#fff"; g.fillText(t, b.x * sx + 4 * d, b.y * sy - 4 * d);
+        // boxes only; no numbers (KISS)
       });
       foundList(res.boxes); groups(res.boxes, typical, res.nClusters);
       lastRule = res.boxes.map(b => ({label: b.label, x0: (b.x - 1) / W, y0: (b.y - 1) / h, x1: (b.x + b.w + 1) / W, y1: (b.y + b.h + 1) / h}));
@@ -288,7 +291,8 @@ function tick() {
     } catch (e) { theirs = null; $("cmpCount").textContent = theirName + "'s layer has an error, so it is hidden."; }
   }
   $("cGood").textContent = counts.good; $("cBad").textContent = counts.bad; $("cQ").textContent = counts["?"];
-  frames++; if (now - t0 > 2000) { $("fps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + (still ? " checks a second (on the picture)" : " checks a second"); frames = 0; t0 = now; }
+  if (still) $("fps").textContent = "saved picture · checked once";
+  else { frames++; if (now - t0 > 2000) { $("fps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + " checks a second"; frames = 0; t0 = now; } }
 }
 
 cam.onload = () => { $("wait").style.display = "none"; };
@@ -387,6 +391,7 @@ function rel(e) { const r = layer.getBoundingClientRect(); return [Math.min(1, M
 layer.addEventListener("pointerdown", e => { start = rel(e); drag = null; layer.setPointerCapture(e.pointerId); });
 layer.addEventListener("pointermove", e => { if (!start) return; const p = rel(e); drag = {x0: Math.min(start[0], p[0]), y0: Math.min(start[1], p[1]), x1: Math.max(start[0], p[0]), y1: Math.max(start[1], p[1])}; });
 layer.addEventListener("pointerup", () => {
+  redo();
   if (view === "label") {
     if (drag && drag.x1 - drag.x0 > .006 && drag.y1 - drag.y0 > .006) { labels.push({c: lClass, ...drag}); lChanged(); }
     else if (start) {
@@ -399,7 +404,7 @@ layer.addEventListener("pointerup", () => {
   if (drag && drag.x1 - drag.x0 > .03 && drag.y1 - drag.y0 > .03) { area = drag; $("areaMsg").textContent = "Checking only inside the box."; $("clearArea").hidden = false; }
   start = null; drag = null;
 });
-$("clearArea").onclick = () => { area = null; $("areaMsg").textContent = "Drag on the picture to check only part of it."; $("clearArea").hidden = true; };
+$("clearArea").onclick = () => { redo(); area = null; $("areaMsg").textContent = "Drag on the picture to check only part of it."; $("clearArea").hidden = true; };
 layer.addEventListener("pointerleave", () => { $("probe").textContent = "Point at the picture to see its numbers"; });
 $("capBtn").onclick = async () => {
   const r = await fetch("/capture", {method: "POST"});

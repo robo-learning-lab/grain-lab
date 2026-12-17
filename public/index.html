@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grain Lab</title>
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/lab.css">
 </head><body><div class="gl">
 
 <header class="top">
@@ -97,79 +98,82 @@
 
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
- <p class="story">📸 Take a picture (left) → <b>A</b> what a ready-made AI sees → <b>B</b> count lentils with our rules → <b>C</b> label them to teach the AI</p>
- <div class="ws-lab yolo" id="wsLab">
-  <aside class="rail">
-   <div class="panel">
-    <h3><span class="n">1</span>Pick a camera</h3>
+ <div class="lab2 yolo" id="wsLab">
+  <nav class="stepper" aria-label="Steps">
+   <span class="st done"><i>📸</i>Take a picture</span><span class="ln"></span>
+   <button class="st on" id="viewYolo"><i>A</i>What the AI sees</button><span class="ln"></span>
+   <button class="st" id="viewRules"><i>B</i>Count with our rules</button><span class="ln"></span>
+   <button class="st" id="viewLabel"><i>C</i>Label to teach the AI</button>
+   <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
+  </nav>
+
+  <aside class="col cl">
+   <div class="card">
+    <div class="card-h">Pictures <span class="mut" id="capMsg"></span></div>
+    <button class="btn blue wide" id="capBtn">📸 Capture</button>
+    <div class="seg2" role="group" aria-label="What to analyse"><button id="modeLive" class="on">● Live</button><button id="modePic">🖼 Saved</button></div>
+    <ul class="caps" id="capList"><li class="mut">None yet.</li></ul>
+    <p class="fine">Stays on this Mac. Never uploaded.</p>
+   </div>
+   <div class="card">
+    <div class="card-h">Camera</div>
     <select id="camSel" aria-label="Pick a camera"></select>
-    <label class="t"><input type="checkbox" id="showBoxes" checked> Show boxes</label>
-    <label class="t"><input type="checkbox" id="showMask"> Show the pixels Rule 1 picks</label>
    </div>
-   <div class="panel">
-    <h3>Captures <span class="sub" id="capMsg"></span></h3>
-    <button class="go wide" id="capBtn">📸 Capture</button>
-    <ul class="caps" id="capList"><li class="sub">None yet.</li></ul>
-    <p class="key">Click a picture to run your rules on it. Saved on this Mac until you delete them. Never uploaded.</p>
-   </div>
-   <details class="panel extra"><summary><b>Save and compare</b> (extra)</summary>
-    <h3>Save and compare</h3>
+   <details class="card extra" hidden><summary class="card-h">Save and compare rules</summary>
     <input type="text" id="who" placeholder="your name" maxlength="24">
-    <button id="save" class="wide">Save my rules</button>
+    <button id="save" class="btn wide">Save my rules</button>
     <div class="msg" id="saveMsg"></div>
     <ul class="team" id="team"></ul>
    </details>
   </aside>
 
-  <main class="center">
-   <div class="stagebar"><span class="n">2</span><span>The video</span><span class="seg" role="group" aria-label="What to analyse"><button id="modeLive" class="on">● Live</button><button id="modePic">🖼 Saved picture</button></span><span class="sub" id="camName">camera</span><span class="sub" id="fps" style="margin-left:auto"></span></div>
-   <div class="abbar"><button class="ab on" id="viewYolo"><b>A</b> 🤖 What YOLO sees</button><span class="arr">→</span><button class="ab" id="viewRules"><b>B</b> 📏 Our rules</button><span class="arr">→</span><button class="ab" id="viewLabel"><b>C</b> ✏️ Label</button>
-    <span class="sub" id="abHint">A trained model looks first. Then our own rules.</span></div>
-   <div class="stage big"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Live camera"><canvas id="layer"></canvas></div>
-   <div class="row" style="margin:0"><p class="probe" id="probe">Point at the picture to see its numbers</p>
-    <span class="sub" id="areaMsg" style="margin-left:auto">Drag on the picture to check only part of it.</span><button id="clearArea" hidden>Whole picture</button></div>
-   <p class="key"><span class="sw" style="background:#2fbf55"></span>good <span class="sw" style="background:#f42324"></span>bad <span class="sw" style="background:#f5b301"></span>not sure <span class="sw" style="border:2px dashed #1e78d7"></span>teammate's rules (compare) · the number on each box matches the list on the right</p>
-   <div class="panel rules rules-only">
-    <div class="rulesbar"><h3><span class="n">3</span>Your rules</h3><button class="go" id="run">▶ Run my rules</button><button id="reset">Start over</button><div class="msg" id="msg"></div></div>
+  <main class="col mid">
+   <div class="viewer">
+    <div class="vbar"><b id="camName">camera</b><span class="mut" id="fps" hidden></span></div>
+    <div class="vbox"><div class="stage" id="stage"><div class="wait" id="wait">Connecting to the camera…</div><img id="cam" alt="Camera picture"><canvas id="layer"></canvas></div></div>
+    <div class="vbar foot"><span class="probe" id="probe" hidden>Point at the picture to see its numbers</span>
+     <span class="mut rules-only" id="areaMsg">Drag on the picture to check only part of it.</span><button class="btn sm" id="clearArea" hidden>Whole picture</button></div>
+   </div>
+   <details class="card rules rules-only">
+    <summary class="card-h">See the rules
+     <span class="sp"></span><button class="btn blue sm" id="run">▶ Run</button><button class="btn sm" id="reset">Start over</button></summary>
+    <div class="msg" id="msg"></div>
     <p class="what" id="what">Press Run to try your rules.</p>
     <textarea class="code" id="code" spellcheck="false"></textarea>
-   </div>
+    <div class="opts"><label><input type="checkbox" id="showBoxes" checked> Show boxes</label><label><input type="checkbox" id="showMask"> Show the dots Rule 1 picks</label></div>
+   </details>
   </main>
 
-  <aside class="found">
-   <div class="panel label-only">
-    <h3><span class="n">C</span>Label: teach a model</h3>
-    <p class="sub">Draw a box around each grain and say what it is. These labels are what a model learns from.</p>
-    <div class="lclass" id="lClass">
-     <button data-c="0" class="on" style="--c:#2fbf55">Lentil</button><button data-c="1" style="--c:#a0522d">Peanut</button><button data-c="2" style="--c:#f42324">Bad lentil</button>
-    </div>
-    <ol class="lhow"><li>Pick a kind above.</li><li>Drag a box around a grain.</li><li>Click a box to change it to the picked kind (click again to remove it).</li></ol>
-    <div class="row"><button id="lFill">Fill from our rules</button><button id="lUndo">Undo</button><button id="lClear">Clear</button></div>
-    <ul class="glist" id="lCounts"></ul>
-    <button class="go" id="lSave">💾 Save labels</button>
-    <p class="what" id="lMsg">Labels stay on this Mac, next to the picture.</p>
-    <p class="sub" id="lTotal"></p>
+  <aside class="col cr">
+   <div class="card yolo-only">
+    <div class="card-h"><i class="badge">A</i>What the AI sees</div>
+    <p class="mut" id="yModel" hidden>Model: YOLO26n · trained on 80 everyday things</p>
+    <ul class="list" id="yList"><li class="mut">Looking…</li></ul>
+    <p class="callout" id="yNote">This AI was trained on 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it names the closest thing it knows. A peanut becomes a “donut”.</p>
+    <button class="btn blue wide" id="toRules">Next: count with our rules →</button>
    </div>
-   <div class="panel yolo-only">
-    <h3><span class="n">A</span>YOLO found</h3>
-    <p class="sub" id="yModel">Model: YOLO26n · trained on 80 everyday things</p>
-    <ul class="glist" id="yList"><li class="sub">Looking…</li></ul>
-    <p class="what" id="yNote">YOLO only knows the 80 things it was trained on (cup, bowl, person…). It was never shown a lentil, so it names the closest thing it knows: a peanut becomes a "donut". That is why step C teaches it lentils.</p>
-    <button class="go" id="toRules">Next: B 📏 Our rules →</button>
+
+   <div class="card rules-only">
+    <div class="card-h"><i class="badge">B</i>What our rules found</div>
+    <div class="tiles"><div class="tile g"><b id="cGood">0</b>lentils</div><div class="tile b"><b id="cBad">0</b>peanuts</div><div class="tile q" hidden><b id="cQ">0</b>not sure</div></div>
+    <ul class="list" id="gList"></ul>
+    <p class="fine" id="cmpCount" hidden></p>
    </div>
-   <div class="panel rules-only">
-    <h3><span class="n">4</span>What we found</h3>
-    <div class="counts"><div class="tile g"><b id="cGood">0</b>good</div><div class="tile b"><b id="cBad">0</b>bad</div><div class="tile q"><b id="cQ">0</b>not sure</div></div>
-    <p class="key" id="cmpCount"></p>
+   <div class="card grow rules-only" hidden>
+    <div class="card-h">Each grain <span class="mut" id="fCount"></span></div>
+    <div class="scroll"><table class="flist"><thead><tr><th>#</th><th>Label</th><th>Size</th><th>Colour</th></tr></thead><tbody id="fList"><tr><td colspan="4" class="mut">Nothing yet.</td></tr></tbody></table></div>
    </div>
-   <div class="panel rules-only">
-    <h3>Groups</h3>
-    <ul class="glist" id="gList"><li class="sub">Run your rules to see groups.</li></ul>
-    <p class="key">Touching grains first make one big group. We split it by size into single grains, shown with dashed boxes.</p>
-   </div>
-   <div class="panel grow rules-only">
-    <h3>Each grain <span class="sub" id="fCount"></span></h3>
-    <table class="flist"><thead><tr><th>#</th><th>Label</th><th>Size</th><th>Colour (r, g, b)</th></tr></thead><tbody id="fList"><tr><td colspan="4" class="sub">Nothing found yet. Write Rule 1 and press Run.</td></tr></tbody></table>
+
+   <div class="card label-only">
+    <div class="card-h"><i class="badge">C</i>Label to teach the AI</div>
+    <p class="mut">Box each grain and say what it is. The AI learns from these labels.</p>
+    <div class="lclass" id="lClass"><button data-c="0" class="on" style="--c:#18b85a">Lentil</button><button data-c="1" style="--c:#a0522d">Peanut</button><button data-c="2" style="--c:#d64545">Bad lentil</button></div>
+    <ol class="how"><li>Pick a kind.</li><li>Drag a box around a grain.</li><li>Click a box to change it (again to remove).</li></ol>
+    <div class="row3"><button class="btn sm" id="lFill">Fill from our rules</button><button class="btn sm" id="lUndo">Undo</button><button class="btn sm" id="lClear">Clear</button></div>
+    <ul class="list" id="lCounts"></ul>
+    <button class="btn blue wide" id="lSave">💾 Save labels</button>
+    <p class="callout" id="lMsg">Labels stay on this Mac, next to the picture.</p>
+    <p class="fine" id="lTotal"></p>
    </div>
   </aside>
  </div>
