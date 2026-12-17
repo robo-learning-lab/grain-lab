@@ -122,3 +122,15 @@
 .lab2 .badge{margin-left:0;padding:0;border:0}
 .lab2 .tiles{grid-template-columns:1fr 1fr}
 .lab2 .tile b{font-size:2.6rem}
+.lab2 .key2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-weight:700}
+.lab2 .key2 li{display:flex;align-items:center;gap:12px}
+.lab2 .key2 .bx{width:30px;height:22px;border:3px solid;border-radius:3px}
+.lab2 .key2 .bx.g{border-color:#2fbf55}.lab2 .key2 .bx.r{border-color:#f42324}.lab2 .key2 .bx.dash{border-style:dashed}
+.lab2 .kseg{flex:1}
+.lab2 .clist{display:flex;flex-direction:column;gap:10px}
+.lab2 .grp{border:2.5px solid var(--c);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.lab2 .grp .top{display:flex;align-items:center;gap:8px;font-weight:800}
+.lab2 .grp .sw{width:16px;height:16px;border-radius:4px;background:var(--c)}
+.lab2 .grp .thumbs{display:flex;gap:5px}
+.lab2 .grp .thumbs canvas{width:44px;height:44px;border-radius:8px;border:1.5px solid #0002;background:#ddd}
+.lab2 .grp select{font-weight:700}

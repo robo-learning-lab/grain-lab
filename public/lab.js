@@ -113,6 +113,48 @@ function splitGroup(b, k) {
   }).filter(Boolean);
 }
 
+// B: group grains that look alike (k-means on colour + size). The team names each group.
+const CLC = ["#7d70bf", "#e08a1e", "#1597b0", "#d14f9c"];
+let K = 2, cNames = [], lastCl = null;
+function cluster(boxes, k) {
+  if (boxes.length < k) return boxes.map((_, i) => i);
+  const f = boxes.map(b => [b.avg.r / 255, b.avg.g / 255, b.avg.b / 255, Math.log(b.size) / 8]);
+  const d2 = (a, c) => a.reduce((s, v, i) => s + (v - c[i]) ** 2, 0);
+  const cs = [f.reduce((m, v) => (v[0] + v[1] + v[2] < m[0] + m[1] + m[2] ? v : m))]; // start from the darkest
+  while (cs.length < k) { let bi = 0, bd = -1; f.forEach((v, i) => { const dd = Math.min(...cs.map(c => d2(v, c))); if (dd > bd) { bd = dd; bi = i; } }); cs.push(f[bi].slice()); }
+  let who = [];
+  for (let it = 0; it < 12; it++) {
+    who = f.map(v => { let m = 0; cs.forEach((c, i) => { if (d2(v, c) < d2(v, cs[m])) m = i; }); return m; });
+    cs.forEach((c, i) => { const mem = f.filter((_, t) => who[t] === i); if (mem.length) for (let q = 0; q < 4; q++) c[q] = mem.reduce((s, v) => s + v[q], 0) / mem.length; });
+  }
+  // stable order: darkest group first
+  const order = cs.map((c, i) => [c[0] + c[1] + c[2], i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  return who.map(w => order.indexOf(w));
+}
+function showClusters(boxes, src, h) {
+  const n = Array(K).fill(0); boxes.forEach(b => n[b.cl]++);
+  const key = K + ":" + n.join(",");
+  if (lastCl !== key) {
+    lastCl = key;
+    $("clList").innerHTML = n.map((cnt, i) => `<div class="grp" style="--c:${CLC[i]}"><div class="top"><span class="sw"></span>Group ${i + 1}<span class="mut">${cnt} grains</span></div>
+      <div class="thumbs" id="th${i}"></div>
+      <select data-i="${i}"><option value="">Name this group…</option><option>Lentil</option><option>Peanut</option><option>Bad lentil</option><option>Not a grain</option></select></div>`).join("");
+    $("clList").querySelectorAll("select").forEach(sel => { sel.value = cNames[+sel.dataset.i] || ""; sel.onchange = () => { cNames[+sel.dataset.i] = sel.value; redo(); }; });
+    for (let i = 0; i < K; i++) {
+      const th = $("th" + i);
+      boxes.filter(b => b.cl === i).sort((a, b) => b.size - a.size).slice(0, 5).forEach(b => {
+        const cv = document.createElement("canvas"); cv.width = 44; cv.height = 44;
+        const s = src.naturalWidth / W, pad = 3, side = Math.max(b.w, b.h) + pad * 2;
+        cv.getContext("2d").drawImage(src, (b.x + b.w / 2 - side / 2) * s, (b.y + b.h / 2 - side / 2) * s, side * s, side * s, 0, 0, 44, 44);
+        th.appendChild(cv);
+      });
+    }
+  }
+}
+document.querySelectorAll("#kSeg button").forEach(b => b.onclick = () => {
+  K = +b.dataset.k; cNames = []; lastCl = null; document.querySelectorAll("#kSeg button").forEach(x => x.classList.toggle("on", x === b)); redo();
+});
+
 const COL = {good: "#2fbf55", bad: "#f42324", "?": "#f5b301"};
 const NAME = {good: "good", bad: "bad", "?": "not sure"};
 function groups(boxes, typical, nClusters) {
@@ -141,7 +183,7 @@ function setView(v) {
   $("viewLabel").classList.toggle("on", v === "label");
   if (v === "label") loadLabels();
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
-  $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Our rules count each lentil." : "Box each grain so the AI can learn lentils.";
+  $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Find the grains, then name each group." : "Check each box, fix mistakes, then Save.";
   yAns = null; yFor = null;
 }
 $("viewYolo").onclick = () => setView("yolo");
@@ -152,6 +194,7 @@ $("viewRules").onclick = $("toRules").onclick = async () => {
   }
 };
 $("viewLabel").onclick = () => setView("label");
+$("toLabel").onclick = () => { setView("label"); if (!labels.length) $("lFill").click(); };
 
 // Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: 0 lentil, 1 peanut, 2 bad lentil.
 const LCOL = ["#2fbf55", "#a0522d", "#f42324"], LNAME = ["Lentil", "Peanut", "Bad lentil"];
@@ -176,7 +219,10 @@ async function loadLabels() {
 }
 $("lFill").onclick = () => {
   if (!lastRule.length) { $("lMsg").textContent = "Run our rules first (step B), then come back."; return; }
-  labels = lastRule.map(b => ({c: b.label === "bad" ? 1 : 0, x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1}));
+  const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
+  const named = cNames.some(Boolean);
+  labels = lastRule.filter(b => !named || map[cNames[b.cl]] !== undefined)
+    .map(b => ({c: named ? map[cNames[b.cl]] : (b.label === "bad" ? 1 : 0), x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1}));
   lChanged("Filled " + labels.length + " boxes from our rules. Check each one: fix the wrong kinds, remove the mistakes, add the missed grains.");
 };
 $("lUndo").onclick = () => { labels.pop(); lChanged(); };
@@ -269,17 +315,19 @@ function tick() {
       let nClusters = 0;
       res.boxes = res.boxes.flatMap(b => b.est > 1 && b.est <= 60 ? (nClusters++, splitGroup(b, b.est)) : [b]);
       res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x)); res.nClusters = nClusters;
+      const cl = cluster(res.boxes, K); res.boxes.forEach((b, i) => { b.cl = cl[i]; });
+      showClusters(res.boxes, src, h);
       res.boxes.forEach((b, i) => {
         counts[b.label]++;
         if (!$("showBoxes").checked || i >= 60) return;
         const d = devicePixelRatio;
-        g.strokeStyle = COL[b.label]; g.lineWidth = 3 * d; g.setLineDash([]);
+        g.strokeStyle = CLC[b.cl] || COL[b.label]; g.lineWidth = 3 * d; g.setLineDash([]);
         if (b.split) { g.setLineDash([4 * d, 3 * d]); g.lineWidth = 2 * d; }
         g.strokeRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy); g.setLineDash([]);
         // boxes only; no numbers (KISS)
       });
       foundList(res.boxes); groups(res.boxes, typical, res.nClusters);
-      lastRule = res.boxes.map(b => ({label: b.label, x0: (b.x - 1) / W, y0: (b.y - 1) / h, x1: (b.x + b.w + 1) / W, y1: (b.y + b.h + 1) / h}));
+      lastRule = res.boxes.map(b => ({label: b.label, cl: b.cl, x0: (b.x - 1) / W, y0: (b.y - 1) / h, x1: (b.x + b.w + 1) / W, y1: (b.y + b.h + 1) / h}));
     } catch (e) { mine = null; $("msg").innerHTML = '<span class="err">' + friendly(e) + "</span>"; }
   }
   if (theirs && view === "rules") {

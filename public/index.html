@@ -102,8 +102,8 @@
   <nav class="stepper" aria-label="Steps">
    <span class="st done"><i>📸</i>Take a picture</span><span class="ln"></span>
    <button class="st on" id="viewYolo"><i>A</i>What the AI sees</button><span class="ln"></span>
-   <button class="st" id="viewRules"><i>B</i>Count with our rules</button><span class="ln"></span>
-   <button class="st" id="viewLabel"><i>C</i>Label to teach the AI</button>
+   <button class="st" id="viewRules"><i>B</i>Find and group</button><span class="ln"></span>
+   <button class="st" id="viewLabel"><i>C</i>Fix labels and save</button>
    <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
   </nav>
 
@@ -150,14 +150,17 @@
     <p class="mut" id="yModel" hidden>Model: YOLO26n · trained on 80 everyday things</p>
     <ul class="list" id="yList"><li class="mut">Looking…</li></ul>
     <p class="callout" id="yNote">This AI was trained on 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it names the closest thing it knows. A peanut becomes a “donut”.</p>
-    <button class="btn blue wide" id="toRules">Next: count with our rules →</button>
+    <button class="btn blue wide" id="toRules">Next: find and group →</button>
    </div>
 
    <div class="card rules-only">
-    <div class="card-h"><i class="badge">B</i>What our rules found</div>
-    <div class="tiles"><div class="tile g"><b id="cGood">0</b>lentils</div><div class="tile b"><b id="cBad">0</b>peanuts</div><div class="tile q" hidden><b id="cQ">0</b>not sure</div></div>
-    <ul class="list" id="gList"></ul>
+    <div class="card-h"><i class="badge">B</i>Groups the computer found</div>
+    <p class="mut">It put grains that look alike (colour and size) in the same group. Give each group a name.</p>
+    <div class="row3"><span class="mut">How many groups?</span><div class="seg2 kseg" id="kSeg"><button data-k="2" class="on">2</button><button data-k="3">3</button><button data-k="4">4</button></div></div>
+    <div id="clList" class="clist"></div>
+    <button class="btn blue wide" id="toLabel">Next: fix labels and save →</button>
     <p class="fine" id="cmpCount" hidden></p>
+    <div hidden><b id="cGood"></b><b id="cBad"></b><b id="cQ"></b><ul id="gList"></ul></div>
    </div>
    <div class="card grow rules-only" hidden>
     <div class="card-h">Each grain <span class="mut" id="fCount"></span></div>
@@ -169,7 +172,7 @@
     <p class="mut">Box each grain and say what it is. The AI learns from these labels.</p>
     <div class="lclass" id="lClass"><button data-c="0" class="on" style="--c:#18b85a">Lentil</button><button data-c="1" style="--c:#a0522d">Peanut</button><button data-c="2" style="--c:#d64545">Bad lentil</button></div>
     <ol class="how"><li>Pick a kind.</li><li>Drag a box around a grain.</li><li>Click a box to change it (again to remove).</li></ol>
-    <div class="row3"><button class="btn sm" id="lFill">Fill from our rules</button><button class="btn sm" id="lUndo">Undo</button><button class="btn sm" id="lClear">Clear</button></div>
+    <div class="row3"><button class="btn sm" id="lFill">Fill from the groups</button><button class="btn sm" id="lUndo">Undo</button><button class="btn sm" id="lClear">Clear</button></div>
     <ul class="list" id="lCounts"></ul>
     <button class="btn blue wide" id="lSave">💾 Save labels</button>
     <p class="callout" id="lMsg">Labels stay on this Mac, next to the picture.</p>
