@@ -181,7 +181,7 @@ function setView(v) {
   if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Pictures first."; return; }
   view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label");
   $("viewLabel").classList.toggle("on", v === "label");
-  if (v === "label") loadLabels();
+  if (v === "label") lLoad = loadLabels();
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
   $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Find the grains, then name each group." : "Check each box, fix mistakes, then Save.";
   yAns = null; yFor = null;
@@ -194,11 +194,11 @@ $("viewRules").onclick = $("toRules").onclick = async () => {
   }
 };
 $("viewLabel").onclick = () => setView("label");
-$("toLabel").onclick = () => { setView("label"); if (!labels.length) $("lFill").click(); };
+$("toLabel").onclick = async () => { setView("label"); await lLoad; if (!labels.length) $("lFill").click(); };
 
 // Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: 0 lentil, 1 peanut, 2 bad lentil.
 const LCOL = ["#2fbf55", "#a0522d", "#f42324"], LNAME = ["Lentil", "Peanut", "Bad lentil"];
-let labels = [], lClass = 0, lastRule = [], lDirty = false;
+let lLoad = Promise.resolve(), labels = [], lClass = 0, lastRule = [], lDirty = false;
 document.querySelectorAll("#lClass button").forEach(b => b.onclick = () => {
   lClass = +b.dataset.c; document.querySelectorAll("#lClass button").forEach(x => x.classList.toggle("on", x === b));
 });
