@@ -141,7 +141,12 @@ function setView(v) {
   yAns = null; yFor = null;
 }
 $("viewYolo").onclick = () => setView("yolo");
-$("viewRules").onclick = $("toRules").onclick = () => setView("rules");
+$("viewRules").onclick = $("toRules").onclick = async () => {
+  setView("rules");
+  if (code.value === STARTER) {
+    const r = await fetch("/layers/plate-rules"); if (r.ok) { code.value = await r.text(); run(); $("msg").textContent = "Loaded the team's plate-rules."; }
+  }
+};
 $("viewLabel").onclick = () => setView("label");
 
 // Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: 0 lentil, 1 peanut, 2 bad lentil.
@@ -355,6 +360,7 @@ function live() {
 let lastPic = null;
 function usePicture(n, when) {
   yAns = null; yFor = null; setTimeout(() => { if (view === "label") loadLabels(); }, 0);
+  if (view !== "label") setTimeout(() => setView("yolo"), 0);
   still = n; lastPic = n; cam.src = "/captures/" + n;
   $("modeLive").className = ""; $("modePic").className = "on pic"; $("camName").textContent = "captured " + when;
   $("camSel").disabled = true; okMsg(); caps();

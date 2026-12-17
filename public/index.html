@@ -97,7 +97,7 @@
 
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
- <ol class="guide"><li><span class="n">1</span>Pick a camera</li><li><span class="n">2</span>Watch the video</li><li><span class="n">3</span>Write your rules, press Run</li><li><span class="n">4</span>See what it found</li></ol>
+ <p class="story">📸 Take a picture (left) → <b>A</b> what a ready-made AI sees → <b>B</b> count lentils with our rules → <b>C</b> label them to teach the AI</p>
  <div class="ws-lab yolo" id="wsLab">
   <aside class="rail">
    <div class="panel">
@@ -112,13 +112,13 @@
     <ul class="caps" id="capList"><li class="sub">None yet.</li></ul>
     <p class="key">Click a picture to run your rules on it. Saved on this Mac until you delete them. Never uploaded.</p>
    </div>
-   <div class="panel">
+   <details class="panel extra"><summary><b>Save and compare</b> (extra)</summary>
     <h3>Save and compare</h3>
     <input type="text" id="who" placeholder="your name" maxlength="24">
     <button id="save" class="wide">Save my rules</button>
     <div class="msg" id="saveMsg"></div>
     <ul class="team" id="team"></ul>
-   </div>
+   </details>
   </aside>
 
   <main class="center">
