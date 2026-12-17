@@ -118,17 +118,22 @@ const CLC = ["#7d70bf", "#e08a1e", "#1597b0", "#d14f9c"];
 let K = 2, cNames = [], lastCl = null;
 function cluster(boxes, k) {
   if (boxes.length < k) return boxes.map((_, i) => i);
-  const f = boxes.map(b => [b.avg.r / 255, b.avg.g / 255, b.avg.b / 255, Math.log(b.size) / 8]);
+  const raw = boxes.map(b => [b.avg.r - b.avg.g, (b.avg.r + b.avg.g + b.avg.b) / 3, Math.log(b.size)]);
+  const f = raw.map(v => v.slice());
+  for (let q = 0; q < 3; q++) {
+    const m = raw.reduce((s, v) => s + v[q], 0) / raw.length, sd = Math.sqrt(raw.reduce((s, v) => s + (v[q] - m) ** 2, 0) / raw.length) || 1;
+    f.forEach(v => { v[q] = (v[q] - m) / sd; });
+  }
   const d2 = (a, c) => a.reduce((s, v, i) => s + (v - c[i]) ** 2, 0);
-  const cs = [f.reduce((m, v) => (v[0] + v[1] + v[2] < m[0] + m[1] + m[2] ? v : m))]; // start from the darkest
+  const cs = [f.reduce((m, v) => (v[2] < m[2] ? v : m)).slice()]; // start from the smallest grain
   while (cs.length < k) { let bi = 0, bd = -1; f.forEach((v, i) => { const dd = Math.min(...cs.map(c => d2(v, c))); if (dd > bd) { bd = dd; bi = i; } }); cs.push(f[bi].slice()); }
   let who = [];
   for (let it = 0; it < 12; it++) {
     who = f.map(v => { let m = 0; cs.forEach((c, i) => { if (d2(v, c) < d2(v, cs[m])) m = i; }); return m; });
-    cs.forEach((c, i) => { const mem = f.filter((_, t) => who[t] === i); if (mem.length) for (let q = 0; q < 4; q++) c[q] = mem.reduce((s, v) => s + v[q], 0) / mem.length; });
+    cs.forEach((c, i) => { const mem = f.filter((_, t) => who[t] === i); if (mem.length) for (let q = 0; q < 3; q++) c[q] = mem.reduce((s, v) => s + v[q], 0) / mem.length; });
   }
-  // stable order: darkest group first
-  const order = cs.map((c, i) => [c[0] + c[1] + c[2], i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  // stable order: smallest grains first
+  const order = cs.map((c, i) => [c[2], i]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   return who.map(w => order.indexOf(w));
 }
 function showClusters(boxes, src, h) {
@@ -333,15 +338,15 @@ function tick() {
         for (let i = 0; i < res.picked.length; i++) if (res.picked[i]) g.fillRect((i % W) * sx, ((i / W) | 0) * sy, sx + .5, sy + .5);
       }
       res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x));
-      // typical size per label (a peanut is not a cluster of lentils); specks under 10 dots don't count
+      // 1. group look-alikes; 2. split touching grains using their own group's typical size
+      const cl0 = cluster(res.boxes, K); res.boxes.forEach((b, i) => { b.cl = cl0[i]; });
       const typ = {};
-      for (const k of ["good", "bad", "?"]) { const z = res.boxes.filter(b => b.label === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
-      const typical = typ.good;
-      res.boxes.forEach(b => { b.est = b.size > 2.5 * typ[b.label] ? Math.round(b.size / typ[b.label]) : 1; });
+      for (let k = 0; k < K; k++) { const z = res.boxes.filter(b => b.cl === k && b.size >= 10).map(b => b.size).sort((a, b) => a - b); typ[k] = z[Math.floor(z.length / 2)] || 10; }
+      const typical = typ[0];
+      res.boxes.forEach(b => { b.est = b.size > 2.5 * typ[b.cl] ? Math.round(b.size / typ[b.cl]) : 1; });
       let nClusters = 0;
-      res.boxes = res.boxes.flatMap(b => b.est > 1 && b.est <= 60 ? (nClusters++, splitGroup(b, b.est)) : [b]);
+      res.boxes = res.boxes.flatMap(b => b.est > 1 && b.est <= 60 ? (nClusters++, splitGroup(b, b.est).map(x => Object.assign(x, {cl: b.cl}))) : [b]);
       res.boxes.sort((a, b) => (a.y - b.y) || (a.x - b.x)); res.nClusters = nClusters;
-      const cl = cluster(res.boxes, K); res.boxes.forEach((b, i) => { b.cl = cl[i]; });
       showClusters(res.boxes, src, h);
       res.boxes.forEach((b, i) => {
         counts[b.label]++;
