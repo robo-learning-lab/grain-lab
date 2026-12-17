@@ -118,7 +118,7 @@ ol.steps li.now .k{background:var(--m-red);color:#fff;border-color:var(--m-redd)
 .mem{display:flex;flex-wrap:wrap;gap:3px;min-height:22px}
 .mem canvas{width:22px;height:22px;border:1px solid var(--m-line);border-radius:3px;image-rendering:pixelated}
 .tsteps{list-style:none;padding:0;margin:0;counter-reset:s}
-.tsteps li{counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;opacity:.55}
+.tsteps li{display:block;border:0;color:var(--m-txt);font-size:.95rem;counter-increment:s;padding:6px 8px 6px 38px;position:relative;border-radius:10px;opacity:.55}
 .tsteps li::before{content:counter(s);position:absolute;left:6px;top:7px;width:22px;height:22px;border-radius:50%;border:2px solid var(--m-line);display:grid;place-items:center;font-weight:800;font-size:.8rem}
 .tsteps li b{display:block}.tsteps li span{font-size:.86rem}
 .tsteps li.done{opacity:.8}.tsteps li.done::before{content:"✓";background:var(--m-grns)}
