@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Learn · Grain Lab</title>
 <meta name="claude:search" content="Documentation site for Grain Lab, a class project that teaches a computer to find lentils and peanuts in camera pictures. Covers the four app steps, key words, how the AI learns, training results, ideas to improve, a class demo plan, class questions and fixes. Looks like a Mintlify docs site with search, a side menu and an on-this-page list.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--c-bg:light-dark(#fff,#0d1117);--c-side:light-dark(#fff,#0d1117);--c-fg:light-dark(#0f172a,#e6e9ef);--c-mut:light-dark(#64748b,#94a3b8);--c-line:light-dark(#e5e7eb,#1f2937);--c-pri:light-dark(#3d63c4,#8aa6ee);--c-pri2:light-dark(#eef2fc,#18223d);--c-code:light-dark(#f1f5f9,#161b22);--c-tip:light-dark(#ecfdf3,#0f2a1c);--c-tipb:light-dark(#a7e3bf,#1f5136);--c-warn:light-dark(#fff7ed,#2b1d0e);--c-warnb:light-dark(#fed7aa,#6b3d12);--c-paper:light-dark(#fff,#1c2333);--c-paperb:light-dark(#cbd5e1,#3b4557)}
+:root{color-scheme:light dark;--c-bg:light-dark(#f7f8f3,#121612);--c-side:light-dark(#f7f8f3,#121612);--c-fg:light-dark(#202722,#e4e9e2);--c-mut:light-dark(#59645c,#9aa79c);--c-line:light-dark(#e2e6df,#263027);--c-pri:light-dark(#48634e,#9cc0a3);--c-pri2:light-dark(#edf2e9,#1c2a20);--c-code:light-dark(#eef1e9,#1a201b);--c-tip:light-dark(#edf2e9,#16241a);--c-tipb:light-dark(#a9bca9,#2f4a36);--c-warn:light-dark(#fbf3e6,#2b2010);--c-warnb:light-dark(#e8cfa3,#5e4520);--c-paper:light-dark(#fff,#181d19);--c-paperb:light-dark(#cfd6cc,#344036)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--c-bg);color:var(--c-fg);font:18px/1.65 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--c-bg);color:var(--c-fg);font:18px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:var(--c-pri);text-decoration:none}
 code{background:var(--c-code);border:1px solid var(--c-line);padding:1px 6px;border-radius:6px;font-size:.88em;overflow-wrap:anywhere}
 header{position:sticky;top:0;z-index:10;height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;background:color-mix(in srgb,var(--c-bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--c-line)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--c-fg)}
 .logo i{width:28px;height:28px;border-radius:8px;background:var(--c-pri);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
 .search{flex:1;max-width:420px;margin:0 auto;position:relative}
-.search input{width:100%;height:38px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-code);color:var(--c-fg);font:15px Inter,sans-serif;padding:0 16px 0 38px}
+.search input{width:100%;height:38px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-code);color:var(--c-fg);font:15px 'Plus Jakarta Sans',sans-serif;padding:0 16px 0 38px}
 .search svg{position:absolute;left:13px;top:11px;color:var(--c-mut)}
 #hits{position:absolute;top:44px;left:0;right:0;background:var(--c-bg);border:1px solid var(--c-line);border-radius:12px;box-shadow:0 12px 32px #0002;display:none;overflow:hidden}
 #hits a{display:block;padding:10px 14px;color:var(--c-fg);border-bottom:1px solid var(--c-line)}#hits a:hover{background:var(--c-pri2)}#hits small{display:block;color:var(--c-mut)}
 .cta{background:var(--c-pri);color:var(--c-bg);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;white-space:nowrap}
-#menu{display:none;background:none;border:1px solid var(--c-line);border-radius:8px;color:var(--c-fg);min-height:40px;padding:0 12px;font:600 14px Inter,sans-serif}
+#menu{display:none;background:none;border:1px solid var(--c-line);border-radius:8px;color:var(--c-fg);min-height:40px;padding:0 12px;font:600 14px 'Plus Jakarta Sans',sans-serif}
 .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1400px;margin:0 auto}aside{display:none!important}
 #nav{position:sticky;top:64px;align-self:start;height:calc(100dvh - 64px);overflow:auto;padding:28px 16px 28px 24px;border-right:1px solid var(--c-line)}
 #nav b{display:block;margin:22px 0 6px 10px;font-size:13px;font-weight:600;color:var(--c-fg)}#nav b:first-child{margin-top:0}
@@ -70,14 +70,14 @@ aside b{display:block;margin-bottom:8px}aside a{display:block;color:var(--c-mut)
 .fig{border:1px solid var(--c-line);border-radius:14px;padding:16px 18px;margin:20px 0}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
 .fig .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--c-mut);margin-top:10px}
-.btn{border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-fg);border-radius:999px;padding:0 16px;min-height:40px;font:600 14px Inter,sans-serif;cursor:pointer}
+.btn{border:1px solid var(--c-line);background:var(--c-bg);color:var(--c-fg);border-radius:999px;padding:0 16px;min-height:40px;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .btn.pri{background:var(--c-pri);border-color:var(--c-pri);color:var(--c-bg)}
 .btn[aria-pressed=true]{background:var(--c-pri2);border-color:var(--c-pri);color:var(--c-pri)}
 .btn:disabled{opacity:.4;cursor:default}
-.ch text{fill:var(--c-mut);font:15px Inter,sans-serif}.ch .gl{stroke:var(--c-line)}.ch .band{fill:var(--c-pri2)}
+.ch text{fill:var(--c-mut);font:15px 'Plus Jakarta Sans',sans-serif}.ch .gl{stroke:var(--c-line)}.ch .band{fill:var(--c-pri2)}
 .ch .cl{fill:var(--c-pri);font-weight:600}.ch .ln{stroke:var(--c-pri)}.ch .gh{stroke:var(--c-line)}.ch .pt,.ch .hd{fill:var(--c-pri)}
 .ch .le{fill:var(--c-pri)}.ch .pk{fill:#a0522d}.ch text.v{fill:var(--c-fg);font-weight:600}
-.tr .ax{stroke:var(--c-line)}.tr text{fill:var(--c-mut);font:13px Inter,sans-serif}.tr .g{cursor:pointer}
+.tr .ax{stroke:var(--c-line)}.tr text{fill:var(--c-mut);font:13px 'Plus Jakarta Sans',sans-serif}.tr .g{cursor:pointer}
 .tr .zl{fill:var(--c-pri);opacity:.08}.tr .zp{fill:#ea580c;opacity:.1}.tr .bd{stroke:var(--c-fg);stroke-width:2;stroke-dasharray:6 5}
 .tr .rl{stroke:var(--c-pri)}.tr .rp{stroke:#ea580c}.tr text.tl{fill:var(--c-pri);font-weight:700}.tr text.tp{fill:#ea580c;font-weight:700}
 body.cls #nav,body.cls aside,body.cls .pager{display:none}body.cls .wrap{grid-template-columns:1fr}body.cls main{max-width:1100px;width:100%;margin:0 auto}
@@ -99,7 +99,7 @@ body.cls #nav,body.cls aside,body.cls .pager{display:none}body.cls .wrap{grid-te
 .xp .pn{border:1px solid var(--c-line);border-radius:12px;padding:8px 10px 10px;background:var(--c-bg)}
 .xp .pn>small{display:block;font-size:13px;font-weight:600;color:var(--c-mut);margin-bottom:4px}
 .xp .ar{display:grid;place-items:center;color:var(--c-pri)}.xp .ar svg{width:26px}
-.xp svg text{font-family:Inter,sans-serif}
+.xp svg text{font-family:'Plus Jakarta Sans',sans-serif}
 .xp .fg{fill:var(--c-fg)}.xp .mu{fill:var(--c-mut)}.xp .pr{fill:var(--c-pri)}.xp .p2{fill:var(--c-pri2)}.xp .ln{stroke:var(--c-line)}.xp .sp{stroke:var(--c-pri)}.xp .cd{fill:var(--c-code)}
 .xp [data-on],.xp [data-to]{transition:opacity .5s}.xp .off{opacity:0}
 .xp .draw{stroke-dasharray:6 5;animation:xpd 1s linear infinite}@keyframes xpd{to{stroke-dashoffset:-22}}
@@ -117,7 +117,7 @@ body.cls #nav,body.cls aside,body.cls .pager{display:none}body.cls .wrap{grid-te
 .gb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}.gb .fig{margin:0}.gbh{display:block;font-size:13px;font-weight:600;color:var(--c-mut);margin-bottom:6px}.gbp{margin:10px 0 0;font-size:14px;color:var(--c-mut);line-height:1.5}ol.gbl{list-style:none;padding:0;margin:10px 0 0;font-size:14px;color:var(--c-mut);line-height:1.5}ol.gbl li{margin:0 0 4px}ol.gbl b{color:var(--c-fg)}
 @media(max-width:640px){.gb{grid-template-columns:1fr}}
 .wyl{font-size:19px;margin:0 0 22px;padding:12px 16px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-code)}
-[data-w=curve],[data-w=labels]{max-width:760px}.pic{max-width:560px;margin:22px 0}.pic svg{display:block;width:100%;height:auto}.pic text{font:13px Inter,sans-serif;fill:var(--c-mut)}.pic text.t{fill:var(--c-fg);font-weight:600}.pic text.w{fill:#fff;font-weight:600}.pic text.n{fill:var(--c-pri);font-size:24px;font-weight:700}.pic .a{fill:#3d63c4}.pic .b{fill:var(--c-pri2);stroke:color-mix(in srgb,var(--c-pri) 35%,transparent)}.pic .b+text.w{fill:var(--c-pri)}
+[data-w=curve],[data-w=labels]{max-width:760px}.pic{max-width:560px;margin:22px 0}.pic svg{display:block;width:100%;height:auto}.pic text{font:13px 'Plus Jakarta Sans',sans-serif;fill:var(--c-mut)}.pic text.t{fill:var(--c-fg);font-weight:600}.pic text.w{fill:#fff;font-weight:600}.pic text.n{fill:var(--c-pri);font-size:24px;font-weight:700}.pic .a{fill:#3d63c4}.pic .b{fill:var(--c-pri2);stroke:color-mix(in srgb,var(--c-pri) 35%,transparent)}.pic .b+text.w{fill:var(--c-pri)}
 details.gu>div{padding:0 16px 14px 34px;color:var(--c-mut);font-size:16px}details.gu summary{color:var(--c-mut)}
 .tg{flex:none;width:40px;height:40px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);display:grid;place-items:center;cursor:pointer;padding:0}.tg svg{width:18px;height:18px}
 .hl{padding:8px 12px;border-radius:999px;color:var(--c-mut);font-weight:600;font-size:15px;white-space:nowrap}.hl:hover{color:var(--c-fg)}
@@ -206,7 +206,7 @@ footer.ft nav{margin-left:auto;display:flex;gap:22px}footer.ft nav a{color:var(-
 <g transform="rotate(-25 235 75)"><ellipse cx="235" cy="67" rx="10" ry="11" fill="#e3bd82"/><ellipse cx="235" cy="83" rx="11" ry="12" fill="#d6a865"/></g>
 <g transform="rotate(20 245 160)"><ellipse cx="245" cy="152" rx="10" ry="11" fill="#e3bd82"/><ellipse cx="245" cy="168" rx="11" ry="12" fill="#d6a865"/></g>
 <g fill="none" stroke-width="2.5"><g style="stroke:var(--c-pri)"><rect x="44" y="48" width="32" height="28" rx="3"/><rect x="124" y="42" width="32" height="28" rx="3"/><rect x="64" y="146" width="32" height="28" rx="3"/><rect x="154" y="142" width="32" height="28" rx="3"/></g><g stroke="#ea580c"><rect x="214" y="47" width="42" height="54" rx="3"/><rect x="225" y="133" width="40" height="54" rx="3"/></g></g>
-<g font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#fff"><rect x="43" y="32" width="47" height="16" rx="3" fill="#3d63c4"/><text x="48" y="44">lentil</text><rect x="123" y="26" width="47" height="16" rx="3" fill="#3d63c4"/><text x="128" y="38">lentil</text><rect x="63" y="130" width="47" height="16" rx="3" fill="#3d63c4"/><text x="68" y="142">lentil</text><rect x="153" y="126" width="47" height="16" rx="3" fill="#3d63c4"/><text x="158" y="138">lentil</text><rect x="213" y="31" width="52" height="16" rx="3" fill="#ea580c"/><text x="218" y="43">peanut</text><rect x="224" y="117" width="52" height="16" rx="3" fill="#ea580c"/><text x="229" y="129">peanut</text></g>
+<g font-family="'Plus Jakarta Sans',sans-serif" font-size="11" font-weight="600" fill="#fff"><rect x="43" y="32" width="47" height="16" rx="3" fill="#3d63c4"/><text x="48" y="44">lentil</text><rect x="123" y="26" width="47" height="16" rx="3" fill="#3d63c4"/><text x="128" y="38">lentil</text><rect x="63" y="130" width="47" height="16" rx="3" fill="#3d63c4"/><text x="68" y="142">lentil</text><rect x="153" y="126" width="47" height="16" rx="3" fill="#3d63c4"/><text x="158" y="138">lentil</text><rect x="213" y="31" width="52" height="16" rx="3" fill="#ea580c"/><text x="218" y="43">peanut</text><rect x="224" y="117" width="52" height="16" rx="3" fill="#ea580c"/><text x="229" y="129">peanut</text></g>
 </svg><p class="gbp">✓ One tight box per thing. Every thing boxed. The right name on each.</p></div>
 <div class="fig"><small class="gbh">Bad</small><svg viewBox="0 0 300 210" role="img" aria-label="Bad labels: a box around a clump, a loose box, a missed grain and a wrong name">
 <rect x="3" y="3" width="294" height="204" rx="6" style="fill:var(--c-paper);stroke:var(--c-paperb)"/>
@@ -214,8 +214,8 @@ footer.ft nav{margin-left:auto;display:flex;gap:22px}footer.ft nav a{color:var(-
 <g transform="rotate(20 215 160)"><ellipse cx="215" cy="152" rx="10" ry="11" fill="#e3bd82"/><ellipse cx="215" cy="168" rx="11" ry="12" fill="#d6a865"/></g>
 <g fill="none" stroke-width="2.5" style="stroke:var(--c-pri)"><rect x="34" y="48" width="56" height="50" rx="3"/><rect x="138" y="38" width="98" height="64" rx="3"/><rect x="195" y="133" width="40" height="54" rx="3"/></g>
 <circle cx="80" cy="165" r="20" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 4"/>
-<g font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#fff"><rect x="33" y="32" width="47" height="16" rx="3" fill="#3d63c4"/><text x="38" y="44">lentil</text><rect x="137" y="22" width="47" height="16" rx="3" fill="#3d63c4"/><text x="142" y="34">lentil</text><rect x="194" y="117" width="47" height="16" rx="3" fill="#3d63c4"/><text x="199" y="129">lentil</text></g>
-<g font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle"><circle cx="100" cy="52" r="11" fill="#dc2626"/><text x="100" y="56">✗1</text><circle cx="250" cy="44" r="11" fill="#dc2626"/><text x="250" y="48">✗2</text><circle cx="112" cy="152" r="11" fill="#dc2626"/><text x="112" y="156">✗3</text><circle cx="252" cy="138" r="11" fill="#dc2626"/><text x="252" y="142">✗4</text></g>
+<g font-family="'Plus Jakarta Sans',sans-serif" font-size="11" font-weight="600" fill="#fff"><rect x="33" y="32" width="47" height="16" rx="3" fill="#3d63c4"/><text x="38" y="44">lentil</text><rect x="137" y="22" width="47" height="16" rx="3" fill="#3d63c4"/><text x="142" y="34">lentil</text><rect x="194" y="117" width="47" height="16" rx="3" fill="#3d63c4"/><text x="199" y="129">lentil</text></g>
+<g font-family="'Plus Jakarta Sans',sans-serif" font-size="12" font-weight="700" fill="#fff" text-anchor="middle"><circle cx="100" cy="52" r="11" fill="#dc2626"/><text x="100" y="56">✗1</text><circle cx="250" cy="44" r="11" fill="#dc2626"/><text x="250" y="48">✗2</text><circle cx="112" cy="152" r="11" fill="#dc2626"/><text x="112" y="156">✗3</text><circle cx="252" cy="138" r="11" fill="#dc2626"/><text x="252" y="142">✗4</text></g>
 </svg><ol class="gbl"><li><b>✗1 One box round a clump.</b> It learns that three lentils look like one.</li><li><b>✗2 Loose box.</b> It learns that paper is part of a lentil.</li><li><b>✗3 Missed one.</b> It learns that this lentil is not a lentil.</li><li><b>✗4 Wrong name.</b> A peanut called lentil teaches it the wrong answer.</li></ol></div>
 </div>
 <h2>The clicks</h2>
@@ -314,7 +314,7 @@ footer.ft nav{margin-left:auto;display:flex;gap:22px}footer.ft nav a{color:var(-
 <div class="ask"><b>504 boxes taught our model. What will yours learn?</b></div>
 <div class="row" style="margin-top:16px;gap:10px;display:flex;flex-wrap:wrap"><a class="btn pri" href="/try/" style="display:inline-flex;align-items:center">Try our model</a><a class="btn" href="/make/" style="display:inline-flex;align-items:center">Make your own</a></div></div>
 <div class="slide"><div class="k">2. The donut mistake</div><h3>A ready-made AI called our peanut a donut.</h3><p class="big">It knows 80 everyday things. It had never seen a peanut on paper, so it picked the closest thing it knew.</p>
-<div class="vis"><svg viewBox="0 0 620 200" aria-hidden="true"><rect x="200" y="30" width="220" height="150" rx="6" fill="none" stroke="#ea580c" stroke-width="4" stroke-dasharray="10 7"/><rect x="200" y="2" width="120" height="30" rx="4" fill="#ea580c"/><text x="212" y="24" fill="#fff" font-family="Inter,sans-serif" font-size="20" font-weight="700">donut?</text><ellipse cx="290" cy="105" rx="34" ry="52" transform="rotate(-25 290 105)" fill="#e0b97c"/><ellipse cx="330" cy="110" rx="28" ry="44" transform="rotate(-25 330 110)" fill="#d4a764"/></svg></div>
+<div class="vis"><svg viewBox="0 0 620 200" aria-hidden="true"><rect x="200" y="30" width="220" height="150" rx="6" fill="none" stroke="#ea580c" stroke-width="4" stroke-dasharray="10 7"/><rect x="200" y="2" width="120" height="30" rx="4" fill="#ea580c"/><text x="212" y="24" fill="#fff" font-family="'Plus Jakarta Sans',sans-serif" font-size="20" font-weight="700">donut?</text><ellipse cx="290" cy="105" rx="34" ry="52" transform="rotate(-25 290 105)" fill="#e0b97c"/><ellipse cx="330" cy="110" rx="28" ry="44" transform="rotate(-25 330 110)" fill="#d4a764"/></svg></div>
 <div class="ask"><b>Ask the class:</b> Why would a computer think a peanut is a donut?</div></div>
 <div class="slide"><div class="k">3. Pictures</div><div class="huge">22</div><h3>We took 22 pictures.</h3><p class="big">Lentils and peanuts on white paper, under the camera. They stay on the Mac.</p>
 <div class="ask"><b>Ask the class:</b> What should be in the pictures so the computer learns well?</div></div>

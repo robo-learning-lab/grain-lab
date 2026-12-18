@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make your own · Grain Lab</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 <script src="/app.js"></script>
 <style>
 :root{--c-ok:#16a34a;--c-bad:#dc2626}
 /* Stepper */
 .stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px;padding:0;list-style:none}
-.stepper button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font:600 17px Inter,sans-serif;cursor:pointer;text-align:left}
+.stepper button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font:600 17px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
 .stepper button i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
 .stepper button small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}
 .stepper button.done i{background:var(--c-pri2);color:var(--c-pri);border-color:var(--c-pri)}
@@ -48,13 +48,13 @@
 .thumbs button{position:relative;padding:0;aspect-ratio:4/3;border:2px solid var(--c-line);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
 .thumbs button.on{border-color:var(--c-pri)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.thumbs span{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font:700 13px Inter,sans-serif;border-radius:999px;padding:1px 8px}
+.thumbs span{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border-radius:999px;padding:1px 8px}
 .thumbs span.zero{background:#64748b}
 .thumbs.strip{display:flex;overflow-x:auto;padding:2px 2px 8px;margin-top:12px}
 .thumbs.strip button{flex:none;width:96px}
 /* Kinds */
 .kinds{display:flex;flex-wrap:wrap;gap:8px}
-.kind{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);font:600 16px Inter,sans-serif;cursor:pointer}
+.kind{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);font:600 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .kind i{width:14px;height:14px;border-radius:4px}
 .kind[aria-pressed=true]{border-color:currentColor;background:var(--c-pri2)}
 .kind.add{border-style:dashed;color:var(--c-mut)}
@@ -68,7 +68,7 @@
 .fc{position:relative;width:58px;height:58px;border-radius:10px;border:2px solid var(--c-line);background:var(--c-bg);padding:0}
 .fc img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
 .fc.auto{border-style:dashed;border-color:var(--c-mut)}
-.fc .r{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;color:#fff;border:2px solid var(--c-bg)}
+.fc .r{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px 'Plus Jakarta Sans',sans-serif;color:#fff;border:2px solid var(--c-bg)}
 .fc .r:empty{display:none}
 .fc.ok{border:2px solid var(--c-ok)}.fc.ok .r{background:var(--c-ok)}
 .fc.bad{border:2px solid var(--c-bad)}.fc.bad .r{background:var(--c-bad)}

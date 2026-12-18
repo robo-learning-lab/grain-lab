@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Try our model · Grain Lab</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 <script src="/app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
@@ -151,7 +151,7 @@ function detectOne(el,w,h){const p=lock.then(()=>detect(el,w,h));lock=p.catch(()
 // Draw boxes and labels for dets onto c (dets in c's pixels). Returns counts per kind.
 function boxes(c,w,list,min){
   const lw=Math.max(2,w/320),fs=Math.max(13,Math.round(w/55)),cnt=[0,0,0];
-  c.font=`600 ${fs}px Inter,sans-serif`;c.lineWidth=lw;
+  c.font=`600 ${fs}px 'Plus Jakarta Sans',sans-serif`;c.lineWidth=lw;
   for(const b of list){
     if(b.p<min)continue;
     const k=KINDS[b.k]||KINDS[0];cnt[b.k]=(cnt[b.k]||0)+1;

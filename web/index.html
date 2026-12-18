@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Grain Lab: teach a computer to see anything</title>
 <meta name="description" content="Try our lentil and peanut finder, or make your own. Everything runs in your browser.">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 <script src="/app.js"></script>
 <style>
@@ -13,7 +13,7 @@
 .hero img{width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:center top;border-radius:16px;border:1px solid var(--c-line);display:block}
 .hero figcaption{font-size:14px;color:var(--c-mut);margin-top:8px}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.choice{display:flex;flex-direction:column;gap:6px;border:1px solid var(--c-line);border-radius:18px;padding:22px 26px;color:var(--c-mut);font-size:17px;min-height:150px;transition:border-color .15s,background .15s}
+.choice{display:flex;flex-direction:column;gap:6px;background:var(--c-paper);border:1px solid var(--c-line);border-radius:18px;padding:22px 26px;color:var(--c-mut);font-size:17px;min-height:150px;transition:border-color .15s,background .15s}
 .choice:hover{border-color:var(--c-pri);background:var(--c-pri2)}
 .choice b{color:var(--c-fg);font-size:24px;letter-spacing:-.01em}
 .choice .go{margin-top:auto;color:var(--c-pri);font-weight:600}
@@ -23,7 +23,7 @@
 .priv{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--c-mut);font-size:16px}
 .priv svg{flex:none;color:var(--c-pri)}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:22px}.choices{grid-template-columns:1fr}.choice{min-height:0}}
-.mission{border:1px solid var(--c-line);border-radius:18px;padding:28px 30px;margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px}
+.mission{background:var(--c-paper);border:1px solid var(--c-line);border-radius:18px;padding:28px 30px;margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px}
 .mission .k{color:var(--c-pri);font-weight:600;font-size:15px}
 .mission h2{font-size:clamp(24px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em;margin:4px 0 10px}
 .mission p{color:var(--c-mut);margin:0}
