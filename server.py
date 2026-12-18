@@ -21,6 +21,22 @@ CAP = re.compile(r"^\d{8}-\d{6}(-\d+)?\.jpg$")
 SHEET = HERE / "data" / "worksheet.json"
 SHEET.parent.mkdir(exist_ok=True)
 PORT = int(os.environ.get("GRAIN_LAB_PORT", "8730"))
+KINDS = HERE / "data" / "classes.json"  # label kinds; a kind's number is its place in the list, so only add to the end
+KIND = re.compile(r"^[A-Za-z][A-Za-z ]{0,19}$")
+
+
+def kinds():
+    return json.loads(KINDS.read_text()) if KINDS.exists() else ["Lentil", "Peanut", "Bad lentil"]
+
+
+def save_capture(jpg):
+    """Save a picture in captures/ named by the time, like 20261217-153000.jpg."""
+    name, i = time.strftime("%Y%m%d-%H%M%S"), 1
+    f = CAPS / f"{name}.jpg"
+    while f.exists():
+        i += 1; f = CAPS / f"{name}-{i}.jpg"
+    f.write_bytes(jpg)
+    return f.name
 ENV = Path.home() / ".config/fll-seed/wyze.env"
 
 
@@ -208,6 +224,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, f.read_bytes(), "image/jpeg")
         if path == "/worksheet":
             return self.send(200, SHEET.read_bytes() if SHEET.exists() else b"{}")
+        if path == "/classes":
+            return self.send(200, kinds())
         if path == "/cameras":
             return self.send(200, {"current": CAM.source, "cameras": cameras()})
         if path == "/layers":
@@ -238,12 +256,27 @@ class H(BaseHTTPRequestHandler):
             jpg = CAM.frame
             if not jpg:
                 return self.send(503, {"error": "no camera picture yet"})
-            name, i = time.strftime("%Y%m%d-%H%M%S"), 1
-            f = CAPS / f"{name}.jpg"
-            while f.exists():
-                i += 1; f = CAPS / f"{name}-{i}.jpg"
-            f.write_bytes(jpg)
-            return self.send(200, {"saved": f.name})
+            return self.send(200, {"saved": save_capture(jpg)})
+        if self.path == "/upload":  # a photo from a laptop or phone; the browser already made it a JPEG
+            n = int(self.headers.get("Content-Length", 0))
+            if not 0 < n <= 5_000_000:
+                return self.send(400, {"error": "photo too big (5 MB at most)"})
+            jpg = self.rfile.read(n)
+            if not (jpg.startswith(b"\xff\xd8\xff") and b"\xff\xd9" in jpg[-64:]):
+                return self.send(400, {"error": "not a JPEG picture"})
+            return self.send(200, {"saved": save_capture(jpg)})
+        if self.path == "/classes":  # add a label kind at the end
+            n = int(self.headers.get("Content-Length", 0))
+            name = " ".join(self.rfile.read(min(n, 200)).decode(errors="replace").split())
+            have = kinds()
+            if not KIND.match(name):
+                return self.send(400, {"error": "use 1 to 20 letters and spaces"})
+            if name.lower() in (k.lower() for k in have):
+                return self.send(400, {"error": "that kind is already there"})
+            if len(have) >= 8:
+                return self.send(400, {"error": "8 kinds at most"})
+            KINDS.write_text(json.dumps(have + [name]))
+            return self.send(200, have + [name])
         return self.send(404, {"error": "not found"})
 
     def do_DELETE(self):
@@ -275,9 +308,11 @@ class H(BaseHTTPRequestHandler):
         if m:
             n = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(n).decode() if n <= 200_000 else ""
-            line = re.compile(r"^[0-2] (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+)$")
+            line = re.compile(r"^(\d) (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+) (0|1|0\.\d+)$")
             rows = [r for r in body.split("\n") if r.strip()]
-            if not CAP.match(m.group(1)) or not (CAPS / m.group(1)).exists() or not all(line.match(r) for r in rows):
+            nk = len(kinds())
+            ok = all((x := line.match(r)) and int(x.group(1)) < nk for r in rows)
+            if not CAP.match(m.group(1)) or not (CAPS / m.group(1)).exists() or not ok:
                 return self.send(400, {"error": "bad labels"})
             (CAPS / (m.group(1)[:-4] + ".txt")).write_text("".join(r + "\n" for r in rows))
             return self.send(200, {"saved": len(rows)})
