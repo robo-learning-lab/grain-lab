@@ -121,7 +121,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .switch input{width:22px;height:22px;accent-color:var(--c-pri)}
 .mac ol{margin:6px 0 10px;padding-left:22px;font-size:15px;color:var(--c-mut)}
 .mac code{font-size:13px}
-@media(max-width:1000px){.lay{grid-template-columns:1fr}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stepper button{min-height:52px;font-size:16px;padding:6px 10px}.stepper button small{display:none}
   .acts{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}.demo .btn,.next .btn{width:100%}}
 </style>
@@ -130,14 +130,16 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
 <main>
 <h1>Make your own model</h1>
-<p class="lead">Teach a computer to find your own things, right here in the browser. Four steps.</p>
+<p class="lead">Teach a computer to find your own things, right here in the browser. Start with 20 different pictures.</p>
 <ol class="stepper" id="stepper">
   <li><button data-s="1"><i>1</i><span>Pictures<small>Take or add</small></span></button></li>
   <li><button data-s="2"><i>2</i><span>Label<small>Draw boxes</small></span></button></li>
   <li><button data-s="3"><i>3</i><span>Train<small>It learns</small></span></button></li>
   <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
-<div class="demo"><button class="btn" id="demo">Use our sample pictures</button><span>Short on time? Load 3 pictures with boxes already drawn, then check them.</span></div>
+<div class="demo"><button class="btn" id="demo">Use our sample pictures</button><span>Quick practice with 3 pictures. Check the boxes we drew.</span></div>
+
+<div class="demo"><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div>
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
 
@@ -150,7 +152,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   </div>
   <div class="side">
     <div class="card">
-      <p class="count" id="count1">0 of about 10 pictures</p>
+      <p class="count" id="count1">0 of 20 pictures</p>
       <div class="meter"><b id="meter1" style="width:0"></b></div>
       <p class="mut" style="margin:8px 0 0;font-size:15px">Things spread out on white paper. Mix the kinds in each picture.</p>
     </div>
@@ -182,7 +184,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     <div class="card"><h2 class="h3">How to label</h2>
       <ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
     <div class="why"><h2>What's happening?</h2>
-      <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card the computer will study.</p>
+      <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card for practice or testing.</p>
       <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></div>
   </div>
 </div>
@@ -191,6 +193,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s3" class="step" hidden>
 <div class="lay">
   <div>
+    <div id="held" class="demo"></div>
     <div class="board">
       <div class="chart"><div class="lbl"><span>Mistakes</span><span id="lossV"></span></div><canvas id="lossCv" role="img" aria-label="Mistakes going down each round"></canvas><div class="lbl"><span>Start</span><span>Round 30</span></div></div>
       <div class="stats">
@@ -207,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <div class="side">
     <div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> each round, it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</p>
-      <p>1 in 5 cards is kept aside as a <b>test card</b>. It never practises on those, so the test score is fair, like a quiz with new questions.</p>
+      <p>We set whole pictures aside. The test score counts how many boxes your model names correctly on those pictures.</p>
       <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div>
     <div class="card"><h2 class="h3">How it sees a card</h2>
       <p class="mut" style="margin:0;font-size:15px">A ready-made picture model (MobileNet, trained on a million photos) turns each card into 1,280 numbers about shape, colour and texture. Your part learns which numbers mean which kind.</p></div>
