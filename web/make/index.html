@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your own · Grain Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js"></script>
+<style>
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px;padding:0;list-style:none;counter-reset:s}
+.steps3 li{counter-increment:s;border:1px solid var(--c-line);border-radius:14px;padding:12px 16px 12px 52px;position:relative;font-size:16px;color:var(--c-mut)}
+.steps3 li b{display:block;color:var(--c-fg)}
+.steps3 li::before{content:counter(s);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--c-pri);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:300px;display:grid;place-items:center;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;cursor:crosshair}
+.stage video{display:block;width:100%;max-height:70vh;background:#000}
+.stage .empty{padding:40px 24px;text-align:center;color:var(--c-mut)}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kind{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);font:600 16px Inter,sans-serif;cursor:pointer}
+.kind i{width:14px;height:14px;border-radius:4px}
+.kind[aria-pressed=true]{border-color:currentColor;background:var(--c-pri2);color:var(--c-pri)}
+.kind.add{border-style:dashed;color:var(--c-mut)}
+.side{display:flex;flex-direction:column;gap:16px}
+.side .btn{width:100%}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;margin-top:14px}
+.strip button{position:relative;flex:none;width:120px;aspect-ratio:4/3;padding:0;border:2px solid var(--c-line);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
+.strip button.on{border-color:var(--c-pri)}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip span{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font:700 13px Inter,sans-serif;border-radius:999px;padding:1px 8px}
+.strip span.zero{background:#64748b}
+.hint{font-size:15px;color:var(--c-mut);margin:10px 0 0}
+ul.tight{margin:6px 0 0;padding-left:20px;font-size:16px;color:var(--c-mut)}ul.tight b{color:var(--c-fg)}
+.mac ol{margin:6px 0 10px;padding-left:22px;font-size:15px;color:var(--c-mut)}
+.mac code{font-size:13px}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.steps3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
+<main>
+<h1>Make your own</h1>
+<p class="lead">Teach a computer to find your own things. First you give it pictures with the answers drawn on.</p>
+<ol class="steps3"><li><b>Take pictures</b>About 20, things spread out on white paper.</li><li><b>Draw boxes</b>One box around every thing, with its name.</li><li><b>Download for training</b>Then train it on a Mac.</li></ol>
+<div class="lay">
+  <div>
+    <div class="stage" id="stage">
+      <canvas id="cv" hidden></canvas>
+      <video id="vid" playsinline muted hidden></video>
+      <div class="empty" id="empty">Take a picture or add photos to start.</div>
+    </div>
+    <div class="row" id="camRow" hidden style="margin-top:12px"><button class="btn pri" id="snap">Take this picture</button><button class="btn" id="camOff">Done with the camera</button></div>
+    <p class="hint" id="hint">Pick a kind, then drag a box around each thing. Tap a box to give it the picked kind. Tap it again to remove it.</p>
+    <div class="strip" id="strip"></div>
+  </div>
+  <div class="side">
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <button class="btn pri" id="cam">Take pictures</button>
+      <button class="btn" id="add">Add photos</button>
+      <input type="file" id="file" accept="image/*" multiple>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px">Kind of thing</h2>
+      <div class="kinds" id="kinds"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px">How to label</h2>
+      <ul class="tight"><li><b>One box per thing.</b> Never one box round a pile.</li><li><b>Tight.</b> Edge to edge, no extra paper.</li><li><b>Box every thing.</b> A missed one teaches it "this is not a lentil".</li></ul>
+    </div>
+    <div class="card">
+      <div class="mut" id="total" style="font-size:16px;margin-bottom:12px">No pictures yet.</div>
+      <button class="btn pri" id="dl" disabled>Download for training</button>
+      <button class="btn sm" id="del" disabled style="margin-top:10px">Delete this picture</button>
+    </div>
+    <div class="card mac">
+      <h2 style="font-size:17px">Train it on a Mac</h2>
+      <ol><li>Unzip the download.</li><li>In Terminal, in that folder:<br><code>pip install ultralytics</code><br><code>yolo detect train data=data.yaml model=yolo26n.pt epochs=100 imgsz=640</code></li><li>It takes about 10 minutes.</li></ol>
+      <a href="https://github.com/robo-learning-lab/grain-lab">Full steps on GitHub →</a>
+    </div>
+    <small class="mut" style="font-size:14px">Pictures and labels are kept in this browser, on this device only. Nothing is uploaded.</small>
+  </div>
+</div>
+</main>
+<footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav></footer>
+<script>
+const COLORS=['#3d63c4','#ea580c','#dc2626','#16a34a','#9333ea','#0891b2','#db2777','#65a30d'];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
+let kinds=JSON.parse(localStorage.getItem('gl-kinds')||'null')||['Lentil','Peanut'];
+let kind=0,pics=[],cur=null,img=null,stream=null,drag=null;
+
+// ---- IndexedDB: one store, one record per picture {id, blob, w, h, boxes:[{k,x1,y1,x2,y2}] in 0..1}
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open('grainlab',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(mode,fn)=>{const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction('pics',mode),s=t.objectStore('pics'),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+const dbAll=()=>tx('readonly',s=>s.getAll());
+const dbPut=p=>tx('readwrite',s=>s.put(p));
+const dbDel=id=>tx('readwrite',s=>s.delete(id));
+
+function renderKinds(){
+  $('kinds').innerHTML=kinds.map((k,i)=>`<button class="kind" data-i="${i}" aria-pressed="${i===kind}" style="${i===kind?'color:'+COLORS[i%8]:''}"><i style="background:${COLORS[i%8]}"></i>${k.replace(/</g,'&lt;')}</button>`).join('')+'<button class="kind add" data-add>+ New kind</button>';
+}
+$('kinds').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add!==undefined){
+    const n=(prompt('Name of the new kind (for example: Bead)')||'').trim().slice(0,24);
+    if(!n||kinds.some(k=>k.toLowerCase()===n.toLowerCase()))return;
+    kinds.push(n);localStorage.setItem('gl-kinds',JSON.stringify(kinds));kind=kinds.length-1;
+  }else kind=+b.dataset.i;
+  renderKinds();
+};
+
+function renderStrip(){
+  $('strip').innerHTML=pics.map(p=>`<button data-id="${p.id}" class="${cur&&cur.id===p.id?'on':''}" aria-label="Picture with ${p.boxes.length} boxes"><img src="${p.url}" alt=""><span class="${p.boxes.length?'':'zero'}">${p.boxes.length}</span></button>`).join('');
+  const nb=pics.reduce((a,p)=>a+p.boxes.length,0);
+  $('total').textContent=pics.length?`${pics.length} picture${pics.length>1?'s':''}, ${nb} box${nb===1?'':'es'}.`:'No pictures yet.';
+  $('dl').disabled=!nb;$('del').disabled=!cur;
+}
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b)openPic(pics.find(p=>p.id===b.dataset.id))};
+
+function openPic(p){
+  cur=p;img=null;renderStrip();
+  if(!p){cv.hidden=true;$('empty').hidden=false;return}
+  const i=new Image();i.onload=()=>{if(cur!==p)return;img=i;cv.width=p.w;cv.height=p.h;cv.hidden=false;$('empty').hidden=true;draw()};i.src=p.url;
+}
+
+function draw(){
+  if(!img||!cur)return;
+  const w=cv.width,h=cv.height,lw=Math.max(2,w/300),fs=Math.max(14,Math.round(w/50));
+  ctx.drawImage(img,0,0,w,h);ctx.lineWidth=lw;ctx.font=`600 ${fs}px Inter,sans-serif`;
+  const all=drag&&drag.moved?[...cur.boxes,{k:kind,...norm(drag)}]:cur.boxes;
+  for(const b of all){
+    const c=COLORS[b.k%8],x=b.x1*w,y=b.y1*h,bw=(b.x2-b.x1)*w,bh=(b.y2-b.y1)*h;
+    ctx.strokeStyle=c;ctx.strokeRect(x,y,bw,bh);
+    const t=kinds[b.k]||'?',tw=ctx.measureText(t).width+fs*.6,th=fs*1.35,ty=y-th<0?y:y-th;
+    ctx.fillStyle=c;ctx.fillRect(x-lw/2,ty,tw,th);ctx.fillStyle='#fff';ctx.fillText(t,x+fs*.3-lw/2,ty+fs*1.02);
+  }
+}
+const norm=d=>({x1:Math.min(d.x0,d.x),y1:Math.min(d.y0,d.y),x2:Math.max(d.x0,d.x),y2:Math.max(d.y0,d.y)});
+function pt(e){const r=cv.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+
+cv.addEventListener('pointerdown',e=>{if(!cur)return;cv.setPointerCapture(e.pointerId);const p=pt(e);drag={x0:p.x,y0:p.y,x:p.x,y:p.y,moved:false,sx:e.clientX,sy:e.clientY}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x=p.x;drag.y=p.y;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;draw()});
+cv.addEventListener('pointerup',async e=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(d.moved){
+    const b=norm(d);
+    const r=cv.getBoundingClientRect();
+    if((b.x2-b.x1)*r.width>=4&&(b.y2-b.y1)*r.height>=4)cur.boxes.push({k:kind,...b});
+  }else{
+    // Tap: the smallest box under the finger. Other kind -> change it; same kind -> remove it.
+    const hit=cur.boxes.map((b,i)=>({b,i,a:(b.x2-b.x1)*(b.y2-b.y1)})).filter(o=>d.x0>=o.b.x1&&d.x0<=o.b.x2&&d.y0>=o.b.y1&&d.y0<=o.b.y2).sort((a,b)=>a.a-b.a)[0];
+    if(!hit){draw();return}
+    if(hit.b.k===kind)cur.boxes.splice(hit.i,1);else hit.b.k=kind;
+  }
+  draw();renderStrip();await save(cur);
+});
+cv.addEventListener('pointercancel',()=>{drag=null;draw()});
+
+const save=p=>dbPut({id:p.id,blob:p.blob,w:p.w,h:p.h,boxes:p.boxes,t:p.t});
+
+// Shrink to at most 1280 px on the long side and keep as JPEG.
+async function addFrom(el,w,h){
+  const s=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(el,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+  const p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),blob,w:c.width,h:c.height,boxes:[],t:Date.now(),url:URL.createObjectURL(blob)};
+  await save(p);pics.push(p);return p;
+}
+$('add').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  let last;
+  for(const f of $('file').files){
+    const u=URL.createObjectURL(f);
+    const i=await new Promise((ok,no)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=no;x.src=u}).catch(()=>null);
+    if(i)last=await addFrom(i,i.naturalWidth,i.naturalHeight);
+    URL.revokeObjectURL(u);
+  }
+  $('file').value='';if(last){stopCam();openPic(last)}
+};
+
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.hidden=true;$('camRow').hidden=true;$('hint').hidden=false;if(cur&&img)cv.hidden=false}
+$('cam').onclick=async()=>{
+  if(!navigator.mediaDevices?.getUserMedia){alert('This browser cannot use the camera. Use Add photos instead.');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}
+  catch(e){alert('No camera, or it was not allowed. Use Add photos instead.');return}
+  vid.srcObject=stream;await vid.play();
+  vid.hidden=false;cv.hidden=true;$('empty').hidden=true;$('camRow').hidden=false;$('hint').hidden=true;
+};
+$('snap').onclick=async()=>{if(!vid.videoWidth)return;const p=await addFrom(vid,vid.videoWidth,vid.videoHeight);cur=p;renderStrip()};
+$('camOff').onclick=()=>{stopCam();openPic(cur||pics[pics.length-1])};
+$('del').onclick=async()=>{
+  if(!cur||!confirm('Delete this picture and its boxes?'))return;
+  await dbDel(cur.id);const i=pics.indexOf(cur);pics.splice(i,1);openPic(pics[Math.min(i,pics.length-1)]||null);
+};
+
+// ---- Tiny store-only zip (no compression), enough for images + text labels.
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const f of files){
+    const name=enc.encode(f.name),d=f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+    parts.push(h,name,d);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cen.push(c,name);off+=30+name.length+d.length;
+  }
+  const size=cen.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e],{type:'application/zip'});
+}
+$('dl').onclick=async()=>{
+  const enc=new TextEncoder(),files=[],f6=n=>n.toFixed(6);let n=0;
+  for(const p of pics){
+    if(!p.boxes.length)continue;
+    const base='img-'+String(++n).padStart(3,'0');
+    files.push({name:`images/${base}.jpg`,data:new Uint8Array(await p.blob.arrayBuffer())});
+    const txt=p.boxes.map(b=>`${b.k} ${f6((b.x1+b.x2)/2)} ${f6((b.y1+b.y2)/2)} ${f6(b.x2-b.x1)} ${f6(b.y2-b.y1)}`).join('\n')+'\n';
+    files.push({name:`labels/${base}.txt`,data:enc.encode(txt)});
+  }
+  const yaml=`# Made with Grain Lab (grainlab.twirbo.com)\npath: .\ntrain: images\nval: images\nnames:\n${kinds.map((k,i)=>`  ${i}: ${JSON.stringify(k.toLowerCase())}`).join('\n')}\n`;
+  files.push({name:'data.yaml',data:enc.encode(yaml)});
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download='grain-lab-labels.zip';document.body.append(a);a.click();a.remove();
+};
+
+(async()=>{
+  renderKinds();
+  pics=(await dbAll()).sort((a,b)=>a.t-b.t);
+  for(const p of pics)p.url=URL.createObjectURL(p.blob);
+  renderStrip();if(pics.length)openPic(pics[pics.length-1]);
+})();
+</script>
+</body>
+</html>
