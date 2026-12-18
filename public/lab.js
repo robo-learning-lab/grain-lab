@@ -114,7 +114,7 @@ function splitGroup(b, k) {
 }
 
 // B: group grains that look alike (k-means on colour + size). The team names each group.
-const CLC = ["#7d70bf", "#e08a1e", "#1597b0", "#d14f9c"];
+const CLC = ["#7d70bf", "#e08a1e", "#1597b0", "#d14f9c", "#3f9b4f", "#8a6d3b"];
 let K = 2, cNames = [], lastCl = null;
 function cluster(boxes, k) {
   if (boxes.length < k) return boxes.map((_, i) => i);
