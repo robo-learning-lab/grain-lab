@@ -211,3 +211,15 @@ ol.steps li.now .k{background:var(--m-red);color:#fff;border-color:var(--m-redd)
 .story{margin:2px 0 10px;font-size:1.05rem}
 .story b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#222;color:#fff;font-size:.8rem}
 details.extra summary{cursor:pointer}
+
+/* One place: same sage look as the Grain Lab site (Heard palette) */
+.gl{--m-bg:#f7f8f3;--m-card:#fff;--m-txt:#202722;--m-line:#e2e6df;--m-mut:#59645c;--m-red:#48634e;--m-redd:#334e39;--m-grn:#2f7d4f;--m-grns:#edf2e9;--m-amb:#fbf3e6;--m-sky:#eef1e9;--m-f:"Plus Jakarta Sans",system-ui,sans-serif}
+.gl .box,.gl button,.gl .tabs a,.gl .coach-btn{border-width:1px;box-shadow:0 1px 2px rgba(32,39,34,.05)}
+.gl .box{border-radius:14px}
+.gl .tabs a .k{border-width:1px}
+.site{display:flex;align-items:center;gap:4px;margin-right:8px}
+.site a{color:var(--m-mut);font-weight:600;text-decoration:none;padding:4px 10px;border-radius:8px}
+.site a:hover{color:var(--m-txt)}.site a.here{color:var(--m-red);background:var(--m-grns)}
+.top .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.15rem;color:var(--m-txt);text-decoration:none}
+.top .logo i{width:26px;height:26px;border-radius:8px;background:var(--m-red);color:#fff;display:grid;place-items:center;font-style:normal;font-size:.85rem}
+.gl .top{border-bottom:1px solid var(--m-line);margin-bottom:12px;background:#fff}
