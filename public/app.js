@@ -8,15 +8,17 @@ const Setup = {
     r.cameras.forEach(c => { const li = document.createElement("li"); li.textContent = c.name + (c.id === r.current ? " (in use)" : ""); ul.appendChild(li); });
   }
 };
-const VIEWS = {flow: window.Flow, objects: window.Objects, teach: window.Teach, lab: window.Lab, worksheet: window.Worksheet, setup: Setup};
+const VIEWS = {lab: window.Lab, worksheet: window.Worksheet, objects: window.Objects, teach: window.Teach, flow: window.Flow, setup: Setup};
+const ALIAS = {notebook: "worksheet", coach: "setup"};
 let current = null;
 function show() {
-  const name = (location.hash || "#flow").slice(1);
-  const v = VIEWS[name] ? name : "flow";
+  const raw = (location.hash || "#lab").slice(1);
+  const name = ALIAS[raw] || raw;
+  const v = VIEWS[name] ? name : "lab";
   if (v === current) return;
   if (current && VIEWS[current].leave) VIEWS[current].leave();
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  document.querySelectorAll("[data-v]").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   current = v;
   if (VIEWS[v].enter) VIEWS[v].enter();
   window.scrollTo(0, 0);
