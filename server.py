@@ -150,7 +150,8 @@ class Server(ThreadingHTTPServer):
 
 CAM = Camera()
 NAME = re.compile(r"^[a-z0-9-]{1,24}$")
-TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css"}
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+         ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".onnx": "application/octet-stream", ".wasm": "application/wasm"}
 
 
 class H(BaseHTTPRequestHandler):
@@ -189,7 +190,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/info":
             ip = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \
                 or subprocess.run(["ipconfig", "getifaddr", "en1"], capture_output=True, text=True).stdout.strip()
-            return self.send(200, {"address": f"http://{ip}:{PORT}/" if ip else None})
+            return self.send(200, {"address": f"http://{ip}:{PORT}/team/" if ip else None})
         if path == "/objects":  # the YOLO side program (yolo_sidecar.py), same Mac, memory only
             try:
                 pic = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("pic", [""])[0]
@@ -237,8 +238,14 @@ class H(BaseHTTPRequestHandler):
             if not NAME.match(m.group(1)) or not f.exists():
                 return self.send(404, {"error": "not found"})
             return self.send(200, f.read_bytes(), "text/plain; charset=utf-8")
-        f = (HERE / "public" / (path.lstrip("/") or "index.html")).resolve()
-        if f.parent != (HERE / "public") or not f.is_file():
+        # One place: the Grain Lab site (web/) at /, this Mac's camera lab (public/) at /team/.
+        if path in ("/team", "/team/"):
+            path = "/team/index.html"
+        root, rel = (HERE / "public", path[len("/team/"):]) if path.startswith("/team/") else (HERE / "web", path.lstrip("/"))
+        f = (root / rel).resolve()
+        if f.is_dir():
+            f = f / "index.html"
+        if not f.is_relative_to(root.resolve()) or not f.is_file():
             return self.send(404, b"not found", "text/plain")
         return self.send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
 

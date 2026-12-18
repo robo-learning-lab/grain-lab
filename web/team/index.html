@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Lab: Grain Lab</title>
+<meta name="description" content="Team Lab runs on the coach's Mac with the camera. Join it on the team's Wi-Fi.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js"></script>
+<style>
+.join{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;font-size:18px}
+.steps li::before{content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--c-pri2);color:var(--c-pri);display:grid;place-items:center;font-weight:700;font-size:15px}
+.addr{display:flex;gap:10px;margin-top:18px}.addr input{flex:1 1 auto;height:52px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-bg);color:var(--c-fg);font:17px Inter,sans-serif;padding:0 16px}
+.has{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.has .card b{display:block;color:var(--c-fg)}.has .card{color:var(--c-mut);font-size:16px}
+@media(max-width:900px){.join{grid-template-columns:1fr}.has{grid-template-columns:1fr}.addr{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
+<main>
+<h1>Team Lab</h1>
+<p class="lead">The team's camera is plugged into the coach's Mac. Team Lab runs there, so it only opens on the same Wi-Fi as that Mac.</p>
+<div class="join">
+  <div class="card">
+    <h2>Join Team Lab</h2>
+    <ol class="steps">
+      <li><span>Join the same Wi-Fi as the coach's Mac.</span></li>
+      <li><span>On the Mac, open ⚙ Coach. It shows the Team Lab address, like <code>192.168.1.20</code>.</span></li>
+      <li><span>Type that address here, or scan the code on the Mac's screen.</span></li>
+    </ol>
+    <form class="addr" id="go"><input id="ip" inputmode="url" placeholder="192.168.1.20" aria-label="The Mac's address"><button class="btn pri">Open Team Lab</button></form>
+    <p class="mut" id="last" hidden></p>
+  </div>
+  <div>
+    <h2>What's in Team Lab</h2>
+    <div class="has">
+      <div class="card"><b>Live camera</b>See the grains under the team camera, right now.</div>
+      <div class="card"><b>Lab</b>Snap, group, label and train the team's own model.</div>
+      <div class="card"><b>Notebook</b>Write down every test, ready to show the judges.</div>
+      <div class="card"><b>No Mac nearby?</b><a href="/make/">Make</a> does the same steps in your browser with our sample pictures.</div>
+    </div>
+  </div>
+</div>
+</main>
+<footer><span>Grain Lab. Team Lab pictures stay on the coach's Mac.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
+<script>
+const ip=document.getElementById('ip'),last=document.getElementById('last'),saved=localStorage.getItem('gl-team');
+if(saved){ip.value=saved;last.hidden=false;last.textContent='Last time: '+saved}
+document.getElementById('go').onsubmit=e=>{e.preventDefault();let v=ip.value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!v)return ip.focus();
+ if(!/:\d+$/.test(v))v+=':8730';localStorage.setItem('gl-team',v.replace(/:8730$/,''));location.href='http://'+v+'/team/'};
+</script>
+</body>
+</html>
