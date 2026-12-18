@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain Lab: teach a computer to see anything</title>
+<meta name="description" content="Try our lentil and peanut finder, or make your own. Everything runs in your browser.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js"></script>
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin:0 0 28px}
+.hero img{width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:center top;border-radius:16px;border:1px solid var(--c-line);display:block}
+.hero figcaption{font-size:14px;color:var(--c-mut);margin-top:8px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.choice{display:flex;flex-direction:column;gap:6px;border:1px solid var(--c-line);border-radius:18px;padding:22px 26px;color:var(--c-mut);font-size:17px;min-height:150px;transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--c-pri);background:var(--c-pri2)}
+.choice b{color:var(--c-fg);font-size:24px;letter-spacing:-.01em}
+.choice .go{margin-top:auto;color:var(--c-pri);font-weight:600}
+.choice.main{background:var(--c-pri);border-color:var(--c-pri);color:color-mix(in srgb,var(--c-bg) 85%,var(--c-pri))}
+.choice.main b,.choice.main .go{color:var(--c-bg)}
+.choice.main:hover{background:color-mix(in srgb,var(--c-pri) 88%,#000)}
+.priv{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--c-mut);font-size:16px}
+.priv svg{flex:none;color:var(--c-pri)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:22px}.choices{grid-template-columns:1fr}.choice{min-height:0}}
+.mission{border:1px solid var(--c-line);border-radius:18px;padding:28px 30px;margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px}
+.mission .k{color:var(--c-pri);font-weight:600;font-size:15px}
+.mission h2{font-size:clamp(24px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em;margin:4px 0 10px}
+.mission p{color:var(--c-mut);margin:0}
+.mission ol{list-style:none;counter-reset:m;margin:0;padding:0;display:grid;gap:10px;align-content:start}
+.mission li{counter-increment:m;display:flex;gap:14px;align-items:center;font-size:18px;font-weight:500}
+.mission li::before{content:counter(m);flex:none;width:32px;height:32px;border-radius:50%;background:var(--c-pri2);color:var(--c-pri);display:grid;place-items:center;font-weight:700;font-size:15px}
+.mission .end{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-top:1px solid var(--c-line);padding-top:18px;margin-top:8px}
+.mission .end b{font-size:19px;margin-right:auto}
+@media(max-width:900px){.mission{grid-template-columns:1fr;padding:22px 20px}.mission .end b{margin-right:0}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
+<main>
+<section class="hero">
+  <div>
+    <h1>Teach a computer to see anything.</h1>
+    <p class="lead">We taught a computer to find lentils and peanuts on white paper. You can try it with your camera, or teach it to find your own things: beads, coins, LEGO bricks, leaves.</p>
+  </div>
+  <figure style="margin:0"><img src="/samples/ours-result.jpg" alt="Lentils and peanuts on white paper, each with a box drawn by our model" width="956" height="687"><figcaption>Our model found these lentils and peanuts by itself.</figcaption></figure>
+</section>
+<div class="choices">
+  <a class="choice main" href="/try/"><b>Try our model</b>Point your camera at lentils or peanuts. See what it finds.<span class="go">Try it →</span></a>
+  <a class="choice" href="/make/"><b>Make your own</b>Take pictures, draw boxes, download them for training.<span class="go">Start making →</span></a>
+  <a class="choice" href="/learn/"><b>Learn</b>How labelling, training and models work, in plain words.<span class="go">Read the guide →</span></a>
+</div>
+<section class="mission" aria-labelledby="mt">
+  <div><div class="k">Your mission</div><h2 id="mt">You can teach a computer to help nature.</h2><p>Scientists count seeds, bugs and leaves by hand. It takes weeks. We taught a computer to find lentils and peanuts in 7 minutes. The same steps can count native wildflower seeds for seed banks, bees and beetles in a garden, or leaves of plants that don’t belong.</p></div>
+  <ol><li>Pick one living thing near you.</li><li>Take 20 pictures.</li><li>Label every one carefully: you are the teacher.</li><li>Train it and test it fairly.</li><li>Share it so other kids can make it better.</li></ol>
+  <div class="end"><b>504 boxes taught our model. What will yours learn?</b><a class="btn pri" href="/try/">Try our model</a><a class="btn" href="/make/">Make your own</a></div>
+</section>
+<p class="priv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Everything runs in your browser. Your pictures never leave your device.</p>
+</main>
+<footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav></footer>
+</body>
+</html>
