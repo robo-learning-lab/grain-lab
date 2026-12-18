@@ -125,6 +125,7 @@
    </div>
    <div class="film" id="film">
     <button class="tile add" id="capBtn"><b>＋</b>Take picture<span class="mut" id="capMsg"></span></button>
+    <button class="tile add" id="addBtn"><b>⤒</b>Add a photo<span class="mut" id="addMsg"></span></button><input type="file" id="addFile" accept="image/*" hidden>
     <button class="tile livet on" id="modeLive"><b>●</b>Live camera</button><button id="modePic" hidden></button>
     <ul class="caps" id="capList"></ul>
    </div>
@@ -180,7 +181,8 @@
    <div class="card label-only">
     <div class="card-h"><i class="badge">3</i>Label to teach the AI</div>
     <p class="mut">Box each grain and say what it is. The AI learns from these labels.</p>
-    <div class="lclass" id="lClass"><button data-c="0" class="on" style="--c:#18b85a">Lentil</button><button data-c="1" style="--c:#a0522d">Peanut</button><button data-c="2" style="--c:#d64545">Bad lentil</button></div>
+    <div class="lclass" id="lClass"></div>
+    <div class="row3"><button class="btn sm" id="lNew">＋ New kind</button><span class="mut" id="lNewMsg"></span></div>
     <ol class="how"><li>Pick a kind.</li><li>Drag a box around a grain.</li><li>Click a box to change it (again to remove).</li></ol>
     <div class="row3"><button class="btn sm" id="lFill">Fill from the groups</button><button class="btn sm" id="lUndo">Undo</button><button class="btn sm" id="lClear">Clear</button></div>
     <ul class="list" id="lCounts"></ul>

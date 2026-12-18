@@ -165,7 +165,7 @@ function showClusters(boxes, src, h) {
     lastCl = key;
     $("clList").innerHTML = n.map((cnt, i) => `<div class="grp" style="--c:${CLC[i]}"><div class="top"><span class="sw"></span>Group ${i + 1}<span class="mut">${cnt} grain${cnt === 1 ? "" : "s"}</span></div>
       <div class="thumbs" id="th${i}"></div>
-      <div class="chips" data-i="${i}">${["Lentil", "Peanut", "Bad lentil", "Not a grain"].map(nm => `<button data-n="${nm}">${nm}</button>`).join("")}</div></div>`).join("");
+      <div class="chips" data-i="${i}">${[...LNAME, "Not a grain"].map((nm, j) => `<button data-n="${nm}" style="--c:${LCOL[j] || "var(--ink)"}">${nm}</button>`).join("")}</div></div>`).join("");
     $("clList").querySelectorAll(".chips").forEach(ch => {
       const i = +ch.dataset.i, mark = () => ch.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.n === cNames[i]));
       mark(); ch.querySelectorAll("button").forEach(b => b.onclick = () => { cNames[i] = b.dataset.n; namedFit = lastFit; saveGroups(); mark(); redo(); });
@@ -270,7 +270,7 @@ async function gallery() {
     card.append(cv, cap); g.appendChild(card);
     const [txt, im] = await Promise.all([fetch("/labels/" + n).then(r => r.text()), new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = "/captures/" + n; })]);
     const c = cv.getContext("2d"); c.drawImage(im, 0, 0, 480, 270);
-    const k = [0, 0, 0]; c.lineWidth = 2;
+    const k = LNAME.map(() => 0); c.lineWidth = 2;
     txt.split("\n").filter(Boolean).forEach(r => { const [ci, cx, cy, w, h] = r.split(" ").map(Number); k[ci]++;
       c.strokeStyle = LCOL[ci]; c.strokeRect((cx - w / 2) * 480, (cy - h / 2) * 270, w * 480, h * 270); });
     const when = n.slice(9, 11) + ":" + n.slice(11, 13) + ":" + n.slice(13, 15);
@@ -282,7 +282,7 @@ async function gallery() {
 
 // Label every picture that has no labels yet, with our rules + the group names from step B.
 $("tAuto").onclick = async () => {
-  const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
+  const map = kindMap();
   if (!mine || !namedFit || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in step 2 and name the groups (Lentil, Peanut)."; return; }
   const names = await (await fetch("/captures")).json(); let done = 0, skipped = 0;
   for (const n of names) {
@@ -307,14 +307,31 @@ $("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTim
 $("tTry").onclick = () => { setView("yolo"); $("mOurs").disabled = false; $("mOurs").click(); };
 $("toLabel").onclick = async () => { setView("label"); await lLoad; if (!labels.length) $("lFill").click(); };
 
-// Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: 0 lentil, 1 peanut, 2 bad lentil.
-const LCOL = ["#2fbf55", "#a0522d", "#f42324"], LNAME = ["Lentil", "Peanut", "Bad lentil"];
+// Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: the kind's place in data/classes.json
+// (0 lentil, 1 peanut, 2 bad lentil, then any kinds the team added). Kinds are only added at the end, so old labels stay right.
+const PAL = ["#2fbf55", "#a0522d", "#f42324", "#1e78d7", "#7d70bf", "#e08a1e", "#1597b0", "#d14f9c"];
+let LNAME = ["Lentil", "Peanut", "Bad lentil"], LCOL = PAL.slice(0, 3);
+const kindMap = () => Object.fromEntries(LNAME.map((n, i) => [n, i]));
 let lLoad = Promise.resolve(), labels = [], lClass = 0, lastRule = [], lDirty = false;
-document.querySelectorAll("#lClass button").forEach(b => b.onclick = () => {
-  lClass = +b.dataset.c; document.querySelectorAll("#lClass button").forEach(x => x.classList.toggle("on", x === b));
-});
+function setKinds(list) {
+  LNAME = list; LCOL = PAL.slice(0, list.length); lastCl = null;
+  $("lClass").innerHTML = LNAME.map((nm, i) => `<button data-c="${i}" style="--c:${LCOL[i]}">${nm}</button>`).join("");
+  document.querySelectorAll("#lClass button").forEach(b => {
+    b.classList.toggle("on", +b.dataset.c === lClass);
+    b.onclick = () => { lClass = +b.dataset.c; document.querySelectorAll("#lClass button").forEach(x => x.classList.toggle("on", x === b)); };
+  });
+  $("lNew").hidden = LNAME.length >= PAL.length; lShow(); redo();
+}
+fetch("/classes").then(r => r.json()).then(setKinds);
+$("lNew").onclick = async () => {
+  const name = (prompt("Name of the new kind (for example Bean):") || "").trim();
+  if (!name) return;
+  const r = await fetch("/classes", {method: "POST", body: name}), j = await r.json();
+  if (!r.ok) { $("lNewMsg").textContent = j.error; return; }
+  lClass = j.length - 1; setKinds(j); $("lNewMsg").textContent = "Added " + name + ".";
+};
 function lShow() {
-  const n = [0, 0, 0]; labels.forEach(l => n[l.c]++);
+  const n = LNAME.map(() => 0); labels.forEach(l => n[l.c]++);
   $("lCounts").innerHTML = LNAME.map((nm, i) => `<li><span class="pill" style="background:${LCOL[i]}">${nm}</span><b>${n[i]}</b> boxes</li>`).join("");
 }
 function lChanged(msg) { redo(); lDirty = true; lShow(); $("lMsg").textContent = msg || "Not saved yet."; }
@@ -330,7 +347,7 @@ async function loadLabels() {
 }
 $("lFill").onclick = () => {
   if (!lastRule.length) { $("lMsg").textContent = "Name the groups in step 2 first, then come back."; return; }
-  const map = {"Lentil": 0, "Peanut": 1, "Bad lentil": 2};
+  const map = kindMap();
   const named = cNames.some(Boolean);
   labels = lastRule.filter(b => !named || map[cNames[b.cl]] !== undefined)
     .map(b => ({c: named ? map[cNames[b.cl]] : (b.label === "bad" ? 1 : 0), x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1}));
@@ -574,6 +591,22 @@ layer.addEventListener("pointerup", () => {
 });
 $("clearArea").onclick = () => { redo(); area = null; $("areaMsg").textContent = "Drag on the picture to check only part of it."; $("clearArea").hidden = true; };
 layer.addEventListener("pointerleave", () => { $("probe").textContent = "Point at the picture to see its numbers"; });
+// Add a photo from this laptop or phone. Made smaller (1280 wide) here, then saved on the Mac like Take picture.
+$("addBtn").onclick = () => $("addFile").click();
+$("addFile").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  const say = t => { $("addMsg").textContent = t; setTimeout(() => $("addMsg").textContent = "", 2500); };
+  try {
+    const im = await createImageBitmap(file), s = Math.min(1, 1280 / im.width);
+    const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    const jpg = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.88));
+    const r = await fetch("/upload", {method: "POST", body: jpg});
+    if (!r.ok) return say((await r.json()).error);
+    const n = (await r.json()).saved; say("Saved.");
+    usePicture(n, n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6"));
+  } catch (err) { say("Could not read that picture."); }
+};
 $("capBtn").onclick = async () => {
   const r = await fetch("/capture", {method: "POST"});
   $("capMsg").textContent = r.ok ? "Saved." : "No picture yet.";

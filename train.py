@@ -15,7 +15,8 @@ HERE = Path(__file__).resolve().parent
 CAPS, DATA, MODELS = HERE / "captures", HERE / "data", HERE / "models"
 SET = DATA / "lentil-set"
 STATUS = DATA / "train.json"
-NAMES = ["lentil", "peanut", "bad lentil"]
+KINDS = DATA / "classes.json"  # the label kinds from the Lab page; a kind's number is its place in the list
+NAMES = [n.lower() for n in json.loads(KINDS.read_text())] if KINDS.exists() else ["lentil", "peanut", "bad lentil"]
 EPOCHS = int(os.environ.get("GRAIN_LAB_EPOCHS", "100"))
 
 
