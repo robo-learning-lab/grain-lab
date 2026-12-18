@@ -106,6 +106,7 @@
    <button class="st" id="viewLabel"><i>3</i>Check labels</button><span class="ln"></span>
    <button class="st" id="viewTrain"><i>4</i>Train and test</button>
    <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
+   <label class="tips"><input type="checkbox" id="tipsOn" checked> Teacher tips</label>
   </nav>
 
   <details class="card extra" hidden><summary class="card-h">Save and compare rules</summary>
@@ -146,6 +147,7 @@
   <aside class="col cr">
    <div class="card yolo-only">
     <div class="card-h"><i class="badge">1</i>What the AI sees</div>
+    <div class="teach"><p><b>Do:</b> Show a grain to the ready-made AI.</p><p><b>Ask:</b> Why does it call a peanut a donut?</p></div>
     <div class="seg2" id="mSeg"><button data-m="base" class="on">Ready-made AI</button><button data-m="ours" id="mOurs" disabled>Our lentil AI</button></div>
     <p class="mut" id="yModel" hidden>Model: YOLO26n · trained on 80 everyday things</p>
     <ul class="list" id="yList"><li class="mut">Looking…</li></ul>
@@ -156,6 +158,7 @@
 
    <div class="card rules-only">
     <div class="card-h"><i class="badge">2</i>Groups the computer found</div>
+    <div class="teach"><p><b>Do:</b> Pick how many groups, then name each one.</p><p><b>Ask:</b> Which two grains look alike to the computer, but not to you?</p></div>
     <p class="mut">It put grains that look alike (colour and size) in the same group. Give each group a name.</p>
     <div class="row3"><span class="mut">How many groups?</span><div class="seg2 kseg" id="kSeg"><button data-k="2" class="on">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button></div></div>
     <div id="clList" class="clist"></div>
@@ -170,6 +173,7 @@
 
    <div class="card train-only">
     <div class="card-h"><i class="badge">4</i>Train our AI</div>
+    <div class="teach"><p><b>Do:</b> Train, then try our AI on a new picture.</p><p><b>Ask:</b> Did our AI beat the ready-made AI? Why?</p></div>
     <p class="mut">The AI looks at our labelled pictures again and again, and slowly learns what a lentil and a peanut look like.</p>
     <p class="callout" id="tHave">…</p>
     <button class="btn blue wide" id="tGo">🧠 Start training</button>
@@ -180,6 +184,30 @@
    </div>
    <div class="card label-only">
     <div class="card-h"><i class="badge">3</i>Label to teach the AI</div>
+    <div class="teach"><p><b>Do:</b> Box every grain and pick its kind.</p><p><b>Ask:</b> What does the AI learn if we skip a grain?</p></div>
+    <details class="howlabel" id="howLabel" open><summary>How to label</summary>
+     <svg class="ldemo" viewBox="0 0 240 112" role="img" aria-label="Demo: pick a kind, drag a box around one grain, click a wrong box to change it, then Save">
+      <rect x="0" y="0" width="240" height="112" rx="10" fill="#16245a"/>
+      <g class="chip c1"><rect x="8" y="8" width="52" height="18" rx="9"/><text x="34" y="21">Lentil</text></g>
+      <g class="chip c2"><rect x="66" y="8" width="52" height="18" rx="9"/><text x="92" y="21">Peanut</text></g>
+      <g class="savebtn"><rect x="178" y="84" width="54" height="20" rx="10"/><text x="205" y="98">Save</text></g>
+      <ellipse cx="70" cy="66" rx="17" ry="14" fill="#c9a24a"/>
+      <ellipse cx="140" cy="64" rx="15" ry="13" fill="#b98f3e"/>
+      <ellipse cx="196" cy="50" rx="10" ry="16" fill="#e0c79a"/>
+      <rect class="draw" x="52" y="51" width="36" height="30" rx="2"/>
+      <rect class="wrong" x="124" y="50" width="32" height="28" rx="2"/>
+      <rect class="fixed" x="124" y="50" width="32" height="28" rx="2"/>
+      <rect class="old" x="185" y="33" width="22" height="34" rx="2"/>
+      <path class="cur" d="M0 0 L0 14 L4 10 L7 16 L9 15 L6 9 L11 9 Z"/>
+      <g class="cap"><text class="t1" x="8" y="102">1. Pick a kind</text><text class="t2" x="8" y="102">2. Drag a tight box</text><text class="t3" x="8" y="102">3. Click a wrong box</text><text class="t4" x="8" y="102">4. Save</text></g>
+     </svg>
+     <ol class="rules4">
+      <li><b>One box per grain.</b> Not one box for a clump.</li>
+      <li><b>Tight box.</b> Edges touch the grain.</li>
+      <li><b>Box every grain.</b> A missed grain teaches “this is nothing”.</li>
+      <li><b>Not sure?</b> Ask the team, then pick.</li>
+     </ol>
+    </details>
     <p class="mut">Box each grain and say what it is. The AI learns from these labels.</p>
     <div class="lclass" id="lClass"></div>
     <div class="row3"><button class="btn sm" id="lNew">＋ New kind</button><span class="mut" id="lNewMsg"></span></div>

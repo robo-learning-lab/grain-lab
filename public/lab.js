@@ -620,3 +620,13 @@ window.Lab = {
 };
 tick();
 })();
+
+// Teacher tips (Do / Ask under each step) and the "How to label" panel: both remember their state on this laptop.
+(() => {
+  const lab = document.getElementById("wsLab"), on = document.getElementById("tipsOn"), how = document.getElementById("howLabel");
+  on.checked = localStorage.getItem("grainlab-tips") !== "off";
+  const apply = () => { lab.classList.toggle("notips", !on.checked); localStorage.setItem("grainlab-tips", on.checked ? "on" : "off"); };
+  on.addEventListener("change", apply); apply();
+  if (localStorage.getItem("grainlab-howlabel") === "closed") how.open = false;
+  how.addEventListener("toggle", () => localStorage.setItem("grainlab-howlabel", how.open ? "open" : "closed"));
+})();

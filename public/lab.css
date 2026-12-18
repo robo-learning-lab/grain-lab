@@ -178,3 +178,39 @@
 .lab2 .chips button.on{background:var(--c,var(--ink));color:#fff}
 @media (max-width:1100px){.lab2{grid-template-columns:1fr}}
 .lab2 .film .caps{flex:0 0 auto}
+
+/* teacher tips + how to label */
+.stepper .tips{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;cursor:pointer;margin-left:8px}
+.stepper .tips input{width:18px;height:18px;accent-color:var(--blue)}
+.lab2 .teach{margin:0;background:#eef2fc;border:1.5px solid #c9d4f0;border-radius:12px;padding:6px 10px;font-size:.86rem;line-height:1.35;display:flex;flex-direction:column;gap:2px}
+.lab2 .teach p{margin:0}.lab2 .teach b{color:var(--blue-s)}
+.lab2.notips .teach{display:none}
+.lab2 .howlabel{border:1.5px solid #d9d0b8;border-radius:12px;padding:6px 10px;background:#fff}
+.lab2 .howlabel summary{cursor:pointer;font-weight:800;font-size:.92rem}
+.lab2 .howlabel[open] summary{margin-bottom:6px}
+.lab2 .rules4{margin:6px 0 0 18px;padding:0;font-size:.84rem;line-height:1.35;display:flex;flex-direction:column;gap:2px}
+.ldemo{width:100%;height:auto;display:block;border-radius:10px}
+.ldemo text{font:700 9px 'Baloo 2',ui-rounded,system-ui,sans-serif;text-anchor:middle}
+.ldemo .chip rect{fill:#fff;stroke:#2fbf55;stroke-width:1.5}.ldemo .chip text{fill:#2fbf55}
+.ldemo .c2 rect{stroke:#eab766}.ldemo .c2 text{fill:#b07a1c}
+.ldemo .c1 rect{animation:ldChip 8s infinite}.ldemo .c1 text{animation:ldChipT 8s infinite}
+.ldemo .savebtn rect{fill:#3d63c4;animation:ldSave 8s infinite}.ldemo .savebtn text{fill:#fff}
+.ldemo .draw,.ldemo .fixed,.ldemo .old{fill:none;stroke:#2fbf55;stroke-width:2.5}
+.ldemo .wrong{fill:none;stroke:#eab766;stroke-width:2.5;stroke-dasharray:4 2;animation:ldWrong 8s infinite}
+.ldemo .fixed{animation:ldFixed 8s infinite}
+.ldemo .draw{transform-box:fill-box;transform-origin:0 0;animation:ldDraw 8s infinite}
+.ldemo .cur{fill:#fff;stroke:#131b2d;stroke-width:1;animation:ldCur 8s infinite}
+.ldemo .cap text{fill:#fff;text-anchor:start;opacity:0}
+.ldemo .t1{animation:ldT1 8s infinite}.ldemo .t2{animation:ldT2 8s infinite}.ldemo .t3{animation:ldT3 8s infinite}.ldemo .t4{animation:ldT4 8s infinite}
+@keyframes ldCur{0%{transform:translate(120px,60px)}12%,20%{transform:translate(30px,16px)}28%{transform:translate(52px,51px)}46%,50%{transform:translate(88px,81px)}62%,72%{transform:translate(140px,50px)}84%,100%{transform:translate(205px,95px)}}
+@keyframes ldChip{0%,12%{fill:#fff}14%,100%{fill:#2fbf55}}
+@keyframes ldChipT{0%,12%{fill:#2fbf55}14%,100%{fill:#fff}}
+@keyframes ldDraw{0%,28%{transform:scale(0);opacity:0}29%{opacity:1;transform:scale(.05)}46%,100%{transform:scale(1);opacity:1}}
+@keyframes ldWrong{0%,64%{opacity:1}66%,100%{opacity:0}}
+@keyframes ldFixed{0%,64%{opacity:0}66%,100%{opacity:1}}
+@keyframes ldSave{0%,84%{fill:#3d63c4}86%,92%{fill:#18b85a}94%,100%{fill:#3d63c4}}
+@keyframes ldT1{0%,24%{opacity:1}26%,100%{opacity:0}}
+@keyframes ldT2{0%,25%{opacity:0}27%,52%{opacity:1}54%,100%{opacity:0}}
+@keyframes ldT3{0%,53%{opacity:0}55%,76%{opacity:1}78%,100%{opacity:0}}
+@keyframes ldT4{0%,77%{opacity:0}79%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ldemo *{animation:none!important}.ldemo .cap .t4{opacity:1}.ldemo .wrong{opacity:0}}
