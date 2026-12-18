@@ -381,9 +381,8 @@ function drawYolo(g) {
   (yAns.objects || []).filter(o => o.conf >= minConf()).forEach(o => {
     const col = useOurs ? (LCOL[LNAME.findIndex(n => n.toLowerCase() === o.name)] || "#1e78d7") : "#1e78d7";
     g.strokeStyle = col; g.lineWidth = 3 * d; g.strokeRect(o.x * sx, o.y * sy, o.w * sx, o.h * sy);
-    if (useOurs) return;
-    g.font = `800 ${14 * d}px ui-rounded, system-ui, sans-serif`;
-    const t = `${o.name} ${Math.round(o.conf * 100)}%`, tw = g.measureText(t).width + 10 * d;
+    g.font = `800 ${(useOurs ? 11 : 14) * d}px ui-rounded, system-ui, sans-serif`;
+    const t = useOurs ? `${o.name} ${Math.round(o.conf * 100)}` : `${o.name} ${Math.round(o.conf * 100)}%`, tw = g.measureText(t).width + 10 * d;
     g.fillStyle = col; g.fillRect(o.x * sx, Math.max(0, o.y * sy - 20 * d), tw, 20 * d);
     g.fillStyle = "#fff"; g.fillText(t, o.x * sx + 5 * d, Math.max(0, o.y * sy - 20 * d) + 15 * d);
   });
