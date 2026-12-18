@@ -87,7 +87,9 @@ def cameras():
 def camera_source(name, url):
     """ffmpeg input args for the chosen camera."""
     if name.startswith("mac:"):
-        return ["-f", "avfoundation", "-framerate", "30", "-video_size", "1280x720", "-pixel_format", "nv12", "-i", name[4:]]
+        # uyvy422 is a single-plane packed format supported natively by AVFoundation;
+        # multi-planar nv12 triggers buffer-size/stride mismatches (pink doubled frames) on macOS USB cameras.
+        return ["-f", "avfoundation", "-framerate", "30", "-video_size", "1280x720", "-pixel_format", "uyvy422", "-i", name[4:]]
     return ["-rtsp_transport", "tcp", "-timeout", "5000000", "-i", url]
 
 
@@ -108,7 +110,7 @@ class Camera:
         while True:
             src, started, got = self.source, time.time(), 0
             cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", *camera_source(src, self.url),
-                   "-vf", "scale=1280:-2", "-r", "10", "-q:v", "5", "-f", "mjpeg", "pipe:1"]
+                   "-vf", "scale=1280:-2,format=yuvj420p", "-r", "10", "-q:v", "5", "-f", "mjpeg", "pipe:1"]
             p = self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
             buf = b""
             while src == self.source:

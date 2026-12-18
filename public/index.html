@@ -8,14 +8,14 @@
 <header class="top">
  <h1>Grain Lab</h1>
  <nav class="tabs">
-  <a href="#flow" data-v="flow"><span class="k">1</span>Flow</a>
-  <a href="#objects" data-v="objects"><span class="k">2</span>Objects</a>
-  <a href="#teach" data-v="teach"><span class="k">3</span>Teach</a>
-  <a href="#lab" data-v="lab"><span class="k">4</span>Lab</a>
-  <a href="#worksheet" data-v="worksheet"><span class="k">5</span>Worksheet</a>
-  <a href="#setup" data-v="setup"><span class="k">6</span>Setup</a>
+  <a href="#lab" data-v="lab"><span class="k">1</span>Lab</a>
+  <a href="#notebook" data-v="worksheet"><span class="k">2</span>Notebook</a>
+  <a href="#objects" data-v="objects"><span class="k">3</span>Objects</a>
+  <a href="#teach" data-v="teach"><span class="k">4</span>Teach</a>
+  <a href="#flow" data-v="flow"><span class="k">5</span>Flow</a>
  </nav>
  <span class="sub">BIOGLOW seed sorter · stays on our Wi-Fi, nothing goes to the internet</span>
+ <a href="#coach" class="coach-btn" data-v="setup">Coach</a>
 </header>
 
 <!-- 1. FLOW -->
@@ -98,7 +98,7 @@
 
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
- <div class="lab2 yolo" id="wsLab">
+ <div class="lab2 yolo notips" id="wsLab">
   <div class="proj" id="proj"><b>📁 Project: Lentil sorter</b><span id="pPics">…</span><span id="pLab"></span><span id="pAI"></span></div>
   <nav class="stepper" aria-label="Steps">
    <button class="st on" id="viewYolo"><i>1</i>What the AI sees</button><span class="ln"></span>
@@ -106,7 +106,7 @@
    <button class="st" id="viewLabel"><i>3</i>Check labels</button><span class="ln"></span>
    <button class="st" id="viewTrain"><i>4</i>Train and test</button>
    <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
-   <label class="tips"><input type="checkbox" id="tipsOn" checked> Teacher tips</label>
+   <label class="tips"><input type="checkbox" id="tipsOn"> Teacher tips</label>
   </nav>
 
   <details class="card extra" hidden><summary class="card-h">Save and compare rules</summary>
@@ -185,7 +185,7 @@
    <div class="card label-only">
     <div class="card-h"><i class="badge">3</i>Label to teach the AI</div>
     <div class="teach"><p><b>Do:</b> Box every grain and pick its kind.</p><p><b>Ask:</b> What does the AI learn if we skip a grain?</p></div>
-    <details class="howlabel" id="howLabel" open><summary>How to label</summary>
+    <details class="howlabel" id="howLabel"><summary>How to label</summary>
      <svg class="ldemo" viewBox="0 0 240 112" role="img" aria-label="Demo: pick a kind, drag a box around one grain, click a wrong box to change it, then Save">
       <rect x="0" y="0" width="240" height="112" rx="10" fill="#16245a"/>
       <g class="chip c1"><rect x="8" y="8" width="52" height="18" rx="9"/><text x="34" y="21">Lentil</text></g>
@@ -222,15 +222,15 @@
  </div>
 </section>
 
-<!-- 3. WORKSHEET -->
+<!-- 2. NOTEBOOK -->
 <section class="view" id="v-worksheet">
- <div class="lead" style="display:flex;align-items:baseline;gap:12px"><div><h2>Team worksheet</h2><p class="sub">We decide, build, test and explain. Write everything in your own words. It saves on the Mac for the whole team.</p></div><span class="saved" id="wsSaved"></span></div>
+ <div class="lead ws-head"><div><h2>Team notebook</h2><p class="sub">We decide, build, test and explain. Write everything in your own words. It saves on the Mac for the whole team.</p></div><span class="saved" id="wsSaved" role="status" aria-live="polite"></span></div>
  <div class="box"><div class="hd"><h2>Today's roles (swap every session)</h2></div>
   <div class="roles">
    <div class="role"><b>Sorter</b>Decides good or bad by hand.<input type="text" data-k="role-sorter" placeholder="name"></div>
    <div class="role"><b>Camera</b>Sets up the camera and light.<input type="text" data-k="role-camera" placeholder="name"></div>
    <div class="role"><b>Coder</b>Types the team's rules in the Lab.<input type="text" data-k="role-coder" placeholder="name"></div>
-   <div class="role"><b>Recorder</b>Fills in this worksheet.<input type="text" data-k="role-recorder" placeholder="name"></div>
+   <div class="role"><b>Recorder</b>Fills in this notebook.<input type="text" data-k="role-recorder" placeholder="name"></div>
   </div>
  </div>
  <div class="ws" style="margin-top:12px">
@@ -272,9 +272,9 @@
  <p class="note">Source: lentil-sorter paper, Rojas Yana &amp; Salcedo, arXiv 2507.20531 (2025): black belt, 6 grain classes, 87.2% accuracy.</p>
 </section>
 
-<!-- 4. SETUP -->
+<!-- COACH / SETUP -->
 <section class="view" id="v-setup">
- <div class="lead"><h2>Setup</h2><p class="sub">For the grown-up running the Mac, and for a new place.</p></div>
+ <div class="lead"><h2>Coach setup</h2><p class="sub">For the grown-up running the Mac, and for a new place.</p></div>
  <div class="setup">
   <div class="box"><div class="hd"><span class="n">1</span><h2>Open Grain Lab on any laptop</h2></div>
    <p>Join the same Wi-Fi as this Mac, then open:</p><div class="addr" id="addr">…</div>

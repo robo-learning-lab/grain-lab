@@ -110,6 +110,7 @@
 .lab2 .lclass button.on{background:var(--c);color:#fff;box-shadow:0 3px 0 var(--ink)}
 .lab2 .how{margin:0 0 0 18px;padding:0;font-size:.88rem}
 .lab2 .row3{display:flex;gap:6px;flex-wrap:wrap}
+#toLabel,#lSave{position:sticky;bottom:0;z-index:2}
 
 /* show only the current step */
 .lab2.yolo .rules-only,.lab2.label .rules-only,.lab2.yolo .label-only,.lab2:not(.label) .label-only,.lab2:not(.yolo) .yolo-only{display:none!important}
