@@ -41,6 +41,20 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 .note svg{flex:none;color:var(--c-pri);margin-top:3px}
 .links{display:grid;gap:10px}
 .links a{display:flex;justify-content:space-between;align-items:center;background:var(--c-pri2);border-radius:10px;padding:12px 16px;font-weight:600;min-height:48px}
+.stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
+.stage[hidden],.snap[hidden]{display:none}
+.results{display:grid;gap:18px;margin-top:22px}
+.results:empty{display:none}
+.res{border:1px solid var(--c-line);border-radius:16px;padding:16px;background:var(--c-bg)}
+.res .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.res figure{margin:0}
+.res figcaption{font-size:14px;font-weight:600;color:var(--c-mut);margin:0 0 6px}
+.res img,.res canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--c-code)}
+.res .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px}
+.res .cap{font-weight:700;font-size:17px}
+.res .cap small{display:block;font-weight:500;font-size:14px;color:var(--c-mut);overflow-wrap:anywhere}
+.res .foot .btn{width:auto}
+.sum{margin:10px 0 0;font-size:15px;color:var(--c-mut)}
 @media(max-width:900px){.lay{grid-template-columns:1fr}}
 @media(max-width:640px){.acts{grid-template-columns:1fr;gap:10px}.tile b{font-size:36px}}
 </style>
@@ -49,28 +63,31 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 <header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
 <main>
 <h1>Try our model</h1>
-<p class="lead">It finds lentils and peanuts on white paper. Show it some, and it draws a box around each one it finds.</p>
+<p class="lead">It finds lentils and peanuts on white paper. Show it pictures, and for each one it makes a new picture with a box around every one it finds.</p>
 <div class="lay">
   <div>
     <div class="stage" id="stage">
       <canvas id="cv" hidden></canvas>
-      <div class="empty" id="empty">Use the camera, pick a photo, or try one of our pictures.</div>
+      <div class="empty" id="empty">Use the camera, pick photos, or try our sample pictures. Each one gets its own result.</div>
       <div class="status" id="status"></div>
+      <button class="btn pri snap" id="snap" hidden>Take picture</button>
     </div>
     <div class="acts">
       <button class="btn pri" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Use camera</span></button>
-      <button class="btn" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>Pick a photo</button>
+      <button class="btn" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>Pick photos</button>
       <button class="btn" id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Try a sample</button>
-      <input type="file" id="file" accept="image/*">
+      <input type="file" id="file" accept="image/*" multiple>
     </div>
     <p class="lbl">Sample photos</p>
     <div class="samples" id="samples"></div>
+    <div class="results" id="results" aria-live="polite"></div>
   </div>
   <div class="side">
     <div class="card">
       <h2>What we found</h2>
       <div class="tiles"><div class="tile"><span><i style="background:var(--c-lentil)"></i>Lentils</span><b id="n0">–</b></div><div class="tile"><span><i style="background:var(--c-peanut)"></i>Peanuts</span><b id="n1">–</b></div></div>
       <p class="bad" id="bad" hidden></p>
+      <p class="sum" id="sum">Totals across all your pictures.</p>
     </div>
     <div class="card">
       <div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
@@ -127,54 +144,105 @@ async function detect(el,w,h){
   return res;
 }
 
+// Only one model run at a time: the camera loop and the picture queue share this chain.
+let lock=Promise.resolve();
+function detectOne(el,w,h){const p=lock.then(()=>detect(el,w,h));lock=p.catch(()=>{});return p}
+
+// Draw boxes and labels for dets onto c (dets in c's pixels). Returns counts per kind.
+function boxes(c,w,list,min){
+  const lw=Math.max(2,w/320),fs=Math.max(13,Math.round(w/55)),cnt=[0,0,0];
+  c.font=`600 ${fs}px Inter,sans-serif`;c.lineWidth=lw;
+  for(const b of list){
+    if(b.p<min)continue;
+    const k=KINDS[b.k]||KINDS[0];cnt[b.k]=(cnt[b.k]||0)+1;
+    c.strokeStyle=k.c;c.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);
+    const t=`${k.n} ${Math.round(b.p*100)}%`,tw=c.measureText(t).width+fs*.6,th=fs*1.35,ty=b.y1-th<0?b.y1:b.y1-th;
+    c.fillStyle=k.c;c.fillRect(b.x1-lw/2,ty,tw,th);
+    c.fillStyle='#fff';c.fillText(t,b.x1+fs*.3-lw/2,ty+fs*1.02);
+  }
+  return cnt;
+}
+const sure=()=>$('sure').value/100;
+
+// Live camera view on the stage.
 function draw(){
   if(!src)return;
   const w=src.w,h=src.h;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   ctx.drawImage(src.el,0,0,w,h);
-  const min=$('sure').value/100,lw=Math.max(2,w/320),fs=Math.max(13,Math.round(w/55)),cnt=[0,0,0];
-  ctx.font=`600 ${fs}px Inter,sans-serif`;ctx.lineWidth=lw;
-  for(const b of dets){
-    if(b.p<min)continue;
-    const k=KINDS[b.k]||KINDS[0];cnt[b.k]=(cnt[b.k]||0)+1;
-    ctx.strokeStyle=k.c;ctx.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);
-    const t=`${k.n} ${Math.round(b.p*100)}%`,tw=ctx.measureText(t).width+fs*.6,th=fs*1.35,ty=b.y1-th<0?b.y1:b.y1-th;
-    ctx.fillStyle=k.c;ctx.fillRect(b.x1-lw/2,ty,tw,th);
-    ctx.fillStyle='#fff';ctx.fillText(t,b.x1+fs*.3-lw/2,ty+fs*1.02);
-  }
-  $('n0').textContent=cnt[0];$('n1').textContent=cnt[1];
-  $('bad').hidden=!cnt[2];$('bad').textContent=`Also ${cnt[2]} bad lentil${cnt[2]>1?'s':''} (red boxes).`;
+  boxes(ctx,w,dets,sure());
 }
 
-function show(){cv.hidden=false;$('empty').hidden=true}
+// One result card per picture: original on the left, a new image with boxes on the right.
+const cards=[],MAX=1600;
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function drawCard(c){
+  const x=c.out.getContext('2d');
+  x.drawImage(c.el,0,0,c.out.width,c.out.height);
+  if(!c.dets){c.cnt=null;c.cap.innerHTML=`Looking…<small>${esc(c.name)}</small>`;return}
+  c.cnt=boxes(x,c.out.width,c.dets,sure());
+  c.cap.innerHTML=`Lentils ${c.cnt[0]} · Peanuts ${c.cnt[1]}${c.cnt[2]?` · Bad lentils ${c.cnt[2]}`:''}<small>${esc(c.name)}</small>`;
+}
+function totals(){
+  const t=[0,0,0];let n=0;
+  for(const c of cards)if(c.cnt){n++;for(let i=0;i<3;i++)t[i]+=c.cnt[i]||0}
+  $('n0').textContent=n?t[0]:'–';$('n1').textContent=n?t[1]:'–';
+  $('bad').hidden=!t[2];$('bad').textContent=`Also ${t[2]} bad lentil${t[2]>1?'s':''} (red boxes).`;
+  $('sum').textContent=n?`Total across ${n} picture${n>1?'s':''}.`:'Totals across all your pictures.';
+}
+function redraw(){cards.forEach(drawCard);totals()}
+function stageView(){
+  const live=!!stream;
+  $('stage').hidden=!live&&cards.length>0;
+  cv.hidden=!live;$('empty').hidden=live;$('snap').hidden=!live;
+}
 
-async function runImage(img){
-  stopCam();
-  src={el:img,w:img.naturalWidth,h:img.naturalHeight};dets=[];show();draw();
-  if(session)status.textContent='Looking…';
-  cv.removeAttribute('data-done');try{dets=await detect(img,src.w,src.h);status.textContent='';cv.dataset.done=dets.length}catch(e){console.warn(e);return}
-  draw();
+// el: an image or canvas already loaded; url: what to show as the original.
+function addCard(el,url,name){
+  const w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,r=Math.min(1,MAX/Math.max(w,h));
+  const card=document.createElement('article');card.className='res';
+  card.innerHTML=`<div class="pair"><figure><figcaption>Your picture</figcaption><img alt="Original picture"></figure><figure><figcaption>What the model found</figcaption><canvas role="img" aria-label="Picture with boxes"></canvas></figure></div><div class="foot"><p class="cap" style="margin:0"></p><button class="btn sm" disabled>Download result</button></div>`;
+  card.querySelector('img').src=url;
+  const out=card.querySelector('canvas');out.width=Math.round(w*r);out.height=Math.round(h*r);
+  const c={el,name,out,cap:card.querySelector('.cap'),dets:null,cnt:null};
+  cards.push(c);$('results').prepend(card);drawCard(c);stageView();
+  const dl=card.querySelector('button');
+  dl.onclick=()=>out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='grain-lab-'+name.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
+  return detectOne(el,w,h).then(d=>{
+    c.dets=d.map(b=>({...b,x1:b.x1*r,y1:b.y1*r,x2:b.x2*r,y2:b.y2*r}));
+    drawCard(c);totals();dl.disabled=false;card.dataset.done=d.length;
+  }).catch(e=>{console.warn(e);c.cap.innerHTML=`The model could not read this picture.<small>${esc(name)}</small>`});
 }
 function loadURL(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
+async function addURL(u,name){try{const i=await loadURL(u);await addCard(i,u,name)}catch(e){console.warn(e)}}
 
 $('samples').innerHTML=SAMPLES.map(f=>`<button data-f="${f}" aria-label="Try this sample photo"><img src="/samples/${f}" alt="Lentils and peanuts on white paper" loading="lazy"></button>`).join('');
-$('samples').onclick=async e=>{
+$('samples').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  document.querySelectorAll('.samples button').forEach(x=>x.classList.toggle('on',x===b));
-  runImage(await loadURL('/samples/'+b.dataset.f));
+  b.classList.add('on');addURL('/samples/'+b.dataset.f,b.dataset.f);
 };
 $('pick').onclick=()=>$('file').click();
-$('next').onclick=()=>{const b=[...document.querySelectorAll('.samples button')],i=b.findIndex(x=>x.classList.contains('on'));b[(i+1)%b.length].click()};
-$('file').onchange=async()=>{
-  const f=$('file').files[0];if(!f)return;
-  const u=URL.createObjectURL(f);document.querySelectorAll('.samples button').forEach(x=>x.classList.remove('on'));
-  runImage(await loadURL(u));$('file').value='';
+$('next').onclick=()=>{
+  document.querySelectorAll('.samples button').forEach(x=>x.classList.add('on'));
+  SAMPLES.forEach(f=>addURL('/samples/'+f,f));
 };
-$('sure').oninput=()=>{$('sureV').textContent=$('sure').value+'%';draw()};
+$('file').onchange=()=>{
+  for(const f of $('file').files)addURL(URL.createObjectURL(f),f.name);
+  $('file').value='';
+};
+$('sure').oninput=()=>{$('sureV').textContent=$('sure').value+'%';redraw()};
 
 function stopCam(){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').querySelector('span').textContent='Use camera'}
+  stageView();
 }
+$('snap').onclick=()=>{
+  if(!stream||!vid.videoWidth)return;
+  const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;
+  c.getContext('2d').drawImage(vid,0,0);
+  const t=new Date();
+  addCard(c,c.toDataURL('image/jpeg',.9),`Camera ${t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}`);
+};
 $('cam').onclick=async()=>{
   if(stream){stopCam();return}
   if(!navigator.mediaDevices?.getUserMedia){status.textContent='This browser cannot use the camera. Pick a photo instead.';return}
@@ -182,12 +250,12 @@ $('cam').onclick=async()=>{
   catch(e){status.textContent='No camera, or it was not allowed. Pick a photo instead.';return}
   $('cam').querySelector('span').textContent='Stop camera';
   vid.srcObject=stream;await vid.play();
-  src={el:vid,w:vid.videoWidth,h:vid.videoHeight};dets=[];show();
+  src={el:vid,w:vid.videoWidth,h:vid.videoHeight};dets=[];stageView();
   getModel().catch(()=>{});
   const paint=()=>{if(!stream)return;draw();requestAnimationFrame(paint)};paint();
   const loop=async()=>{
     if(!stream)return;
-    if(session&&!busy&&vid.videoWidth){busy=true;try{dets=await detect(vid,vid.videoWidth,vid.videoHeight)}catch(e){console.warn(e)}busy=false}
+    if(session&&!busy&&vid.videoWidth){busy=true;try{dets=await detectOne(vid,vid.videoWidth,vid.videoHeight)}catch(e){console.warn(e)}busy=false}
     setTimeout(loop,300);
   };loop();
 };
