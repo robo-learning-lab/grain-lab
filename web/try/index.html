@@ -32,7 +32,7 @@ video{display:none}
 .tile span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--c-mut);font-size:16px}
 .tile span i{width:12px;height:12px;border-radius:50%}
 .tile b{display:block;font-size:44px;line-height:1.1;margin-top:6px}
-.bad{margin:10px 0 0;font-size:15px;color:var(--c-mut)}
+.models{display:flex;flex-direction:column;gap:8px;margin-top:10px}.models .btn{min-height:44px;justify-content:flex-start;font-size:16px}
 .sh{display:flex;justify-content:space-between;align-items:center}.sh h2{margin:0}
 .pill{background:var(--c-pri2);color:var(--c-pri);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px}
 input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10px}
@@ -84,9 +84,13 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
   </div>
   <div class="side">
     <div class="card">
+      <h2>Which model?</h2>
+      <div class="models" id="models" role="group" aria-label="Which model"></div>
+      <p class="mut" id="mnote" style="margin:10px 0 0;font-size:15px"></p>
+    </div>
+    <div class="card">
       <h2>What we found</h2>
-      <div class="tiles"><div class="tile"><span><i style="background:var(--c-lentil)"></i>Lentils</span><b id="n0">–</b></div><div class="tile"><span><i style="background:var(--c-peanut)"></i>Peanuts</span><b id="n1">–</b></div></div>
-      <p class="bad" id="bad" hidden></p>
+      <div class="tiles" id="tiles"></div>
       <p class="sum" id="sum">Totals across all your pictures.</p>
     </div>
     <div class="card">
@@ -106,25 +110,33 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 </main>
 <footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 <script>
-const KINDS=[{n:'lentil',c:'#3d63c4'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
+// The models to choose from. Each one knows its own kinds; the box colour follows the kind.
+const MODELS={
+  lentils:{name:'Lentils and peanuts',file:'/model/lentils.onnx',note:'Our first model. It learned from 22 pictures: lentils, peanuts and bad lentils.',
+    kinds:[{n:'lentil',c:'#3d63c4'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}]},
+  peanut:{name:'Peanut or not',file:'/model/peanut.onnx',note:'Asks one question about every grain: is it a peanut? Orange means peanut, grey means not.',
+    kinds:[{n:'peanut',c:'#ea580c'},{n:'not peanut',c:'#6b7280'}]}
+};
+const PAL=['#3d63c4','#ea580c','#dc2626','#6b7280','#7d70bf','#1f9d55'];
+let cur='lentils',KINDS=MODELS.lentils.kinds;
 const SAMPLES=['sample-20261216-221142.jpg','sample-20261216-221307.jpg','sample-20261216-221124.jpg'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),status=$('status');
-let session=null,loading=null,dets=[],src=null,stream=null,busy=false;
+const sessions={},loads={};let dets=[],src=null,stream=null,busy=false;
 const S=640;
 const pre=document.createElement('canvas');pre.width=pre.height=S;const pctx=pre.getContext('2d',{willReadFrequently:true});
 
 ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 ort.env.wasm.numThreads=1;
 
-function getModel(){
-  if(session)return Promise.resolve(session);
-  if(!loading){
+function getModel(id=cur){
+  if(sessions[id])return Promise.resolve(sessions[id]);
+  if(!loads[id]){
     status.textContent='Loading the model (10 MB)…';
-    loading=ort.InferenceSession.create('/model/lentils.onnx',{executionProviders:['wasm']}).then(s=>{session=s;status.textContent='';return s})
-      .catch(e=>{status.textContent='The model did not load. Check your internet and try again.';loading=null;throw e});
+    loads[id]=ort.InferenceSession.create(MODELS[id].file,{executionProviders:['wasm']}).then(s=>{sessions[id]=s;status.textContent='';return s})
+      .catch(e=>{status.textContent='The model did not load. Check your internet and try again.';loads[id]=null;throw e});
   }
-  return loading;
+  return loads[id];
 }
 
 // Letterbox the source into 640x640, run the model, map boxes back to source pixels.
@@ -150,7 +162,7 @@ function detectOne(el,w,h){const p=lock.then(()=>detect(el,w,h));lock=p.catch(()
 
 // Draw boxes and labels for dets onto c (dets in c's pixels). Returns counts per kind.
 function boxes(c,w,list,min){
-  const lw=Math.max(2,w/320),fs=Math.max(13,Math.round(w/55)),cnt=[0,0,0];
+  const lw=Math.max(2,w/320),fs=Math.max(13,Math.round(w/55)),cnt=KINDS.map(()=>0);
   c.font=`600 ${fs}px 'Plus Jakarta Sans',sans-serif`;c.lineWidth=lw;
   for(const b of list){
     if(b.p<min)continue;
@@ -181,13 +193,12 @@ function drawCard(c){
   x.drawImage(c.el,0,0,c.out.width,c.out.height);
   if(!c.dets){c.cnt=null;c.cap.innerHTML=`Looking…<small>${esc(c.name)}</small>`;return}
   c.cnt=boxes(x,c.out.width,c.dets,sure());
-  c.cap.innerHTML=`Lentils ${c.cnt[0]} · Peanuts ${c.cnt[1]}${c.cnt[2]?` · Bad lentils ${c.cnt[2]}`:''}<small>${esc(c.name)}</small>`;
+  c.cap.innerHTML=`${KINDS.map((k,i)=>`${k.n} ${c.cnt[i]||0}`).join(' · ')}<small>${esc(c.name)}</small>`;
 }
 function totals(){
-  const t=[0,0,0];let n=0;
-  for(const c of cards)if(c.cnt){n++;for(let i=0;i<3;i++)t[i]+=c.cnt[i]||0}
-  $('n0').textContent=n?t[0]:'–';$('n1').textContent=n?t[1]:'–';
-  $('bad').hidden=!t[2];$('bad').textContent=`Also ${t[2]} bad lentil${t[2]>1?'s':''} (red boxes).`;
+  const t=KINDS.map(()=>0);let n=0;
+  for(const c of cards)if(c.cnt){n++;KINDS.forEach((k,i)=>t[i]+=c.cnt[i]||0)}
+  $('tiles').innerHTML=KINDS.map((k,i)=>`<div class="tile"><span><i style="background:${k.c}"></i>${esc(k.n)}</span><b>${n?t[i]:'–'}</b></div>`).join('');
   $('sum').textContent=n?`Total across ${n} picture${n>1?'s':''}.`:'Totals across all your pictures.';
 }
 function redraw(){cards.forEach(drawCard);totals()}
@@ -204,15 +215,43 @@ function addCard(el,url,name){
   card.innerHTML=`<div class="pair"><figure><figcaption>Your picture</figcaption><img alt="Original picture"></figure><figure><figcaption>What the model found</figcaption><canvas role="img" aria-label="Picture with boxes"></canvas></figure></div><div class="foot"><p class="cap" style="margin:0"></p><button class="btn sm" disabled>Download result</button></div>`;
   card.querySelector('img').src=url;
   const out=card.querySelector('canvas');out.width=Math.round(w*r);out.height=Math.round(h*r);
-  const c={el,name,out,cap:card.querySelector('.cap'),dets:null,cnt:null};
+  const c={el,w,h,r,name,out,dl:null,cap:card.querySelector('.cap'),dets:null,cnt:null};
   cards.push(c);$('results').prepend(card);drawCard(c);stageView();
   const dl=card.querySelector('button');
   dl.onclick=()=>out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='grain-lab-'+name.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png');
-  return detectOne(el,w,h).then(d=>{
-    c.dets=d.map(b=>({...b,x1:b.x1*r,y1:b.y1*r,x2:b.x2*r,y2:b.y2*r}));
-    drawCard(c);totals();dl.disabled=false;card.dataset.done=d.length;
-  }).catch(e=>{console.warn(e);c.cap.innerHTML=`The model could not read this picture.<small>${esc(name)}</small>`});
+  c.dl=dl;c.card=card;return look(c);
 }
+function look(c){
+  const m=cur;
+  return detectOne(c.el,c.w,c.h).then(d=>{
+    if(m!==cur)return;
+    c.dets=d.map(b=>({...b,x1:b.x1*c.r,y1:b.y1*c.r,x2:b.x2*c.r,y2:b.y2*c.r}));
+    drawCard(c);totals();c.dl.disabled=false;c.card.dataset.done=d.length;
+  }).catch(e=>{console.warn(e);c.cap.innerHTML=`The model could not read this picture.<small>${esc(c.name)}</small>`});
+}
+// Switch model: new kinds, new colours, and every picture is looked at again.
+function useModel(id){
+  if(id===cur||!MODELS[id])return;
+  cur=id;KINDS=MODELS[id].kinds;dets=[];
+  document.querySelectorAll('#models .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
+  $('mnote').textContent=MODELS[id].note;
+  for(const c of cards){c.dets=null;c.dl.disabled=true;drawCard(c);look(c)}
+  totals();getModel().catch(()=>{});
+}
+function modelButtons(){
+  $('models').innerHTML=Object.entries(MODELS).map(([id,m])=>`<button class="btn" data-m="${id}" aria-pressed="${id===cur}">${esc(m.name)}</button>`).join('');
+  $('mnote').textContent=MODELS[cur].note;
+}
+$('models').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
+modelButtons();totals();
+// The team's own model, trained on the coach's Mac each night. Shown only where it can be loaded.
+fetch('/model/team.json').then(r=>r.ok?r.json():null).then(t=>{
+  if(!t||!t.classes)return;
+  MODELS.team={name:'Our team model',file:'/model/team.onnx',
+    note:`Trained on the coach's Mac from ${t.pictures} labelled pictures${t.trained_at?` on ${String(t.trained_at).slice(0,10)}`:''}.`,
+    kinds:t.classes.map((n,i)=>({n:String(n).toLowerCase(),c:PAL[i%PAL.length]}))};
+  modelButtons();
+}).catch(()=>{});
 function loadURL(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
 async function addURL(u,name){try{const i=await loadURL(u);await addCard(i,u,name)}catch(e){console.warn(e)}}
 
@@ -255,7 +294,7 @@ $('cam').onclick=async()=>{
   const paint=()=>{if(!stream)return;draw();requestAnimationFrame(paint)};paint();
   const loop=async()=>{
     if(!stream)return;
-    if(session&&!busy&&vid.videoWidth){busy=true;try{dets=await detectOne(vid,vid.videoWidth,vid.videoHeight)}catch(e){console.warn(e)}busy=false}
+    if(sessions[cur]&&!busy&&vid.videoWidth){busy=true;try{dets=await detectOne(vid,vid.videoWidth,vid.videoHeight)}catch(e){console.warn(e)}busy=false}
     setTimeout(loop,300);
   };loop();
 };
