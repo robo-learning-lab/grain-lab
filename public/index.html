@@ -12,7 +12,7 @@
   <a href="#objects" data-v="objects"><span class="k">3</span>Objects</a>
   <a href="#teach" data-v="teach"><span class="k">4</span>Teach</a>
   <a href="#flow" data-v="flow"><span class="k">5</span>Flow</a>
- </nav><a href="#coach" class="coach-btn" data-v="setup">Coach</a></div><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><span class="sub">BIOGLOW seed sorter · stays on our Wi-Fi, nothing goes to the internet</span></div></header>
+ </nav><a href="#coach" class="coach-btn" data-v="setup">Coach</a></div><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><span class="sub">Stays on our Wi-Fi.</span></div></header>
 
 <!-- 1. FLOW -->
 <section class="view" id="v-flow">
@@ -38,6 +38,7 @@
  <div class="obj">
   <section class="box">
    <div class="hd"><span class="n">1</span><h2>Camera + the model's boxes</h2><span class="badge" id="oModel">Model: starting…</span></div>
+   <div data-cambar="oCam"></div>
    <div class="stage"><div class="wait" id="oWait">Connecting to the camera…</div><img id="oCam" alt="Live camera"><canvas id="oLayer"></canvas></div>
    <div class="row">
     <label class="t">How sure before it draws a box: <input type="range" id="oConf" min="10" max="90" step="5" value="40"> <b id="oConfV">40%</b></label>
@@ -67,6 +68,7 @@
  <div class="obj">
   <section class="box">
    <div class="hd"><span class="n">1</span><h2>Put the thing inside the square</h2><span class="badge">Your model: memory only</span></div>
+   <div data-cambar="tCam"></div>
    <div class="stage"><div class="wait" id="tWait">Connecting to the camera…</div><img id="tCam" alt="Live camera"><canvas id="tLayer"></canvas></div>
    <div class="guess" id="tGuess">Not trained yet.</div>
    <div class="trow">
@@ -295,4 +297,5 @@
 <script src="/team/lab.js"></script>
 <script src="/team/worksheet.js"></script>
 <script src="/team/app.js"></script>
+<script src="/team/cambar.js"></script>
 </body></html>

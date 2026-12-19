@@ -10,9 +10,17 @@
 <link rel="stylesheet" href="/shell.css">
 <script src="/app.js"></script>
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start;margin:0 0 28px}
-.hero img{width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:center top;border-radius:16px;border:1px solid var(--c-line);display:block}
-.hero figcaption{font-size:14px;color:var(--c-mut);margin-top:8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;margin:8px 0 36px}
+.hero .eyebrow{display:inline-block;margin:0 0 14px;padding:4px 12px;border-radius:999px;background:var(--c-pri2);color:var(--c-pri);font-weight:700;font-size:14px}
+.hero .lead{margin:0 0 26px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}.hero .cta .btn{width:auto}
+.hero .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0 0;border-top:1px solid var(--c-line);padding-top:18px}
+.hero .facts div{padding-right:12px}.hero .facts div+div{border-left:1px solid var(--c-line);padding-left:18px}
+.hero .facts dt{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--c-fg);line-height:1.1}
+.hero .facts dd{margin:2px 0 0;font-size:14px;color:var(--c-mut)}
+.hero figure{margin:0;background:var(--c-paper);border:1px solid var(--c-line);border-radius:20px;padding:10px;box-shadow:0 1px 2px rgba(19,27,45,.04),0 12px 32px rgba(19,27,45,.08)}
+.hero img{width:100%;height:auto;max-height:52vh;object-fit:cover;object-position:center top;border-radius:12px;display:block}
+.hero figcaption{font-size:14px;color:var(--c-mut);margin:8px 4px 2px}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .choice{display:flex;flex-direction:column;gap:6px;background:var(--c-paper);border:1px solid var(--c-line);border-radius:18px;padding:22px 26px;color:var(--c-mut);font-size:17px;min-height:150px;transition:border-color .15s,background .15s}
 .choice:hover{border-color:var(--c-pri);background:var(--c-pri2)}
@@ -37,26 +45,29 @@
 </style>
 </head>
 <body>
-<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button><p class="rail-note">Runs in your browser. Your pictures stay on your device.</p></div></header>
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button><p class="rail-note">Your pictures stay on your device.</p></div></header>
 <main>
 <section class="hero">
   <div>
+    <p class="eyebrow">A kids' AI lab</p>
     <h1>Teach a computer to see anything.</h1>
-    <p class="lead">We taught a computer to find lentils and peanuts on white paper. You can try it with your camera, or teach it to find your own things: beads, coins, LEGO bricks, leaves.</p>
+    <p class="lead">We taught a computer to find lentils and peanuts. Try it, or teach it your own things.</p>
+    <div class="cta"><a class="btn pri" href="/try/">Try our model</a><a class="btn" href="/make/">Make your own</a></div>
+    <dl class="facts"><div><dt>22</dt><dd>pictures</dd></div><div><dt>504</dt><dd>labelled boxes</dd></div><div><dt>7 min</dt><dd>to train</dd></div></dl>
   </div>
-  <figure style="margin:0"><img src="/samples/ours-result.jpg" alt="Lentils and peanuts on white paper, each with a box drawn by our model" width="956" height="687"><figcaption>Our model found these lentils and peanuts by itself.</figcaption></figure>
+  <figure><img src="/samples/ours-result.jpg" alt="Lentils and peanuts on white paper, each with a box drawn by our model" width="956" height="687"><figcaption>Our model found these by itself.</figcaption></figure>
 </section>
 <div class="choices">
-  <a class="choice main" href="/try/"><b>Try our model</b>Point your camera at lentils or peanuts. See what it finds.<span class="go">Try it →</span></a>
-  <a class="choice" href="/make/"><b>Make your own</b>Take pictures, draw boxes, download them for training.<span class="go">Start making →</span></a>
-  <a class="choice" href="/learn/"><b>Learn</b>How labelling, training and models work, in plain words.<span class="go">Read the guide →</span></a>
+  <a class="choice" href="/try/"><b>Try our model</b>See what it finds.<span class="go">Try it →</span></a>
+  <a class="choice" href="/make/"><b>Make your own</b>Take pictures. Draw boxes. Train.<span class="go">Start making →</span></a>
+  <a class="choice" href="/learn/"><b>Learn</b>How it works, in plain words.<span class="go">Read the guide →</span></a>
 </div>
 <section class="mission" aria-labelledby="mt">
-  <div><div class="k">Your mission</div><h2 id="mt">You can teach a computer to help nature.</h2><p>Scientists count seeds, bugs and leaves by hand. It takes weeks. We taught a computer to find lentils and peanuts in 7 minutes. The same steps can count native wildflower seeds for seed banks, bees and beetles in a garden, or leaves of plants that don’t belong.</p></div>
-  <ol><li>Pick one living thing near you.</li><li>Take 20 pictures.</li><li>Label every one carefully: you are the teacher.</li><li>Train it and test it fairly.</li><li>Share it so other kids can make it better.</li></ol>
+  <div><div class="k">Your mission</div><h2 id="mt">You can teach a computer to help nature.</h2><p>Scientists count seeds, bugs and leaves by hand. It takes weeks. A computer you teach can do it in minutes.</p></div>
+  <ol><li>Pick one living thing near you.</li><li>Take 20 pictures.</li><li>Label each one carefully.</li><li>Train it and test it fairly.</li><li>Share it.</li></ol>
   <div class="end"><b>504 boxes taught our model. What will yours learn?</b><a class="btn pri" href="/try/">Try our model</a><a class="btn" href="/make/">Make your own</a></div>
 </section>
-<p class="priv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Everything runs in your browser. Your pictures never leave your device.</p>
+<p class="priv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your pictures stay on your device.</p>
 </main>
 <footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 </body>
