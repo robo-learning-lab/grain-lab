@@ -12,6 +12,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+MODELS = HERE / "models"
 LAYERS = HERE / "layers"
 LAYERS.mkdir(exist_ok=True)
 CAPS = HERE / "captures"  # pictures saved only when someone presses Capture; on this Mac only
@@ -174,6 +175,17 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path in ("/model/team.onnx", "/model/team.json"):
+            model = MODELS / "team.onnx"
+            meta = MODELS / "team.json"
+            if model.is_symlink() or not model.is_file():
+                return self.send(404, b"not found", "text/plain")
+            if path == "/model/team.onnx":
+                return self.send(200, model.read_bytes(), "application/octet-stream")
+            if meta.is_symlink() or not meta.is_file():
+                return self.send(404, b"not found", "text/plain")
+            info = json.loads(meta.read_text())
+            return self.send(200, {k: info[k] for k in ("pictures", "trained_at", "classes")})
         if path == "/stream.mjpg":
             self.send_response(200)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=f")
