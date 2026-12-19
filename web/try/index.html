@@ -33,7 +33,7 @@ video{display:none}
 .tile span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--c-mut);font-size:16px}
 .tile span i{width:12px;height:12px;border-radius:50%}
 .tile b{display:block;font-size:44px;line-height:1.1;margin-top:6px}
-.mch{font-size:15px;margin:16px 0 6px;color:var(--c-mut,#6b6f76);font-weight:600}.mcard{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0;border:1px solid var(--c-line,#e5e3dc);border-radius:10px;font-size:15px;overflow:hidden}.mcard dt,.mcard dd{margin:0;padding:7px 10px;border-top:1px solid var(--c-line,#e5e3dc)}.mcard dt{color:var(--c-mut,#6b6f76)}.mcard dd{font-weight:500;min-width:0}.mcard dt:first-of-type,.mcard dd:first-of-type{border-top:0}
+.mline{margin:10px 0 0;font-size:15px;color:var(--c-mut)}.mline a{font-weight:600}.mch{font-size:15px;margin:16px 0 6px;color:var(--c-mut,#6b6f76);font-weight:600}.mcard{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0;border:1px solid var(--c-line,#e5e3dc);border-radius:10px;font-size:15px;overflow:hidden}.mcard dt,.mcard dd{margin:0;padding:7px 10px;border-top:1px solid var(--c-line,#e5e3dc)}.mcard dt{color:var(--c-mut,#6b6f76)}.mcard dd{font-weight:500;min-width:0}.mcard dt:first-of-type,.mcard dd:first-of-type{border-top:0}
 .models{display:flex;flex-direction:column;gap:8px;margin-top:10px}.models .btn{min-height:44px;justify-content:flex-start;font-size:16px}
 .sh{display:flex;justify-content:space-between;align-items:center}.sh h2{margin:0}
 .pill{background:var(--c-pri2);color:var(--c-pri);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px}
@@ -89,8 +89,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
       <h2>Which model?</h2>
       <div class="models" id="models" role="group" aria-label="Which model"></div>
       <p class="mut" id="mnote" style="margin:10px 0 0;font-size:15px"></p>
-      <h3 class="mch">Model card</h3>
-      <dl class="mcard" id="mcard"></dl>
+      <p class="mline" id="mcard"></p>
     </div>
     <div class="card">
       <h2>What we found</h2>
@@ -124,7 +123,7 @@ const MODELS={
     card:[['Finds','peanut, not peanut'],['Learned from','21 pictures: 83 peanuts, 372 other grains'],['Score','0.59 on 4 pictures it never saw (1 is perfect)'],['Weak at','few peanuts to learn from'],['Started from','YOLO26n, a ready-made model'],['Made','18 Dec 2026, on the coach’s Mac']]}
 };
 const PAL=['#3d63c4','#ea580c','#dc2626','#6b7280','#7d70bf','#1f9d55'];
-let cur='lentils',KINDS=MODELS.lentils.kinds;
+let cur=MODELS[new URLSearchParams(location.search).get('m')]?new URLSearchParams(location.search).get('m'):'lentils',KINDS=MODELS[cur].kinds;
 const SAMPLES=['sample-20261216-221142.jpg','sample-20261216-221307.jpg','sample-20261216-221124.jpg'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),status=$('status');
@@ -248,7 +247,7 @@ function modelButtons(){
   $('models').innerHTML=Object.entries(MODELS).map(([id,m])=>`<button class="btn" data-m="${id}" aria-pressed="${id===cur}">${esc(m.name)}</button>`).join('');
   $('mnote').textContent=MODELS[cur].note;mcard();
 }
-function mcard(){const c=MODELS[cur].card;$('mcard').hidden=!c;$('mcard').previousElementSibling.hidden=!c;if(c)$('mcard').innerHTML=c.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}
+function mcard(){const c=MODELS[cur].card;$('mcard').hidden=!c;if(c){const g=Object.fromEntries(c);$('mcard').innerHTML=`Score <b>${esc(g.Score.split(' ')[0])}</b> · weak at ${esc(g['Weak at'].split(':')[0])} · <a href="/models/#${cur}">Model card →</a>`}}
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
 modelButtons();totals();
 // The team's own model, trained on the coach's Mac each night. Shown only where it can be loaded.

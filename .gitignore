@@ -2,6 +2,7 @@ layers/
 data/
 __pycache__/
 models/
+!web/models/
 .venv/
 .worktrees/
 captures/
