@@ -10,20 +10,20 @@
 <style>
 :root{--c-ok:#16a34a;--c-bad:#dc2626}
 /* Stepper */
-.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px;padding:0;list-style:none}
-.stepper button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font:600 17px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
+.stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.stepper button{width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font:600 17px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
 .stepper button i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
 .stepper button small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}
 .stepper button.done i{background:var(--c-pri2);color:var(--c-pri);border-color:var(--c-pri)}
 .stepper button[aria-current=step]{border-color:var(--c-pri);background:var(--c-pri2)}
 .stepper button[aria-current=step] i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
 .stepper button:disabled{opacity:.45;cursor:default}
-.demo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 22px}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 12px}.demo .btn{min-height:42px;font-size:15px}
 .demo .btn{width:auto}
 .demo span{font-size:15px;color:var(--c-mut)}
 /* Layout */
 .lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
-.side{display:flex;flex-direction:column;gap:16px}
+.side{display:flex;flex-direction:column;gap:12px}.side .card{padding:14px 18px}
 .side .btn{width:100%}
 .stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:280px;display:grid;place-items:center;overflow:hidden}
 .stage canvas{display:block;width:100%;height:auto;max-height:68vh;touch-action:none;cursor:crosshair}
@@ -31,14 +31,13 @@
 .stage .empty{padding:40px 24px;text-align:center;color:var(--c-mut)}
 .stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
 #camBox{width:100%}
-.next{margin-top:18px;display:flex;justify-content:flex-end}
+.stage img.pick{display:block;width:100%;max-height:min(60vh,calc(100dvh - 420px));object-fit:contain}
+.next{margin-top:12px;display:flex;justify-content:flex-end}
 .next .btn{width:auto}
 .hint{font-size:15px;color:var(--c-mut);margin:10px 0 0}
 .h3{font-size:17px;margin:0 0 8px}
 /* What's happening */
-.why{border:1px solid var(--c-line);background:var(--c-code);border-radius:16px;padding:16px 20px;font-size:16px}
-.why h2{font-size:17px;margin:0 0 8px}
-.why p{margin:0 0 8px}.why p:last-child{margin:0}
+.why p{margin:0 16px 8px}
 /* Step 1 */
 .count{font-size:20px;font-weight:700;margin:0}
 .count small{display:block;font-size:15px;font-weight:500;color:var(--c-mut)}
@@ -124,22 +123,25 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 @media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stepper button{min-height:52px;font-size:16px;padding:6px 10px}.stepper button small{display:none}
   .acts{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}.demo .btn,.next .btn{width:100%}}
+details.more .decks{margin-top:0}.side .summary{margin-top:0}.side .summary p{font-size:15px}
+.mhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px}.bars{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.mhead .demo span{font-size:14px}.bars .demo{margin-bottom:12px}
+@media(min-width:1001px){.mhead>div:first-child{flex:1 1 0}.side{gap:8px}.side .card{padding:12px 16px}.kind{min-height:38px}.side input[type=range]{height:24px}.side .h3{margin-bottom:6px}.bars .demo>span{display:none}.mhead .lead{margin-bottom:12px}.chart canvas{height:170px}.side .coach{font-size:14px;padding:8px 12px}details.more>summary{padding:6px 16px}.stepper button{min-height:46px}.stage img,.stage canvas,.stage video{max-height:calc(100dvh - 480px)}.stat{padding:8px 14px}.stat b{font-size:28px}.side .card p.mut{font-size:14px!important;line-height:1.45}.side .tile{padding:8px 12px}.side .tile b{font-size:28px}.samples button{aspect-ratio:16/9}.stage canvas{width:auto;max-width:100%;margin:0 auto}.thumbs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.thumbs.strip button{width:80px}}
 </style>
 </head>
 <body>
 <header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
 <main>
-<h1>Make your own model</h1>
-<p class="lead">Teach a computer to find your own things, right here in the browser. Start with 20 different pictures.</p>
+<div class="mhead"><div><h1>Make your own model</h1>
+<p class="lead">Teach a computer to find your own things. Pictures, boxes and training stay on this device.</p></div>
+<div class="bars"><div class="demo"><button class="btn" id="demo" title="Quick practice with 3 pictures. Check the boxes we drew.">Use our sample pictures</button><span>Quick practice with 3 pictures. Check the boxes we drew.</span></div>
+
+<div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div></div></div>
 <ol class="stepper" id="stepper">
   <li><button data-s="1"><i>1</i><span>Pictures<small>Take or add</small></span></button></li>
   <li><button data-s="2"><i>2</i><span>Label<small>Draw boxes</small></span></button></li>
   <li><button data-s="3"><i>3</i><span>Train<small>It learns</small></span></button></li>
   <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
-<div class="demo"><button class="btn" id="demo">Use our sample pictures</button><span>Quick practice with 3 pictures. Check the boxes we drew.</span></div>
-
-<div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div>
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
 
@@ -148,7 +150,6 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <div>
     <div class="stage" id="stage1"><div class="empty" id="empty1">Take pictures of your things spread out on white paper, or add photos.</div></div>
     <div class="thumbs" id="thumbs1"></div>
-    <div class="next"><button class="btn pri" id="go2" disabled>Next: Label →</button></div>
   </div>
   <div class="side">
     <div class="card">
@@ -160,10 +161,11 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
       <button class="btn pri" id="cam1">Take pictures</button>
       <button class="btn" id="add1">Add photos</button>
       <button class="btn sm" id="del1" disabled>Delete the picked picture</button>
+      <button class="btn pri" id="go2" disabled>Next: Label →</button>
     </div>
-    <div class="why"><h2>What's happening?</h2>
+    <details class="more why"><summary>What's happening?</summary>
       <p><b>The big idea:</b> a model can only learn from the pictures you show it.</p>
-      <p><b>Ask the class:</b> what would go wrong if every picture had only lentils in it?</p></div>
+      <p><b>Ask the class:</b> what would go wrong if every picture had only lentils in it?</p></details>
   </div>
 </div>
 </section>
@@ -172,20 +174,20 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <div class="lay">
   <div>
     <div class="stage" id="stage2"><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
-    <p class="hint">Pick a kind, then drag a box around each thing. Tap a box to give it the picked kind. Tap it again to remove it.</p>
+    <p class="hint" style="font-size:14px">Pick a kind, then drag a box around each thing. Tap a box to give it the picked kind. Tap it again to remove it.</p>
     <div class="autonote" id="autonote" hidden>Dashed boxes were drawn by the computer. Check each one: fix the kind, remove wrong ones, and box any it missed.</div>
     <div class="thumbs strip" id="thumbs2"></div>
-    <div class="coach" id="coach"></div>
-    <div class="decks" id="decks"></div>
-    <div class="next"><button class="btn pri" id="go3" disabled>Next: Train →</button></div>
   </div>
   <div class="side">
     <div class="card"><h2 class="h3">Kind of thing</h2><div class="kinds" id="kinds"></div></div>
-    <div class="card"><h2 class="h3">How to label</h2>
-      <ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
-    <div class="why"><h2>What's happening?</h2>
+    <div class="coach" id="coach" style="margin:0"></div>
+    <button class="btn pri" id="go3" disabled>Next: Train →</button>
+    <details class="more"><summary>Flash cards</summary><div class="decks" id="decks"></div></details>
+    <details class="more"><summary>How to label</summary>
+      <ul style="padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></details>
+    <details class="more why"><summary>What's happening?</summary>
       <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card for practice or testing.</p>
-      <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></div>
+      <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></details>
   </div>
 </div>
 </section>
@@ -204,16 +206,16 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     </div>
     <div class="row" style="margin-top:14px"><button class="btn pri" id="train">Start training</button><button class="btn" id="go4" disabled>Next: Use it →</button></div>
     <p class="prog" id="prog"></p>
-    <div class="summary" id="summary" hidden></div>
-    <div class="decks" id="tdecks"></div>
   </div>
   <div class="side">
-    <div class="why"><h2>What's happening?</h2>
+    <div class="summary" id="summary" hidden></div>
+    <details class="more"><summary>Practice and test cards</summary><div class="decks" id="tdecks"></div></details>
+    <details class="more why"><summary>What's happening?</summary>
       <p><b>The big idea:</b> each round, it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</p>
       <p>We set whole pictures aside. The test score counts how many boxes your model names correctly on those pictures.</p>
-      <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div>
-    <div class="card"><h2 class="h3">How it sees a card</h2>
-      <p class="mut" style="margin:0;font-size:15px">A ready-made picture model (MobileNet, trained on a million photos) turns each card into 1,280 numbers about shape, colour and texture. Your part learns which numbers mean which kind.</p></div>
+      <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></details>
+    <details class="more"><summary>How it sees a card</summary>
+      <p class="mut" style="font-size:15px">A ready-made picture model (MobileNet, trained on a million photos) turns each card into 1,280 numbers about shape, colour and texture. Your part learns which numbers mean which kind.</p></details>
   </div>
 </div>
 </section>
@@ -233,23 +235,23 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <div class="side">
     <div class="card"><h2 class="h3">What your model found</h2><div class="tiles" id="tiles"></div><p class="mut" id="tsum" style="margin:8px 0 0;font-size:15px">Totals across your pictures.</p></div>
     <div class="card"><div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">50%</span></div>
-      <p class="mut" style="margin:6px 0 0;font-size:15px">Only name a thing when the model is at least this sure.</p>
+      <p class="mut" style="margin:6px 0 0;font-size:15px">Only name things it is at least this sure about.</p>
       <input type="range" id="sure" min="10" max="95" step="5" value="50" aria-label="Sureness"></div>
     <div class="card"><label class="switch"><input type="checkbox" id="cmp">Compare with our model</label>
-      <p class="mut" style="margin:6px 0 0;font-size:15px">Our model was trained on a Mac with hundreds of boxes. It finds and names things in one go.</p></div>
-    <div class="why"><h2>What's happening?</h2>
+      <p class="mut" style="margin:6px 0 0;font-size:15px">Ours learned from hundreds of boxes on a Mac.</p></div>
+    <details class="more why"><summary>What's happening?</summary>
       <p><b>The big idea:</b> a model is what the computer learned, saved, so it can name things it has never seen.</p>
       <p>First a simple rule finds dark spots on the white paper. Then your model names each one.</p>
-      <p><b>Ask the class:</b> where does our model do better than yours, and why?</p></div>
-    <div class="card mac"><h2 class="h3">Train on a Mac (pro)</h2>
+      <p><b>Ask the class:</b> where does our model do better than yours, and why?</p></details>
+    <details class="more mac"><summary>Train on a Mac (pro)</summary>
       <ol><li>Download your pictures and boxes.</li><li>Unzip. In Terminal, in that folder:<br><code>pip install ultralytics</code><br><code>yolo detect train data=data.yaml model=yolo26n.pt epochs=100 imgsz=640</code></li><li>It takes about 10 minutes.</li></ol>
       <button class="btn" id="dl" disabled>Download for training</button>
-      <p style="margin:10px 0 0;font-size:15px"><a href="https://github.com/robo-learning-lab/grain-lab">Full steps on GitHub →</a></p></div>
+      <p style="font-size:15px"><a href="https://github.com/robo-learning-lab/grain-lab">Full steps on GitHub →</a></p></details>
   </div>
 </div>
 </section>
 <input type="file" id="file" accept="image/*" multiple>
-<p class="mut" style="font-size:14px;margin-top:24px">Pictures, boxes and training stay in this browser, on this device. Nothing is uploaded.</p>
+
 </main>
 <footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 <script src="/make/make.js"></script>

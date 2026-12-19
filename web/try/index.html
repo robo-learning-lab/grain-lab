@@ -10,32 +10,32 @@
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <style>
 .lay{display:grid;grid-template-columns:minmax(0,65fr) minmax(0,35fr);gap:28px;align-items:start}
-.stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:360px;display:grid;place-items:center;overflow:hidden}
+.stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:min(300px,36vh);display:grid;place-items:center;overflow:hidden}
 .stage canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
 .stage .empty{padding:40px 24px;text-align:center;color:var(--c-mut)}
 .status{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--c-bg) 90%,transparent);border:1px solid var(--c-line);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
 .status:empty{display:none}
 video{display:none}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 18px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 12px}.acts .btn{min-height:46px}
 .acts .btn{border-radius:10px;width:100%}
 .acts svg{width:20px;height:20px;flex:none}
-.lbl{font-size:15px;font-weight:600;color:var(--c-mut);margin:0 0 8px}
+.lbl{font-size:14px;font-weight:600;color:var(--c-mut);margin:0 0 6px}
 .samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.samples button{padding:0;border:2px solid var(--c-line);border-radius:10px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:16/10}
+.samples button{padding:0;border:2px solid var(--c-line);border-radius:10px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:16/8}
 .samples button:hover,.samples button.on{border-color:var(--c-pri)}
 .samples img{width:100%;height:100%;object-fit:cover;display:block}
-.side{display:flex;flex-direction:column;gap:18px}
-.side .card{border-radius:16px;padding:22px 24px}
-.side h2{font-size:22px;margin:0 0 14px}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{border:1px solid var(--c-line);border-radius:12px;padding:14px 18px;background:var(--c-bg)}
-.tile span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--c-mut);font-size:16px}
+.side{display:flex;flex-direction:column;gap:12px}
+.side .card{border-radius:16px;padding:14px 18px}
+.side h2{font-size:18px;margin:0 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.tile{border:1px solid var(--c-line);border-radius:12px;padding:8px 12px;background:var(--c-bg)}
+.tile span{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--c-mut);font-size:14px;white-space:nowrap}
 .tile span i{width:12px;height:12px;border-radius:50%}
-.tile b{display:block;font-size:44px;line-height:1.1;margin-top:6px}
-.models{display:flex;flex-direction:column;gap:8px;margin-top:10px}.models .btn{min-height:44px;justify-content:flex-start;font-size:16px}
+.tile b{display:block;font-size:28px;line-height:1.15;margin-top:2px}
+.models{display:flex;flex-wrap:wrap;gap:8px}.models .btn{min-height:40px;font-size:15px;padding:0 16px;width:auto;flex:1 1 auto}
 .sh{display:flex;justify-content:space-between;align-items:center}.sh h2{margin:0}
 .pill{background:var(--c-pri2);color:var(--c-pri);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px}
-input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--c-pri);height:28px;margin-top:4px}
 .ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--c-mut)}
 .note{display:flex;gap:12px;align-items:flex-start;background:var(--c-code);border:1px solid var(--c-line);border-radius:14px;padding:16px 20px;font-size:16px}
 .note svg{flex:none;color:var(--c-pri);margin-top:3px}
@@ -56,14 +56,14 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 .res .foot .btn{width:auto}
 .sum{margin:10px 0 0;font-size:15px;color:var(--c-mut)}
 @media(max-width:900px){.lay{grid-template-columns:1fr}}
-@media(max-width:640px){.acts{grid-template-columns:1fr;gap:10px}.tile b{font-size:36px}}
+@media(max-width:640px){.acts{grid-template-columns:1fr;gap:8px}}
 </style>
 </head>
 <body>
 <header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
 <main>
 <h1>Try our model</h1>
-<p class="lead">It finds lentils and peanuts on white paper. Show it pictures, and for each one it makes a new picture with a box around every one it finds.</p>
+<p class="lead">Show it pictures of lentils and peanuts on white paper. It draws a box around every one it finds.</p>
 <div class="lay">
   <div>
     <div class="stage" id="stage">
@@ -86,24 +86,22 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
     <div class="card">
       <h2>Which model?</h2>
       <div class="models" id="models" role="group" aria-label="Which model"></div>
-      <p class="mut" id="mnote" style="margin:10px 0 0;font-size:15px"></p>
+      <p class="mut" id="mnote" style="margin:8px 0 0;font-size:14px;line-height:1.45"></p>
     </div>
     <div class="card">
       <h2>What we found</h2>
       <div class="tiles" id="tiles"></div>
-      <p class="sum" id="sum">Totals across all your pictures.</p>
+      <p class="sum" id="sum" style="font-size:14px;margin-top:6px">Totals across all your pictures.</p>
     </div>
     <div class="card">
       <div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
-      <p class="mut" style="margin:8px 0 0;font-size:16px">Only show boxes when the model is at least this sure.</p>
+      <p class="mut" style="margin:4px 0 0;font-size:14px">Only show boxes when the model is at least this sure.</p>
       <input type="range" id="sure" min="10" max="95" step="5" value="30" aria-label="Sureness">
       <div class="ticks"><span>10%</span><span>50%</span><span>95%</span></div>
     </div>
-    <div class="note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Runs in your browser. Your pictures never leave your device.</div>
-    <div class="card">
-      <h2>How does it know?</h2>
+    <details class="more"><summary>How does it know?</summary>
       <div class="links"><a href="/learn/#labelling">What is labelling? <span>→</span></a><a href="/learn/#training">What is training? <span>→</span></a><a href="/learn/#model">What is a model? <span>→</span></a></div>
-    </div>
+    </details>
   </div>
 </div>
 <video id="vid" playsinline muted></video>
