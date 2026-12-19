@@ -489,7 +489,7 @@ $('cmp').onchange=()=>{
 };
 
 // ---- Our model (YOLO, same code as /try/)
-const YK=[{n:'lentil',c:'#2f7d4f'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
+const YK=[{n:'lentil',c:'#3d63c4'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
 let ortP=null;
 function getOurs(){
   return ortP||(ortP=(async()=>{

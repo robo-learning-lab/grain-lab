@@ -1,10 +1,10 @@
 /* Lab workspace in the Grain Lab sage look (matches web/app.css):
-   white cards on #f7f8f3, 1px #e2e6df borders, 14px radius, primary #48634e, Plus Jakarta Sans.
+   white cards on #f3eee2, 1px #e3dccb borders, 14px radius, primary #3d63c4, Plus Jakarta Sans.
    Scoped to #v-lab so other tabs keep their styles. */
-#v-lab{--bg:#f7f8f3;--paper:#fff;--ink:#202722;--mut:#59645c;--line:#e2e6df;
-  --pri:#48634e;--pri-d:#334e39;--pri2:#edf2e9;--prib:#a9bca9;
-  --warn:#fbf3e6;--warnb:#e8cfa3;--mint:#2f7d4f;--pk:#dc2626;--lav:#6b7280;
-  --shadow:0 1px 2px rgba(32,39,34,.04),0 4px 14px rgba(32,39,34,.04);
+#v-lab{--bg:#f3eee2;--paper:#fffaf0;--ink:#131b2d;--mut:#4c5366;--line:#e3dccb;
+  --pri:#3d63c4;--pri-d:#2f4f9e;--pri2:#e8eefc;--prib:#c9d4f0;
+  --warn:#fbf3e6;--warnb:#e8cfa3;--mint:#1f9d55;--pk:#dc2626;--lav:#6b7280;
+  --shadow:0 1px 2px rgba(19,27,45,.04),0 4px 14px rgba(19,27,45,.04);
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #v-lab *{box-sizing:border-box}
 .lab2{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr);gap:14px;
@@ -67,7 +67,7 @@
 .lab2 .caps{display:grid;grid-template-columns:1fr 1fr;gap:8px;list-style:none;padding:0;margin:0}
 .lab2 .caps li{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--mut)}
 .lab2 .caps li a{color:var(--mut);text-decoration:none}
-.lab2 .caps li img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#141715;cursor:pointer;display:block;margin-bottom:4px}
+.lab2 .caps li img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#0a1230;cursor:pointer;display:block;margin-bottom:4px}
 .lab2 .caps li.sel img{outline:2px solid var(--pri);outline-offset:1px}
 .lab2 .caps li button{align-self:flex-start;border:1px solid var(--line);background:transparent;border-radius:999px;padding:1px 8px;font:600 .72rem inherit;font-family:inherit;color:var(--mut);cursor:pointer}
 
@@ -83,11 +83,11 @@
 .lab2 .vbar .probe .chip{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
 .lab2 .vbar #areaMsg{margin-left:auto}
 .lab2 .vbox{flex:1 1 auto;min-height:0;container-type:size;display:grid;place-items:center;padding:4px 0}
-.lab2 .stage{position:relative;aspect-ratio:16/9;width:min(100cqw,calc(100cqh * 16 / 9));border-radius:10px;overflow:hidden;background:#141715;border:1px solid #263027}
+.lab2 .stage{position:relative;aspect-ratio:16/9;width:min(100cqw,calc(100cqh * 16 / 9));border-radius:10px;overflow:hidden;background:#0a1230;border:1px solid #24305e}
 .lab2 .stage img,.lab2 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lab2 .stage img{object-fit:fill}
 .lab2 .stage canvas{cursor:crosshair}
-.lab2 .stage .wait{position:absolute;inset:0;display:grid;place-items:center;color:#e4e9e2;font-weight:600;z-index:1}
+.lab2 .stage .wait{position:absolute;inset:0;display:grid;place-items:center;color:#f3eee2;font-weight:600;z-index:1}
 
 /* rules editor */
 .lab2 .rules{flex:0 0 auto;max-height:42%;overflow:auto}
@@ -141,7 +141,7 @@
 .lab2 .grp .top{display:flex;align-items:center;gap:8px;font-weight:700;padding:0;margin:0;border:0;background:transparent}
 .lab2 .grp .sw{width:14px;height:14px;border-radius:4px;background:var(--c)}
 .lab2 .grp .thumbs{display:flex;gap:5px}
-.lab2 .grp .thumbs canvas{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#eef1e9}
+.lab2 .grp .thumbs canvas{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:#ece5d4}
 .lab2 .grp select{font-weight:600}
 .lab2 .bar{height:12px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
 .lab2 .bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .4s}
@@ -150,7 +150,7 @@
 .lab2 .gallery{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-content:start;padding:2px 4px 8px}
 .lab2 .gal{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
 .lab2 .gal:hover{border-color:var(--pri)}
-.lab2 .gal canvas{width:100%;aspect-ratio:16/9;border-radius:9px;display:block;background:#141715}
+.lab2 .gal canvas{width:100%;aspect-ratio:16/9;border-radius:9px;display:block;background:#0a1230}
 .lab2 .gal .cap{display:flex;gap:6px;align-items:center;font-size:.8rem;font-weight:600;flex-wrap:wrap}
 .lab2 .gal .cap .pill{border-radius:999px;padding:1px 8px;color:#fff;font-size:.74rem}
 .lab2 .gal.none{opacity:.65;border-style:dashed}
@@ -194,26 +194,26 @@
 .lab2 .howlabel[open] summary{margin-bottom:6px}
 .lab2 .rules4{margin:6px 0 0 18px;padding:0;font-size:.84rem;line-height:1.4;display:flex;flex-direction:column;gap:2px}
 .ldemo{width:100%;height:auto;display:block;border-radius:8px}
-.ldemo>rect:first-child{fill:#1c231e}
+.ldemo>rect:first-child{fill:#0a1230}
 .ldemo text{font:700 9px 'Plus Jakarta Sans',system-ui,sans-serif;text-anchor:middle}
-.ldemo .chip rect{fill:#fff;stroke:#2f7d4f;stroke-width:1.5}.ldemo .chip text{fill:#2f7d4f}
+.ldemo .chip rect{fill:#fff;stroke:#1f9d55;stroke-width:1.5}.ldemo .chip text{fill:#1f9d55}
 .ldemo .c2 rect{stroke:#d97706}.ldemo .c2 text{fill:#b45309}
 .ldemo .c1 rect{animation:ldChip 8s infinite}.ldemo .c1 text{animation:ldChipT 8s infinite}
-.ldemo .savebtn rect{fill:#48634e;animation:ldSave 8s infinite}.ldemo .savebtn text{fill:#fff}
-.ldemo .draw,.ldemo .fixed,.ldemo .old{fill:none;stroke:#2f7d4f;stroke-width:2.5}
+.ldemo .savebtn rect{fill:#3d63c4;animation:ldSave 8s infinite}.ldemo .savebtn text{fill:#fff}
+.ldemo .draw,.ldemo .fixed,.ldemo .old{fill:none;stroke:#1f9d55;stroke-width:2.5}
 .ldemo .wrong{fill:none;stroke:#d97706;stroke-width:2.5;stroke-dasharray:4 2;animation:ldWrong 8s infinite}
 .ldemo .fixed{animation:ldFixed 8s infinite}
 .ldemo .draw{transform-box:fill-box;transform-origin:0 0;animation:ldDraw 8s infinite}
-.ldemo .cur{fill:#fff;stroke:#202722;stroke-width:1;animation:ldCur 8s infinite}
+.ldemo .cur{fill:#fff;stroke:#131b2d;stroke-width:1;animation:ldCur 8s infinite}
 .ldemo .cap text{fill:#fff;text-anchor:start;opacity:0}
 .ldemo .t1{animation:ldT1 8s infinite}.ldemo .t2{animation:ldT2 8s infinite}.ldemo .t3{animation:ldT3 8s infinite}.ldemo .t4{animation:ldT4 8s infinite}
 @keyframes ldCur{0%{transform:translate(120px,60px)}12%,20%{transform:translate(30px,16px)}28%{transform:translate(52px,51px)}46%,50%{transform:translate(88px,81px)}62%,72%{transform:translate(140px,50px)}84%,100%{transform:translate(205px,95px)}}
-@keyframes ldChip{0%,12%{fill:#fff}14%,100%{fill:#2f7d4f}}
-@keyframes ldChipT{0%,12%{fill:#2f7d4f}14%,100%{fill:#fff}}
+@keyframes ldChip{0%,12%{fill:#fff}14%,100%{fill:#1f9d55}}
+@keyframes ldChipT{0%,12%{fill:#1f9d55}14%,100%{fill:#fff}}
 @keyframes ldDraw{0%,28%{transform:scale(0);opacity:0}29%{opacity:1;transform:scale(.05)}46%,100%{transform:scale(1);opacity:1}}
 @keyframes ldWrong{0%,64%{opacity:1}66%,100%{opacity:0}}
 @keyframes ldFixed{0%,64%{opacity:0}66%,100%{opacity:1}}
-@keyframes ldSave{0%,84%{fill:#48634e}86%,92%{fill:#2f7d4f}94%,100%{fill:#48634e}}
+@keyframes ldSave{0%,84%{fill:#3d63c4}86%,92%{fill:#1f9d55}94%,100%{fill:#3d63c4}}
 @keyframes ldT1{0%,24%{opacity:1}26%,100%{opacity:0}}
 @keyframes ldT2{0%,25%{opacity:0}27%,52%{opacity:1}54%,100%{opacity:0}}
 @keyframes ldT3{0%,53%{opacity:0}55%,76%{opacity:1}78%,100%{opacity:0}}

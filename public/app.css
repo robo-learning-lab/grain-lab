@@ -214,9 +214,9 @@ ol.steps li.now .k{background:var(--m-red);color:#fff;border-color:var(--m-redd)
 details.extra summary{cursor:pointer}
 
 /* One place: same sage look as the Grain Lab site (Heard palette) */
-.gl{--m-bg:#f7f8f3;--m-card:#fff;--m-txt:#202722;--m-line:#e2e6df;--m-mut:#59645c;--m-red:#48634e;--m-redd:#334e39;--m-grn:#2f7d4f;--m-grns:#edf2e9;--m-amb:#fbf3e6;--m-sky:#eef1e9;--m-f:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.gl .box{background:var(--m-card);border:1px solid var(--m-line);border-radius:14px;box-shadow:0 1px 2px rgba(32,39,34,.04),0 4px 14px rgba(32,39,34,.04)}
-.gl .box.big{background:var(--m-grns);border-color:#a9bca9;box-shadow:none}
+.gl{--m-bg:#f3eee2;--m-card:#fffaf0;--m-txt:#131b2d;--m-line:#e3dccb;--m-mut:#4c5366;--m-red:#3d63c4;--m-redd:#2f4f9e;--m-grn:#1f9d55;--m-grns:#e8eefc;--m-amb:#fbf3e6;--m-sky:#ece5d4;--m-f:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.gl .box{background:var(--m-card);border:1px solid var(--m-line);border-radius:14px;box-shadow:0 1px 2px rgba(19,27,45,.04),0 4px 14px rgba(19,27,45,.04)}
+.gl .box.big{background:var(--m-grns);border-color:#c9d4f0;box-shadow:none}
 .gl .box.ask{background:var(--m-amb);border-color:#e8cfa3;box-shadow:none}
 .gl button,.gl .tabs a,.gl .coach-btn{border:1px solid var(--m-line);box-shadow:none;font-family:var(--m-f);transition:border-color .15s,background .15s,color .15s}
 .gl .tabs a,.gl .coach-btn{border-radius:999px;padding:5px 13px;font-weight:600;color:var(--m-mut)}
@@ -231,20 +231,20 @@ details.extra summary{cursor:pointer}
 .gl select,.gl input[type=text],.gl textarea.code,.gl .ws textarea,.gl .ws input[type=text],.gl .role input,.gl .tcol input{border:1px solid var(--m-line);border-radius:10px;background:#fff;color:var(--m-txt);font-family:var(--m-f)}
 .gl select:focus,.gl input[type=text]:focus,.gl textarea:focus{outline:2px solid var(--m-red);outline-offset:1px}
 .gl .role,.gl .tcol,.gl .addr,.gl .tile,.gl .bubble,.gl .what{border:1px solid var(--m-line);border-radius:12px;box-shadow:none}
-.gl .addr{background:var(--m-sky);border-color:#cfd6cc;color:var(--m-txt)}
+.gl .addr{background:var(--m-sky);border-color:#d9d0b8;color:var(--m-txt)}
 .gl .tlog td,.gl .tlog th{border:1px solid var(--m-line)}
 .gl .tlog th{background:var(--m-sky);color:var(--m-txt);font-weight:600}
-.gl .badge{background:var(--m-grns);border:1px solid #a9bca9;color:var(--m-red);font-weight:600}
+.gl .badge{background:var(--m-grns);border:1px solid #c9d4f0;color:var(--m-red);font-weight:600}
 .gl .saved{border-width:1px;font-weight:600}
-.gl .saved[data-state="saved"]{background:var(--m-grns);border-color:#a9bca9;color:var(--m-grn)}
+.gl .saved[data-state="saved"]{background:var(--m-grns);border-color:#c9d4f0;color:var(--m-grn)}
 .gl .saved[data-state="saving"]{background:var(--m-amb);border-color:#e8cfa3;color:var(--m-txt)}
 .gl .saved[data-state="err"]{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 .gl ol.steps li{border:1px solid var(--m-line);border-radius:12px;color:var(--m-mut)}
 .gl ol.steps li .k,.gl .tsteps li::before{border:1px solid var(--m-line)}
-.gl ol.steps li.done{color:var(--m-txt);border-color:#a9bca9}
-.gl ol.steps li.now,.gl .tsteps li.now{background:var(--m-grns);border:1px solid #a9bca9;outline:none}
+.gl ol.steps li.done{color:var(--m-txt);border-color:#c9d4f0}
+.gl ol.steps li.now,.gl .tsteps li.now{background:var(--m-grns);border:1px solid #c9d4f0;outline:none}
 .gl ol.steps li.now .k{background:var(--m-red);border-color:var(--m-red);color:#fff}
-.gl .stage{background:#141715;border:1px solid #263027;border-radius:10px}
+.gl .stage{background:#0a1230;border:1px solid #24305e;border-radius:10px}
 .gl .live.pic,.gl .seg button.on.pic{background:var(--m-red)}
 .gl .caps li.sel img{outline:2px solid var(--m-red)}
 .gl .abbar .ab.on b{background:var(--m-red)}
