@@ -209,7 +209,12 @@ $("team").addEventListener("click", () => setTimeout(redo, 300)); // compare on/
 cam.addEventListener("load", redo);
 function setView(v) {
   redo();
-  if (v === "label" && !still) { $("abHint").textContent = "Labelling needs a saved picture: click one under Pictures first."; return; }
+  if (v === "label" && !still) {
+    $("abHint").textContent = "Take a picture or add a photo below first, then label it.";
+    $("capMsg").textContent = "Take one first.";
+    setTimeout(() => { if ($("capMsg").textContent === "Take one first.") $("capMsg").textContent = ""; }, 3000);
+    return false;
+  }
   view = v; $("wsLab").classList.toggle("yolo", v === "yolo"); $("wsLab").classList.toggle("label", v === "label"); $("wsLab").classList.toggle("train", v === "train");
   $("viewTrain").classList.toggle("on", v === "train"); if (v === "train") { trainPoll(); gallery(); }
   $("viewLabel").classList.toggle("on", v === "label");
@@ -217,6 +222,24 @@ function setView(v) {
   $("viewYolo").classList.toggle("on", v === "yolo"); $("viewRules").classList.toggle("on", v === "rules");
   $("abHint").textContent = v === "yolo" ? "A ready-made AI looks at the picture." : v === "rules" ? "Find the grains, then name each group." : v === "train" ? "Teach the AI from our labelled pictures." : "Check each box, fix mistakes, then Save.";
   yAns = null; yFor = null;
+  return true;
+}
+async function openLabelStep(autoFill) {
+  if (!still) {
+    try {
+      const list = await (await fetch("/captures")).json();
+      if (list.length) {
+        const n = lastPic && list.includes(lastPic) ? lastPic : list[0];
+        still = n; lastPic = n; cam.src = "/captures/" + n;
+        $("modeLive").classList.remove("on");
+        $("camName").textContent = "captured " + n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6");
+        $("camSel").disabled = true; okMsg(); caps();
+      }
+    } catch (e) {}
+  }
+  if (!setView("label")) return;
+  await lLoad;
+  if (autoFill && !labels.length) $("lFill").click();
 }
 $("viewYolo").onclick = () => setView("yolo");
 $("viewRules").onclick = $("toRules").onclick = async () => {
@@ -225,7 +248,7 @@ $("viewRules").onclick = $("toRules").onclick = async () => {
     const r = await fetch("/layers/plate-rules"); if (r.ok) { code.value = await r.text(); run(); $("msg").textContent = ""; }
   }
 };
-$("viewLabel").onclick = () => setView("label");
+$("viewLabel").onclick = () => openLabelStep(false);
 $("viewTrain").onclick = () => setView("train");
 // D: train our own model (train.py on this Mac), then A can use it.
 let useOurs = false, tTimer = null;
@@ -262,7 +285,7 @@ setInterval(() => { if (labOn) project(); }, 5000);
 // D: every picture with its labels drawn on it, side by side. Click one to fix it in C.
 async function gallery() {
   const g = $("gallery"), names = await (await fetch("/captures")).json();
-  g.innerHTML = names.length ? "" : '<p class="mut">No pictures yet. Press Capture.</p>';
+  g.innerHTML = names.length ? "" : '<p class="mut">No pictures yet. Press Take picture or Add a photo.</p>';
   for (const n of names) {
     const card = document.createElement("div"); card.className = "gal";
     const cv = document.createElement("canvas"); cv.width = 480; cv.height = 270;
@@ -305,7 +328,7 @@ $("tAuto").onclick = async () => {
 };
 $("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTimeout(trainPoll, 800); };
 $("tTry").onclick = () => { setView("yolo"); $("mOurs").disabled = false; $("mOurs").click(); };
-$("toLabel").onclick = async () => { setView("label"); await lLoad; if (!labels.length) $("lFill").click(); };
+$("toLabel").onclick = () => openLabelStep(true);
 
 // Step C: labels. Each box {c, x0, y0, x1, y1} in 0..1 of the picture. c: the kind's place in data/classes.json
 // (0 lentil, 1 peanut, 2 bad lentil, then any kinds the team added). Kinds are only added at the end, so old labels stay right.
@@ -343,7 +366,7 @@ async function loadLabels() {
   redo(); labels = []; lDirty = false;
   const txt = await (await fetch("/labels/" + still)).text();
   txt.split("\n").filter(Boolean).forEach(r => { const [c, cx, cy, w, h] = r.split(" ").map(Number); labels.push({c, x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2}); });
-  lShow(); lTotal(); redo(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or start with Fill from our rules.";
+  lShow(); lTotal(); redo(); $("lMsg").textContent = labels.length ? "Loaded the saved labels for this picture." : "No labels yet. Draw boxes, or press Fill from the groups.";
 }
 $("lFill").onclick = () => {
   if (!lastRule.length) { $("lMsg").textContent = "Name the groups in step 2 first, then come back."; return; }
@@ -351,7 +374,7 @@ $("lFill").onclick = () => {
   const named = cNames.some(Boolean);
   labels = lastRule.filter(b => !named || map[cNames[b.cl]] !== undefined)
     .map(b => ({c: named ? map[cNames[b.cl]] : (b.label === "bad" ? 1 : 0), x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1}));
-  lChanged("Filled " + labels.length + " boxes from our rules. Check each one: fix the wrong kinds, remove the mistakes, add the missed grains.");
+  lChanged("Filled " + labels.length + " boxes from the groups. Check each one: fix the wrong kinds, remove the mistakes, add the missed grains.");
 };
 $("lUndo").onclick = () => { labels.pop(); lChanged(); };
 $("lClear").onclick = () => { labels = []; lChanged(); };
@@ -379,7 +402,7 @@ async function askYolo() {
     const r = await (await fetch("/objects?" + qs)).json();
     yAns = r; yFor = key; redo();
     const seen = (r.objects || []).filter(o => o.conf >= minConf());
-    if (r.off) { $("yList").innerHTML = '<li class="sub">YOLO is not running on this Mac. Start Grain Lab with ./start.sh.</li>'; }
+    if (r.off) { $("yList").innerHTML = '<li class="sub">The AI helper is not running on this Mac yet. Ask the coach to start Grain Lab with ./start.sh.</li>'; }
     else {
       const byName = {}; seen.forEach(o => byName[o.name] = (byName[o.name] || 0) + 1);
       $("yList").innerHTML = seen.length ? Object.entries(byName).sort((a, b) => b[1] - a[1]).map(([n, k]) => `<li><span class="pill" style="background:#3d63c4">${n}</span><b>${k}</b></li>`).join("")
@@ -388,7 +411,7 @@ async function askYolo() {
       $("what").textContent = "";
       $("yNote").textContent = useOurs ? "This is the AI we trained on our own labelled pictures. It knows lentils and peanuts because we showed it." : "This AI was trained on 80 everyday things (cup, bowl, donut…). It has never seen a lentil, so it names the closest thing it knows. A peanut becomes a “donut”.";
     }
-  } catch (e) { $("yList").innerHTML = '<li class="sub">YOLO did not answer.</li>'; }
+  } catch (e) { $("yList").innerHTML = '<li class="sub">The AI helper did not answer.</li>'; }
   yBusy = false;
 }
 // Our AI: only answers it is fairly sure of, coloured like the labels, no text (too many small grains).
@@ -518,7 +541,7 @@ async function team() {
 async function camList() {
   const r = await (await fetch("/cameras")).json(), s = $("camSel");
   s.innerHTML = ""; r.cameras.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; o.selected = c.id === r.current; s.appendChild(o); });
-  const cur = r.cameras.find(c => c.id === r.current); if (!still) $("camName").textContent = cur ? cur.name : "camera";
+  const cur = r.cameras.find(c => c.id === r.current); if (!still) $("camName").textContent = cur ? cur.name : "Camera";
 }
 $("camSel").onchange = async e => {
   $("wait").style.display = "grid"; $("wait").textContent = "Switching camera…";

@@ -128,6 +128,7 @@
 .lab2.train .rules-only,.lab2.train .label-only,.lab2.train .yolo-only,.lab2:not(.train) .train-only{display:none!important}
 
 @media (max-width:1100px){.lab2{grid-template-columns:1fr;height:auto}.lab2 .cl,.lab2 .cr{overflow:visible}.lab2 .viewer{min-height:0}.lab2 .vbox{container-type:inline-size}.lab2 .stage{width:100%}.stepper .hint{margin:8px 0 0;flex-basis:100%}}
+@media (max-width:640px){.stepper{gap:6px}.stepper .ln{display:none}}
 .lab2 [hidden]{display:none!important}
 .lab2 .cr,.lab2 .cl{text-align:left}
 .lab2 .key2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-weight:600}
@@ -173,7 +174,8 @@
 .lab2 .film .caps li a span{display:none}
 .lab2 .film .caps .cnt{position:absolute;right:5px;bottom:5px;font-style:normal;background:var(--ink);color:#fff;border-radius:999px;padding:1px 7px;font-size:.72rem;font-weight:700;border:1px solid rgba(255,255,255,.85)}
 .lab2 .film .caps .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;padding:0;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 .88rem/1 inherit;font-family:inherit;opacity:0;transition:opacity .15s;cursor:pointer}
-.lab2 .film .caps li:hover .x{opacity:1}
+.lab2 .film .caps li:hover .x,.lab2 .film .caps .x:focus-visible{opacity:1}
+@media (hover:none){.lab2 .film .caps .x{opacity:.92}}
 .lab2.train .film{display:none}
 .lab2 .camrow{gap:8px}.lab2 .camrow select{flex:1}
 .lab2 .chips{display:flex;flex-wrap:wrap;gap:6px}

@@ -29,10 +29,11 @@
     <h2>Join Team Lab</h2>
     <ol class="steps">
       <li><span>Join the same Wi-Fi as the coach's Mac.</span></li>
-      <li><span>On the Mac, open ⚙ Coach. It shows the Team Lab address, like <code>192.168.1.20</code>.</span></li>
-      <li><span>Type that address here, or scan the code on the Mac's screen.</span></li>
+      <li><span>On the Mac, click <b>Coach</b> in the top right. It shows the Team Lab address, like <code>192.168.1.20</code>.</span></li>
+      <li><span>Type that address here and press <b>Open Team Lab</b>.</span></li>
     </ol>
     <form class="addr" id="go"><input id="ip" inputmode="url" placeholder="192.168.1.20" aria-label="The Mac's address"><button class="btn pri">Open Team Lab</button></form>
+    <p class="mut" id="err" role="alert" style="color:var(--c-badl);margin:10px 0 0;font-size:15px" hidden></p>
     <p class="mut" id="last" hidden></p>
   </div>
   <div>
@@ -48,9 +49,13 @@
 </main>
 <footer><span>Grain Lab. Team Lab pictures stay on the coach's Mac.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 <script>
-const ip=document.getElementById('ip'),last=document.getElementById('last'),saved=localStorage.getItem('gl-team');
+const ip=document.getElementById('ip'),last=document.getElementById('last'),err=document.getElementById('err'),saved=localStorage.getItem('gl-team');
 if(saved){ip.value=saved;last.hidden=false;last.textContent='Last time: '+saved}
-document.getElementById('go').onsubmit=e=>{e.preventDefault();let v=ip.value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!v)return ip.focus();
+ip.oninput=()=>{err.hidden=true};
+document.getElementById('go').onsubmit=e=>{e.preventDefault();let v=ip.value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+ if(!v){err.textContent='Type the Mac\u2019s address first, like 192.168.1.20.';err.hidden=false;return ip.focus()}
+ if(/\s/.test(v)){err.textContent='Remove spaces from the address, like 192.168.1.20.';err.hidden=false;return ip.focus()}
+ err.hidden=true;
  if(!/:\d+$/.test(v))v+=':8730';localStorage.setItem('gl-team',v.replace(/:8730$/,''));location.href='http://'+v+'/team/'};
 </script>
 </body>
