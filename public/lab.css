@@ -8,7 +8,7 @@
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #v-lab *{box-sizing:border-box}
 .lab2{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr);gap:14px;
-  height:calc(100dvh - 52px);min-height:560px}
+  height:calc(100dvh - 56px);min-height:560px}
 .lab2 .mut{color:var(--mut);font-weight:500}
 .lab2 .fine{margin:0;font-size:.82rem;color:var(--mut);line-height:1.4}
 
@@ -219,3 +219,12 @@
 @keyframes ldT3{0%,53%{opacity:0}55%,76%{opacity:1}78%,100%{opacity:0}}
 @keyframes ldT4{0%,77%{opacity:0}79%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ldemo *{animation:none!important}.ldemo .cap .t4{opacity:1}.ldemo .wrong{opacity:0}}
+/* Camera bar: which camera, and whether it is live, right on top of the picture */
+.lab2 .vbar.camb{gap:12px;min-height:40px;padding:2px 0 6px}
+.lab2 .camlbl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:var(--ink)}
+.lab2 .camlbl svg{color:var(--pri);flex:none}
+.lab2 .camlbl select{font:600 .92rem inherit;font-family:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;max-width:260px}
+.lab2 .camstate{font-size:.85rem;font-weight:700;color:var(--mut);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 10px}.lab2 .camstate.live{color:#1f9d55;border-color:color-mix(in srgb,#1f9d55 35%,transparent);background:color-mix(in srgb,#1f9d55 10%,transparent)}.lab2 .camstate.off{color:#dc2626;border-color:color-mix(in srgb,#dc2626 35%,transparent);background:color-mix(in srgb,#dc2626 8%,transparent)}
+/* Project line: plain text, not chips */
+.lab2 .proj{gap:0 6px}.lab2 .proj>*{border:0!important;background:none!important;box-shadow:none!important;padding:0 4px!important;font-weight:600;color:var(--mut)}
+.lab2 .proj>b{color:var(--ink)}.lab2 .proj>span:not(:empty)::before{content:"·";margin-right:8px;color:var(--line)}

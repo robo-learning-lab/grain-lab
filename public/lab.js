@@ -232,7 +232,7 @@ async function openLabelStep(autoFill) {
         const n = lastPic && list.includes(lastPic) ? lastPic : list[0];
         still = n; lastPic = n; cam.src = "/captures/" + n;
         $("modeLive").classList.remove("on");
-        $("camName").textContent = "captured " + n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6");
+        camState("", "Saved picture · " + n.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d).*/, "$2/$3 $4:$5:$6"));
         $("camSel").disabled = true; okMsg(); caps();
       }
     } catch (e) {}
@@ -501,8 +501,8 @@ function tick() {
   else { frames++; if (now - t0 > 2000) { $("fps").textContent = (frames * 1000 / (now - t0)).toFixed(1) + " checks a second"; frames = 0; t0 = now; } }
 }
 
-cam.onload = () => { $("wait").style.display = "none"; };
-cam.onerror = () => { if (!labOn || still) return; $("wait").style.display = "grid"; $("wait").textContent = "Camera not answering. Retrying…"; setTimeout(() => cam.src = "/stream.mjpg?" + Date.now(), 3000); };
+cam.onload = () => { $("wait").style.display = "none"; if (!still) camState("live", "● Live"); };
+cam.onerror = () => { if (!labOn || still) return; $("wait").style.display = "grid"; $("wait").textContent = "Camera not answering. Retrying…"; camState("off", "Not connected"); setTimeout(() => cam.src = "/stream.mjpg?" + Date.now(), 3000); };
 
 function slug(s) { return s.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24); }
 $("save").onclick = async () => {
@@ -538,13 +538,14 @@ async function team() {
     $("team").appendChild(li);
   });
 }
+function camState(k, t) { const e = $("camName"); e.textContent = t; e.className = "camstate " + k; }
 async function camList() {
   const r = await (await fetch("/cameras")).json(), s = $("camSel");
   s.innerHTML = ""; r.cameras.forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; o.selected = c.id === r.current; s.appendChild(o); });
-  const cur = r.cameras.find(c => c.id === r.current); if (!still) $("camName").textContent = cur ? cur.name : "Camera";
+  const cur = r.cameras.find(c => c.id === r.current); if (!still && !cur) camState("off", "No camera found");
 }
 $("camSel").onchange = async e => {
-  $("wait").style.display = "grid"; $("wait").textContent = "Switching camera…";
+  $("wait").style.display = "grid"; $("wait").textContent = "Switching camera…"; camState("", "Connecting…");
   await fetch("/camera", {method: "PUT", body: e.target.value});
   setTimeout(() => { cam.src = "/stream.mjpg?" + Date.now(); }, 1500);
 };
@@ -574,7 +575,7 @@ function usePicture(n, when) {
   yAns = null; yFor = null; setTimeout(() => { if (view === "label") loadLabels(); }, 0);
   if (view !== "label") setTimeout(() => setView("yolo"), 0);
   still = n; lastPic = n; cam.src = "/captures/" + n;
-  $("modeLive").classList.remove("on"); $("camName").textContent = "captured " + when;
+  $("modeLive").classList.remove("on"); camState("", "Saved picture · " + when);
   $("camSel").disabled = true; okMsg(); caps();
 }
 $("modeLive").onclick = () => { if (still) live(); };
