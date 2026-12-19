@@ -144,30 +144,6 @@ footer.ft nav{margin-left:auto;display:flex;gap:22px}footer.ft nav a{color:var(-
 @media(max-width:820px){nav#nav{margin:12px;position:static;max-height:none}.search{display:none}.tg{margin-left:auto}}
 @media(max-width:640px){.pair{grid-template-columns:1fr}.tys{flex-direction:column;align-items:stretch;text-align:left}.tys a{text-align:center}header{padding:0 10px;gap:6px}.top{margin-left:0}.top a{padding:0 7px;font-size:14.5px}#menu{padding:0 9px;font-size:13px}footer.ft{padding:18px 16px;flex-wrap:wrap}}
 #coach-questions .ask,details .ask{font-size:16px;padding:10px 14px;margin:12px 0 4px}
-/* Fit one laptop screen */
-@media(min-width:821px){
-main{padding:12px 40px 12px}
-.desc{margin:0 0 12px}
-h1{font-size:30px;margin:0;line-height:1.15}
-nav#nav{top:76px;max-height:calc(100dvh - 88px);overflow:auto;margin:12px 0 12px 20px;padding:14px 12px}
-#nav b{margin:12px 0 2px 10px}
-#nav a{padding:3px 10px;font-size:14px;line-height:1.5}
-.pager{margin-top:10px;padding-top:8px}.pager a{padding:6px 14px}.pager a small{display:inline;margin-right:8px}
-footer.ft{padding:12px 32px;font-size:14px}
-.lhome .lh2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
-main .lhome .lh2 p{margin:0 0 8px;font-size:16px;line-height:1.5}
-.lhome .wyl{font-size:16px;padding:8px 14px;margin:0 0 10px}
-.lhome .box{margin:0;font-size:14px;padding:10px 14px}
-.lhome .pic{margin:0}
-.lhome h2{margin:10px 0 4px;font-size:18px}
-.lhome ol.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
-.lhome ol.steps li{padding:0 0 0 38px}.lhome ol.steps li::after{display:none}
-.lhome ol.steps h3{font-size:15px}.lhome ol.steps p{font-size:13.5px;line-height:1.4}
-.lhome .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 0}
-.lhome .cards a{padding:6px 10px;font-size:13px;line-height:1.35}.lhome .cards a b{font-size:14px}
-.lhome .desc{font-size:14px;margin:0}
-}
-@media(max-width:820px){footer.ft{padding:12px 16px}.lhome ol.steps li{padding-bottom:12px}.lhome .cards{grid-template-columns:1fr 1fr;gap:8px}.lhome .cards a{padding:10px 12px;font-size:13px}}
 </style>
 <script>{const t=localStorage.getItem('gl-theme');if(t)document.documentElement.dataset.theme=t}</script>
 </head>
@@ -179,14 +155,16 @@ main .lhome .lh2 p{margin:0 0 8px;font-size:16px;line-height:1.5}
 <footer class="ft"><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/" class="on">Learn</a></nav></footer>
 <template id="pages">
 <section id="home" data-g="Start" data-t="Grain Lab" data-d="Teach a computer to see anything.">
-<div class="lhome">
-<div class="lh2"><div><p><b>What you will learn:</b> what Grain Lab does, in 4 steps. Grain Lab teaches a computer to find things in pictures. You need a camera, a Mac and some small things. It works for grains, seeds, LEGO bricks, coins, leaves or beads.</p>
-<div class="box note">A ready-made AI is one someone else trained. It knows 80 everyday things, like cup or bowl. It never saw a peanut, so it called our peanut a <b>donut</b>. That is why you teach your own.</div></div>
-<div class="pic"><svg viewBox="0 0 560 190" role="img" aria-label="A camera takes a picture, you box and name each grain, then the computer finds them by itself"><rect x="62" y="6" width="56" height="26" rx="6" style="fill:var(--c-mut)"/><circle cx="90" cy="32" r="8" style="fill:var(--c-fg)"/><path d="M78 40 40 70M102 40 140 70" style="stroke:var(--c-mut)" stroke-dasharray="4 4"/><rect x="20" y="70" width="140" height="80" rx="5" style="fill:var(--c-paper);stroke:var(--c-paperb)"/><ellipse cx="55" cy="95" rx="9" ry="7" fill="#b9773c"/><ellipse cx="90" cy="125" rx="9" ry="7" fill="#b9773c"/><ellipse cx="125" cy="100" rx="9" ry="7" fill="#b9773c"/><g transform="rotate(20 110 95)"><ellipse cx="110" cy="89" rx="8" ry="8" fill="#e3bd82"/><ellipse cx="110" cy="101" rx="9" ry="9" fill="#d6a865"/></g><path d="M172 110h22m-7-7 7 7-7 7" fill="none" style="stroke:var(--c-pri)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="210" y="70" width="140" height="80" rx="5" style="fill:var(--c-paper);stroke:var(--c-paperb)"/><ellipse cx="245" cy="95" rx="9" ry="7" fill="#b9773c"/><rect x="233" y="85" width="24" height="20" rx="3" fill="none" style="stroke:var(--c-pri)" stroke-width="2"/><ellipse cx="280" cy="125" rx="9" ry="7" fill="#b9773c"/><rect x="268" y="115" width="24" height="20" rx="3" fill="none" style="stroke:var(--c-pri)" stroke-width="2"/><g transform="rotate(20 315 105)"><ellipse cx="315" cy="99" rx="8" ry="8" fill="#e3bd82"/><ellipse cx="315" cy="111" rx="9" ry="9" fill="#d6a865"/></g><rect x="301" y="87" width="28" height="36" rx="3" fill="none" stroke="#ea580c" stroke-width="2"/><path d="M362 110h22m-7-7 7 7-7 7" fill="none" style="stroke:var(--c-pri)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="400" y="70" width="140" height="80" rx="5" style="fill:var(--c-paper);stroke:var(--c-paperb)"/><ellipse cx="435" cy="95" rx="9" ry="7" fill="#b9773c"/><rect x="423" y="85" width="24" height="20" rx="3" fill="none" stroke="#7c3aed" stroke-width="2"/><ellipse cx="470" cy="125" rx="9" ry="7" fill="#b9773c"/><rect x="458" y="115" width="24" height="20" rx="3" fill="none" stroke="#7c3aed" stroke-width="2"/><g transform="rotate(20 505 105)"><ellipse cx="505" cy="99" rx="8" ry="8" fill="#e3bd82"/><ellipse cx="505" cy="111" rx="9" ry="9" fill="#d6a865"/></g><rect x="491" y="87" width="28" height="36" rx="3" fill="none" stroke="#7c3aed" stroke-width="2"/><text x="90" y="176" text-anchor="middle">1. Take pictures</text><text x="280" y="176" text-anchor="middle">2. Box and name</text><text x="470" y="176" text-anchor="middle">3. It finds them</text></svg></div></div>
+<p class="wyl"><b>What you will learn:</b> what Grain Lab does, in 4 steps.</p>
+<p>Grain Lab teaches a computer to find things in pictures.</p>
+<p>You need a camera, a Mac and some small things.</p>
+<p>It works for grains, seeds, LEGO bricks, coins, leaves or beads.</p>
+<div class="pic"><svg viewBox="0 0 560 190" role="img" aria-label="A camera takes a picture, you box and name each grain, then the computer finds them by itself"><rect x="62" y="6" width="56" height="26" rx="6" style="fill:var(--c-mut)"/><circle cx="90" cy="32" r="8" style="fill:var(--c-fg)"/><path d="M78 40 40 70M102 40 140 70" style="stroke:var(--c-mut)" stroke-dasharray="4 4"/><rect x="20" y="70" width="140" height="80" rx="5" style="fill:var(--c-paper);stroke:var(--c-paperb)"/><ellipse cx="55" cy="95" rx="9" ry="7" fill="#b9773c"/><ellipse cx="90" cy="125" rx="9" ry="7" fill="#b9773c"/><ellipse cx="125" cy="100" rx="9" ry="7" fill="#b9773c"/><g transform="rotate(20 110 95)"><ellipse cx="110" cy="89" rx="8" ry="8" fill="#e3bd82"/><ellipse cx="110" cy="101" rx="9" ry="9" fill="#d6a865"/></g><path d="M172 110h22m-7-7 7 7-7 7" fill="none" style="stroke:var(--c-pri)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="210" y="70" width="140" height="80" rx="5" style="fill:var(--c-paper);stroke:var(--c-paperb)"/><ellipse cx="245" cy="95" rx="9" ry="7" fill="#b9773c"/><rect x="233" y="85" width="24" height="20" rx="3" fill="none" style="stroke:var(--c-pri)" stroke-width="2"/><ellipse cx="280" cy="125" rx="9" ry="7" fill="#b9773c"/><rect x="268" y="115" width="24" height="20" rx="3" fill="none" style="stroke:var(--c-pri)" stroke-width="2"/><g transform="rotate(20 315 105)"><ellipse cx="315" cy="99" rx="8" ry="8" fill="#e3bd82"/><ellipse cx="315" cy="111" rx="9" ry="9" fill="#d6a865"/></g><rect x="301" y="87" width="28" height="36" rx="3" fill="none" stroke="#ea580c" stroke-width="2"/><path d="M362 110h22m-7-7 7 7-7 7" fill="none" style="stroke:var(--c-pri)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="400" y="70" width="140" height="80" rx="5" style="fill:var(--c-paper);stroke:var(--c-paperb)"/><ellipse cx="435" cy="95" rx="9" ry="7" fill="#b9773c"/><rect x="423" y="85" width="24" height="20" rx="3" fill="none" stroke="#7c3aed" stroke-width="2"/><ellipse cx="470" cy="125" rx="9" ry="7" fill="#b9773c"/><rect x="458" y="115" width="24" height="20" rx="3" fill="none" stroke="#7c3aed" stroke-width="2"/><g transform="rotate(20 505 105)"><ellipse cx="505" cy="99" rx="8" ry="8" fill="#e3bd82"/><ellipse cx="505" cy="111" rx="9" ry="9" fill="#d6a865"/></g><rect x="491" y="87" width="28" height="36" rx="3" fill="none" stroke="#7c3aed" stroke-width="2"/><text x="90" y="176" text-anchor="middle">1. Take pictures</text><text x="280" y="176" text-anchor="middle">2. Box and name</text><text x="470" y="176" text-anchor="middle">3. It finds them</text></svg></div>
+<div class="box note">A ready-made AI is one someone else trained. It knows 80 everyday things, like cup or bowl. It never saw a peanut, so it called our peanut a <b>donut</b>. That is why you teach your own.</div>
 <h2>How it works</h2>
 <ol class="steps"><li><h3>Take pictures</h3><p>Use the camera. Or press <b>Add a photo</b> on a laptop or phone.</p></li><li><h3>Label</h3><p>Draw a box around each thing. Pick its name.</p></li><li><h3>Train</h3><p>The computer practises on your labels, again and again.</p></li><li><h3>Test</h3><p>Show it new things. See what it finds.</p></li></ol>
 <div class="cards"><a href="/try/"><b>Try our model</b>Find lentils and peanuts with your camera, in this browser.</a><a href="/make/"><b>Make your own</b>Take pictures and draw boxes, here in the browser.</a><a href="#steps"><b>The 4 steps</b>What to click, in order.</a><a href="#teach"><b>Teach it</b>A ready 45-minute lesson for ages 9 to 13.</a><a href="#how-to-label"><b>How to label</b>Good and bad boxes, and how many.</a><a href="#labelling"><b>What is labelling?</b>Tap through the idea.</a><a href="#training"><b>What is training?</b>Guess, check, nudge, again.</a><a href="#model"><b>What is a model?</b>A file of learned numbers.</a><a href="#journey"><b>Our first project</b>Lentils and peanuts, step by step.</a><a href="#class"><b>Class mode</b>Big slides for the projector.</a></div>
-</div>
+<p class="desc">Pictures and labels stay on the Mac. Nothing is uploaded.</p>
 </section>
 <section id="steps" data-g="Start" data-t="The 4 steps" data-d="The numbered steps at the top of the Lab tab.">
 <p class="wyl"><b>What you will learn:</b> what to click in Grain Lab, in order.</p>

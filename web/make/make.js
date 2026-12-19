@@ -93,7 +93,7 @@ function renderS1(){
   if(!stream){
     const st=$('stage1');st.querySelector('img')?.remove();
     $('empty1').hidden=!!cur;
-    if(cur){const i=document.createElement('img');i.src=cur.url;i.alt='Picked picture';i.className='pick';st.append(i)}
+    if(cur){const i=document.createElement('img');i.src=cur.url;i.alt='Picked picture';i.style.cssText='display:block;width:100%;max-height:60vh;object-fit:contain';st.append(i)}
   }
   renderStepper();
 }
