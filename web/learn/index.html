@@ -152,7 +152,11 @@ footer.ft nav{margin-left:auto;display:flex;gap:22px}footer.ft nav a{color:var(-
 main{max-width:1040px}
 header.rail{overflow:hidden}
 header.rail nav#nav{position:static!important;display:flex;flex-direction:column;gap:0;height:auto!important;max-height:none;margin:-8px 0 0 22px!important;padding:0 0 0 10px!important;border:0!important;border-left:1px solid var(--c-line)!important;border-radius:0!important;background:none;overflow:auto;flex:1 1 auto;min-height:0}
-header.rail nav#nav b{margin:12px 0 2px 10px!important;font-size:11px}
+header.rail nav#nav b{display:none}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+.ptabs a{padding:6px 14px;border:1px solid var(--c-line);border-radius:999px;font-size:14px;font-weight:600;color:var(--c-mut);background:var(--c-paper)}
+.ptabs a:hover{color:var(--c-fg);border-color:var(--c-pri)}
+.ptabs a.on{background:var(--c-pri);border-color:var(--c-pri);color:#fff}
 header.rail nav#nav b:first-child{margin-top:6px!important}
 header.rail nav#nav a{padding:4px 10px;font-size:14px;line-height:1.45}
 @media(min-width:901px){main{padding-top:32px!important}#menu{display:none!important}}
@@ -161,6 +165,7 @@ header.rail nav#nav a{padding:4px 10px;font-size:14px;line-height:1.45}
   header.rail nav#nav{display:none;position:fixed!important;top:56px;left:0;right:0;max-height:70dvh;margin:0!important;padding:12px 16px!important;border-left:0!important;border-bottom:1px solid var(--c-line)!important;background:var(--c-bg);z-index:25}
   header.rail nav#nav.open{display:flex}
   #menu{display:block!important}
+  .ptabs{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}.ptabs a{white-space:nowrap}
 }
 </style>
 <script>{const t=localStorage.getItem('gl-theme');if(t)document.documentElement.dataset.theme=t}</script>
@@ -394,16 +399,18 @@ header.rail nav#nav a{padding:4px 10px;font-size:14px;line-height:1.45}
 const secs=[...document.getElementById('pages').content.querySelectorAll('section')];
 const $=i=>document.getElementById(i),nav=$('nav'),main=$('main'),toc=$('toc'),q=$('q'),hits=$('hits'),menu=$('menu');
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let g='',h='';
-secs.forEach(s=>{if(s.dataset.g!==g){g=s.dataset.g;h+=`<b>${g}</b>`}h+=`<a href="#${s.id}" data-id="${s.id}">${s.dataset.t}</a>`});
-nav.innerHTML=h;
+// Six pages in the sidebar; a page's parts are tabs at the top of the page.
+const PAGES=[['Start',['home','steps']],['How it works',['labelling','training','model','how-ai-learns','words']],['How to label',['how-to-label']],['For teachers',['teach','class','class-demo','class-questions','coach-questions']],['Our project',['journey','results','make-it-better']],['Help',['troubleshooting','privacy']]];
+const pageOf=id=>PAGES.find(p=>p[1].includes(id))||PAGES[0];
+nav.innerHTML=PAGES.map(([t,ids])=>`<a href="#${ids[0]}" data-p="${t}">${t}</a>`).join('');
 function show(){
   const id=location.hash.slice(1),i=Math.max(0,secs.findIndex(s=>s.id===id)),s=secs[i],p=secs[i-1],n=secs[i+1];
-  main.innerHTML=`<div class="eyebrow">${s.dataset.g}</div><h1>${s.dataset.t}</h1>${s.dataset.d?`<p class="desc">${s.dataset.d}</p>`:''}${s.innerHTML}<div class="pager">${p?`<a href="#${p.id}"><small>Previous</small>${p.dataset.t}</a>`:'<span></span>'}${n?`<a href="#${n.id}"><small>Next</small>${n.dataset.t}</a>`:''}</div>`;
+  const pg=pageOf(s.id),tabs=pg[1].length>1?`<nav class="ptabs" aria-label="${pg[0]}">${pg[1].map(id=>`<a href="#${id}"${id===s.id?' class="on" aria-current="page"':''}>${secs.find(z=>z.id===id).dataset.t}</a>`).join('')}</nav>`:'';
+  main.innerHTML=`<div class="eyebrow">${pg[0]}</div>${tabs}<h1>${s.dataset.t}</h1>${s.dataset.d?`<p class="desc">${s.dataset.d}</p>`:''}${s.innerHTML}<div class="pager">${p?`<a href="#${p.id}"><small>Previous</small>${p.dataset.t}</a>`:'<span></span>'}${n?`<a href="#${n.id}"><small>Next</small>${n.dataset.t}</a>`:''}</div>`;
   const hs=[...main.querySelectorAll('h2')];hs.forEach((x,k)=>x.id='h-'+k);
   toc.innerHTML=hs.length?'<b>On this page</b>'+hs.map(x=>`<a href="#${s.id}" data-h="${x.id}">${x.textContent}</a>`).join(''):'';
   toc.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.dataset.h).scrollIntoView({behavior:'smooth'})}));
-  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===s.id));
+  nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.p===pg[0]));
   nav.classList.remove('open');menu.setAttribute('aria-expanded','false');
   document.title=(i?s.dataset.t+' · ':'')+'Grain Lab guide';scrollTo(0,0);
   document.body.classList.toggle('cls',s.id==='class');document.body.classList.toggle('wide',['labelling','training','model','how-to-label'].includes(s.id));cur=s.id;cancelAnimationFrame(raf);widgets();
