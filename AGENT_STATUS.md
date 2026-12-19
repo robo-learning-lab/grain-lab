@@ -3,7 +3,13 @@
 Rex session: twirbo-grain-lab. Panes: grain-lab-claude (lead + reviewer), grain-lab-agy (doer), grain-lab-codex (doer, tests).
 Read this file first. Keep the "Now" section current. Chat is not memory.
 
-## Now (18 Dec 2026, lead)
+## Now (18 Dec 2026, 19:15, lead)
+- PR #14 open (https://github.com/robo-learning-lab/grain-lab/pull/14). Ravi switched sage -> Twirbo Marble colors (40d6b35). Deploy on hold until Ravi sees the new work.
+- Coach questions section added to Learn. Next: kids' simulation, labels -> Hugging Face, how companies do it (agy writes docs/knowledge/label-train-loop.md in .worktrees/learn-loop; lead audits, then builds the sim).
+- Team model (codex, merged ee06ec6): train.py exports models/team.onnx + team.json, keeps models/history/; Mac serves /model/team.*; tools/push_hf.py pushes model only (needs HF repo name + HF_TOKEN from Ravi); scripts/nightly.sh, not scheduled.
+- Peanut-or-not: tools/train_peanut.py training now (4 pictures held back), writes web/model/peanut.onnx. Try page has a model picker (uncommitted until peanut.onnx exists).
+
+## Earlier (18 Dec 2026, lead)
 - d5699c4 reviewed: OK. Duplicate 1100px media query removed is fine (kept at lab.css:130).
   Note: #v-lab defines --bg/--paper/--ink (scoped, but against the token rule); rename to --m-* later.
 - Merged review/one-place-agy (ed5900e) and test/one-place-routes (3783d0c, committed by lead). test_routes.py: OK.
