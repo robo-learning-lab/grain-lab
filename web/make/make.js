@@ -56,6 +56,7 @@ function renderStepper(){
     if(s===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   $('go2').disabled=r<2;$('go3').disabled=r<3;$('go4').disabled=r<4;
+  $('saveBar').hidden=!pics.length&&!lastRun&&!$('saved').textContent.trim();
 }
 function go(s){
   if(s>reach())return;
@@ -488,7 +489,7 @@ $('cmp').onchange=()=>{
 };
 
 // ---- Our model (YOLO, same code as /try/)
-const YK=[{n:'lentil',c:'#3d63c4'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
+const YK=[{n:'lentil',c:'#2f7d4f'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
 let ortP=null;
 function getOurs(){
   return ortP||(ortP=(async()=>{
@@ -635,4 +636,5 @@ document.querySelector('main').inert=true;
 })().catch(e=>{
   console.warn(e);
   $('saved').textContent='Could not open saved work. Check browser storage and reload.';
+  $('saveBar').hidden=false;
 }).finally(()=>document.querySelector('main').inert=false);

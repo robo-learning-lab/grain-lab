@@ -75,7 +75,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
     <div class="acts">
       <button class="btn pri" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Use camera</span></button>
       <button class="btn" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>Pick photos</button>
-      <button class="btn" id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Try a sample</button>
+      <button class="btn" id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Try all samples</button>
       <input type="file" id="file" accept="image/*" multiple>
     </div>
     <p class="lbl">Sample photos</p>
@@ -106,7 +106,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 </main>
 <footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 <script>
-const KINDS=[{n:'lentil',c:'#3d63c4'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
+const KINDS=[{n:'lentil',c:'#2f7d4f'},{n:'peanut',c:'#ea580c'},{n:'bad lentil',c:'#dc2626'}];
 const SAMPLES=['sample-20261216-221142.jpg','sample-20261216-221307.jpg','sample-20261216-221124.jpg'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),status=$('status');

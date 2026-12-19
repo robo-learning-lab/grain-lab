@@ -82,7 +82,11 @@ function draw() {
 
 function hold(k) {
   const b = $("tAdd" + k);
-  const start = e => { e.preventDefault(); adding = k; b.classList.add("on"); };
+  const start = e => {
+    e.preventDefault();
+    if (!cam.naturalWidth) { $("tMsg").textContent = "Waiting for the camera…"; return; }
+    adding = k; b.classList.add("on");
+  };
   const stop = () => { if (adding === k) adding = null; b.classList.remove("on"); };
   b.addEventListener("pointerdown", start); b.addEventListener("pointerup", stop);
   b.addEventListener("pointerleave", stop); b.addEventListener("pointercancel", stop);
