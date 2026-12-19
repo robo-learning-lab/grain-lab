@@ -46,3 +46,8 @@ body>footer{display:none}
   html body>main>h1,html body.a2 main h1,html body.a2 .how h1{font-size:40px;line-height:1.1;margin:0 0 6px}
   html body.a2 .desc{font-size:19px}
 }
+header.rail .ask{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:1px solid var(--c-line);border-radius:10px;font-size:14px;font-weight:600;color:var(--c-fg);background:var(--c-paper)}
+header.rail .ask svg{width:18px;height:18px;flex:none;color:var(--c-pri)}
+header.rail .ask:hover{border-color:var(--c-pri)}
+@media(max-width:900px){header.rail .ask{width:40px;height:40px;padding:0;justify-content:center}header.rail .ask span{display:none}}
+@media(max-width:640px){header.rail .ask{width:34px;height:34px}}
