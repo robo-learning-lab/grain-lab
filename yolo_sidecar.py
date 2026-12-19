@@ -19,7 +19,7 @@ from ultralytics import YOLO  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 MODEL = os.environ.get("GRAIN_LAB_YOLO", str(HERE / "models" / "yolo26n.pt"))
-STREAM = os.environ.get("GRAIN_LAB_STREAM", "http://127.0.0.1:8730/stream.mjpg")
+STREAM = os.environ.get("GRAIN_LAB_STREAM", "http://127.0.0.1:8730/stream.mjpg?from=sidecar")
 PORT = int(os.environ.get("GRAIN_LAB_YOLO_PORT", "8731"))
 DEVICE = os.environ.get("GRAIN_LAB_YOLO_DEVICE", "mps")
 

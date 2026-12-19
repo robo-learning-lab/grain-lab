@@ -6,6 +6,7 @@ serves the kids' page, and saves each kid's layer code in ./layers.
 Nothing is sent to the internet. The camera login stays in
 ~/.config/fll-seed/wyze.env and is never sent to browsers.
 """
+import select, socket
 import json, os, re, socket, subprocess, threading, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -100,7 +101,23 @@ class Camera:
         self.url = wyze_url()
         self.source = os.environ.get("GRAIN_LAB_CAMERA") or ("wyze" if self.url else next((c["id"] for c in mac_cameras()), "wyze"))
         self.p = None
+        # The camera runs only while a page is watching it (plus HOLD seconds), so it stops when pages close.
+        self.viewers, self.hold_until, self.lock = 0, 0.0, threading.Lock()
         threading.Thread(target=self.run, daemon=True).start()
+
+    HOLD = 10
+
+    def wanted(self):
+        return self.viewers > 0 or time.time() < self.hold_until
+
+    def watch(self, d):
+        with self.lock:
+            self.viewers += d
+            if d < 0:
+                self.hold_until = time.time() + self.HOLD
+
+    def poke(self):
+        self.hold_until = max(self.hold_until, time.time() + self.HOLD)
 
     def switch(self, name):
         self.source = name
@@ -109,12 +126,15 @@ class Camera:
 
     def run(self):
         while True:
+            if not self.wanted():
+                time.sleep(0.5)  # nobody is watching: camera off
+                continue
             src, started, got = self.source, time.time(), 0
             cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", *camera_source(src, self.url),
                    "-vf", "scale=1280:-2,format=yuvj420p", "-r", "10", "-q:v", "5", "-f", "mjpeg", "pipe:1"]
             p = self.p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL)
             buf = b""
-            while src == self.source:
+            while src == self.source and self.wanted():
                 chunk = p.stdout.read(65536)
                 if not chunk:
                     break
@@ -132,8 +152,8 @@ class Camera:
                     buf = b""
             p.kill()
             p.wait()
-            if src != self.source:
-                continue  # someone picked the other camera
+            if src != self.source or not self.wanted():
+                continue  # someone picked the other camera, or nobody is watching
             if src == "wyze" and not got and self.url:
                 self.url = find_wyze(self.url)  # no picture at all: maybe it moved
             time.sleep(3)  # camera dropped: try again
@@ -192,14 +212,25 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             n = -1
+            # The YOLO side program reads the stream too, but it does not keep the camera on.
+            viewer = "from=sidecar" not in self.path
+            if viewer:
+                CAM.watch(+1)
             try:
                 while True:
-                    jpg, n = CAM.wait(n)
-                    if jpg:
+                    jpg, m = CAM.wait(n)
+                    if select.select([self.connection], [], [], 0)[0] and not self.connection.recv(1, socket.MSG_PEEK):
+                        return  # the page closed, even if no picture came
+                    if jpg and m != n:
+                        n = m
                         self.wfile.write(b"--f\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(jpg) + jpg + b"\r\n")
             except (BrokenPipeError, ConnectionResetError):
                 return
+            finally:
+                if viewer:
+                    CAM.watch(-1)
         if path == "/frame.jpg":  # newest single picture, for browsers that can't read pixels from the stream (Safari)
+            CAM.poke()
             return self.send(200, CAM.frame, "image/jpeg") if CAM.frame else self.send(503, {"error": "no picture yet"})
         if path == "/info":
             ip = subprocess.run(["ipconfig", "getifaddr", "en0"], capture_output=True, text=True).stdout.strip() \

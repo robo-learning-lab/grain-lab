@@ -38,3 +38,12 @@ function show() {
 }
 addEventListener("hashchange", show);
 show();
+// Stop the camera when the page is hidden or closed; start it again when the page comes back.
+// The Mac turns the camera off about 10 seconds after the last page stops watching.
+document.addEventListener("visibilitychange", () => {
+  const v = current && VIEWS[current];
+  if (!v) return;
+  if (document.hidden) { if (v.leave) v.leave(); }
+  else if (v.enter) v.enter();
+});
+addEventListener("pagehide", () => { const v = current && VIEWS[current]; if (v && v.leave) v.leave(); });
