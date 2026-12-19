@@ -28,3 +28,16 @@ body>footer{display:none}
   body>footer{display:flex;margin-bottom:0}
 }
 @media(min-width:901px){body>main{margin:0;max-width:1440px}}
+@media(max-width:640px){
+  body{padding-bottom:60px}
+  header.rail{height:46px;padding:0 12px}
+  header.rail .logo i{width:26px;height:26px;font-size:14px}
+  header.rail .logo span{font-size:16px}
+  header.rail .tg,header.rail #menu{height:34px;min-height:34px}
+  header.rail .top{height:54px;padding:2px 2px calc(2px + env(safe-area-inset-bottom))}
+  header.rail .top>a{font-size:10.5px;gap:1px;padding:2px}
+  header.rail .top>a svg{width:20px;height:20px}
+  body>main{padding-top:12px}
+  html body>main h1,html body.a2 main h1,html body.a2 .how h1{font-size:27px;line-height:1.15;margin:0 0 4px}
+  html body>main .lead,html body.a2 .how .lead,html body.a2 .desc{font-size:15px;margin-bottom:12px}
+}
