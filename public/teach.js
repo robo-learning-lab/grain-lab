@@ -82,7 +82,11 @@ function draw() {
 
 function hold(k) {
   const b = $("tAdd" + k);
-  const start = e => { e.preventDefault(); adding = k; b.classList.add("on"); };
+  const start = e => {
+    e.preventDefault();
+    if (!cam.naturalWidth) { $("tMsg").textContent = "Waiting for the camera…"; return; }
+    adding = k; b.classList.add("on");
+  };
   const stop = () => { if (adding === k) adding = null; b.classList.remove("on"); };
   b.addEventListener("pointerdown", start); b.addEventListener("pointerup", stop);
   b.addEventListener("pointerleave", stop); b.addEventListener("pointercancel", stop);
@@ -95,6 +99,9 @@ $("tTrain").onclick = () => {
   setStep(4); refresh();
 };
 $("tForget").onclick = () => {
+  const b = $("tForget");
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to delete all examples"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Forget everything"; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = "Forget everything";
   ex = {A: [], B: []}; model = null; $("tMemA").innerHTML = $("tMemB").innerHTML = "";
   $("tGuess").textContent = "Not trained yet."; $("tMsg").textContent = "Forgotten. Nothing was saved."; refresh();
 };

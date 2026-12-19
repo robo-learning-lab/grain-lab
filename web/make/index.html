@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make your own · Grain Lab</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/shell.css">
 <script src="/app.js"></script>
 <style>
 :root{--c-ok:#16a34a;--c-bad:#dc2626}
 /* Stepper */
 .stepper{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px;padding:0;list-style:none}
-.stepper button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font:600 17px Inter,sans-serif;cursor:pointer;text-align:left}
+.stepper button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-bg);color:var(--c-fg);font:600 17px 'Plus Jakarta Sans',sans-serif;cursor:pointer;text-align:left}
 .stepper button i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
 .stepper button small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}
 .stepper button.done i{background:var(--c-pri2);color:var(--c-pri);border-color:var(--c-pri)}
@@ -48,13 +49,13 @@
 .thumbs button{position:relative;padding:0;aspect-ratio:4/3;border:2px solid var(--c-line);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
 .thumbs button.on{border-color:var(--c-pri)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-.thumbs span{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font:700 13px Inter,sans-serif;border-radius:999px;padding:1px 8px}
+.thumbs span{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font:700 13px 'Plus Jakarta Sans',sans-serif;border-radius:999px;padding:1px 8px}
 .thumbs span.zero{background:#64748b}
 .thumbs.strip{display:flex;overflow-x:auto;padding:2px 2px 8px;margin-top:12px}
 .thumbs.strip button{flex:none;width:96px}
 /* Kinds */
 .kinds{display:flex;flex-wrap:wrap;gap:8px}
-.kind{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);font:600 16px Inter,sans-serif;cursor:pointer}
+.kind{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);font:600 16px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .kind i{width:14px;height:14px;border-radius:4px}
 .kind[aria-pressed=true]{border-color:currentColor;background:var(--c-pri2)}
 .kind.add{border-style:dashed;color:var(--c-mut)}
@@ -68,7 +69,7 @@
 .fc{position:relative;width:58px;height:58px;border-radius:10px;border:2px solid var(--c-line);background:var(--c-bg);padding:0}
 .fc img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
 .fc.auto{border-style:dashed;border-color:var(--c-mut)}
-.fc .r{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;color:#fff;border:2px solid var(--c-bg)}
+.fc .r{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px 'Plus Jakarta Sans',sans-serif;color:#fff;border:2px solid var(--c-bg)}
 .fc .r:empty{display:none}
 .fc.ok{border:2px solid var(--c-ok)}.fc.ok .r{background:var(--c-ok)}
 .fc.bad{border:2px solid var(--c-bad)}.fc.bad .r{background:var(--c-bad)}
@@ -121,38 +122,40 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .switch input{width:22px;height:22px;accent-color:var(--c-pri)}
 .mac ol{margin:6px 0 10px;padding-left:22px;font-size:15px;color:var(--c-mut)}
 .mac code{font-size:13px}
-@media(max-width:1000px){.lay{grid-template-columns:1fr}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stepper button{min-height:52px;font-size:16px;padding:6px 10px}.stepper button small{display:none}
   .acts{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}.demo .btn,.next .btn{width:100%}}
 </style>
 </head>
 <body>
-<header><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><nav class="top"><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button></header>
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button><p class="rail-note">Your pictures stay on your device.</p></div></header>
 <main>
 <h1>Make your own model</h1>
-<p class="lead">Teach a computer to find your own things, right here in the browser. Four steps.</p>
+<p class="lead">Teach a computer your own things. Start with 20 pictures.</p>
 <ol class="stepper" id="stepper">
   <li><button data-s="1"><i>1</i><span>Pictures<small>Take or add</small></span></button></li>
   <li><button data-s="2"><i>2</i><span>Label<small>Draw boxes</small></span></button></li>
   <li><button data-s="3"><i>3</i><span>Train<small>It learns</small></span></button></li>
   <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
-<div class="demo"><button class="btn" id="demo">Use our sample pictures</button><span>Short on time? Load 3 pictures with boxes already drawn, then check them.</span></div>
+<div class="demo"><button class="btn" id="demo">Use our sample pictures</button><span>Practise with 3 of ours.</span></div>
+
+<div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div>
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
 
 <section id="s1" class="step">
 <div class="lay">
   <div>
-    <div class="stage" id="stage1"><div class="empty" id="empty1">Take pictures of your things spread out on white paper, or add photos.</div></div>
+    <div class="stage" id="stage1"><div class="empty" id="empty1">Spread your things on white paper and take pictures.</div></div>
     <div class="thumbs" id="thumbs1"></div>
     <div class="next"><button class="btn pri" id="go2" disabled>Next: Label →</button></div>
   </div>
   <div class="side">
     <div class="card">
-      <p class="count" id="count1">0 of about 10 pictures</p>
+      <p class="count" id="count1">0 of 20 pictures</p>
       <div class="meter"><b id="meter1" style="width:0"></b></div>
-      <p class="mut" style="margin:8px 0 0;font-size:15px">Things spread out on white paper. Mix the kinds in each picture.</p>
+      <p class="mut" style="margin:8px 0 0;font-size:15px">Mix the kinds in each picture.</p>
     </div>
     <div class="row" style="flex-direction:column;align-items:stretch">
       <button class="btn pri" id="cam1">Take pictures</button>
@@ -182,7 +185,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     <div class="card"><h2 class="h3">How to label</h2>
       <ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
     <div class="why"><h2>What's happening?</h2>
-      <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card the computer will study.</p>
+      <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card for practice or testing.</p>
       <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></div>
   </div>
 </div>
@@ -191,6 +194,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s3" class="step" hidden>
 <div class="lay">
   <div>
+    <div id="held" class="demo"></div>
     <div class="board">
       <div class="chart"><div class="lbl"><span>Mistakes</span><span id="lossV"></span></div><canvas id="lossCv" role="img" aria-label="Mistakes going down each round"></canvas><div class="lbl"><span>Start</span><span>Round 30</span></div></div>
       <div class="stats">
@@ -207,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <div class="side">
     <div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> each round, it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</p>
-      <p>1 in 5 cards is kept aside as a <b>test card</b>. It never practises on those, so the test score is fair, like a quiz with new questions.</p>
+      <p>We set whole pictures aside. The test score counts how many boxes your model names correctly on those pictures.</p>
       <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div>
     <div class="card"><h2 class="h3">How it sees a card</h2>
       <p class="mut" style="margin:0;font-size:15px">A ready-made picture model (MobileNet, trained on a million photos) turns each card into 1,280 numbers about shape, colour and texture. Your part learns which numbers mean which kind.</p></div>
@@ -246,9 +250,9 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 </div>
 </section>
 <input type="file" id="file" accept="image/*" multiple>
-<p class="mut" style="font-size:14px;margin-top:24px">Pictures, boxes and training stay in this browser, on this device. Nothing is uploaded.</p>
+<p class="mut" style="font-size:14px;margin-top:24px">Everything stays on this device.</p>
 </main>
-<footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/learn/">Learn</a></nav></footer>
+<footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 <script src="/make/make.js"></script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+{
+ "names": [
+  "peanut",
+  "not peanut"
+ ],
+ "trained_at": "2026-12-18",
+ "train_pictures": 21,
+ "test_pictures": 4,
+ "boxes": {
+  "peanut": 83,
+  "not peanut": 372
+ },
+ "map50_test": 0.591,
+ "per_kind_map50_test": {
+  "peanut": 0.647,
+  "not peanut": 0.536
+ }
+}
