@@ -1,0 +1,46 @@
+# AGENT_STATUS: Grain Lab "one place" (18 Dec 2026)
+
+Rex session: twirbo-grain-lab. Panes: grain-lab-claude (lead + reviewer), grain-lab-agy (doer), grain-lab-codex (doer, tests).
+Read this file first. Keep the "Now" section current. Chat is not memory.
+
+## Goal
+Grain Lab is ONE place: the site (web/, live at https://grainlab.twirbo.com) and the Mac camera lab
+(public/, served by server.py at /team/ on port 8730). Menu everywhere: Try | Make | Team Lab | Learn.
+Look: Heard's sage palette (#48634e primary, #f7f8f3 bg, white cards, 1px #e2e6df, 14px radius, Plus Jakarta Sans).
+
+## State
+- Branch feat/one-place (worktree .worktrees/one-place), NOT pushed. Contains:
+  0257113 one place routing (server.py serves web/ at /, public/ at /team/), 8c32662 sage site,
+  4fce65a Make honest test (held-out pictures, model saved in IndexedDB), e531563 Mac lab start
+  (USB camera pixel format, Lab first, Coach button), b49c52c + d5699c4 sage Team Lab.
+- Checked headless: all site pages and /team/ load with 0 page errors (desktop 1280, phone 390).
+- Not checked: agy's USB camera fix with the real camera; the branch running as the live app.
+- Live app on 8730 runs from .worktrees/capture (branch live). Do not stop or touch it.
+
+## Who does what now
+- claude (lead, .worktrees/one-place): review d5699c4; make the BEFORE (live site) / AFTER (branch)
+  image, desktop + phone; prepare the PR body. Push, PR, deploy and restarting 8730 only on Ravi's word.
+  Merge the doers' branches into feat/one-place after review.
+- agy (.worktrees/one-place-agy, branch review/one-place-agy): walk every page as a 6th grader on a
+  phone and as a coach on a laptop (/, /try/, /make/, /team/ join page, /learn/, Mac /team/ tabs).
+  Fix broken buttons, jargon, dead ends, empty/error states. No new palette, no layout redesign.
+  Commit, do not push. Print AGY REVIEW DONE with a list of fixes and screenshots.
+- codex (.worktrees/one-place-codex, branch test/one-place-routes): add a small Python test for
+  server.py routing: / and /try/ serve web/, /team/ and /team/app.css serve public/, /info gives the
+  /team/ address, path traversal (/team/../server.py, /..%2fserver.py) gives 404. Run it on a spare port
+  with GRAIN_LAB_PORT=87xx GRAIN_LAB_CAMERA=mac:99. If git commit is denied, leave changes staged and say so.
+  Print CODEX TESTS DONE.
+
+## Rules (all agents)
+- Edit only in your own worktree. Never push, merge or deploy.
+- Never touch port 8730, .worktrees/capture, /Volumes or any external disk.
+- Test servers: GRAIN_LAB_PORT=87xx GRAIN_LAB_CAMERA=mac:99 python3 server.py (spare port, stop it after).
+- Headless Playwright only, never Chrome. For /team/ use waitUntil 'domcontentloaded' (MJPEG never ends).
+- No children's names, no people in pictures, no camera screenshots in PRs, no passwords or PINs.
+- Do not redefine --bg/--card/--ink/--text/--primary/--paper in page files; use --c-* (site) or --m-* (Mac lab).
+- Commit messages: "type: description", ending with the session line the lead gives you (Claude adds its own).
+
+## Next (after Ravi's go)
+Push feat/one-place, PR with before/after image, deploy web/ to grainlab.twirbo.com and verify live,
+restart 8730 on the new code, retire docs-site and old mocks, save state to gbrain
+projects/grain-lab-public-site-2026-12-17.
