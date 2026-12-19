@@ -5,6 +5,7 @@ import threading
 import unittest
 from http.client import HTTPConnection
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent
@@ -18,7 +19,7 @@ class Routes(unittest.TestCase):
             raise ValueError("Choose a spare 87xx port other than 8730")
         # Importing server normally starts the camera worker.
         with patch.dict(os.environ, GRAIN_LAB_PORT=str(port), GRAIN_LAB_CAMERA="mac:99"), \
-                patch.object(threading.Thread, "start"):
+                patch.object(threading.Thread, "start"), patch.object(Path, "mkdir"):
             import server
 
         httpd = server.Server(("127.0.0.1", port), server.H)
@@ -50,6 +51,19 @@ class Routes(unittest.TestCase):
             ipconfig.return_value.stdout = "192.0.2.1\n"
             info = json.loads(self.get("/info"))
         self.assertEqual(info["address"], f"http://192.0.2.1:{self.port}/team/")
+
+    def test_team_model(self):
+        with TemporaryDirectory() as tmp, patch("server.MODELS", Path(tmp)):
+            self.get("/model/team.onnx", 404)
+            self.get("/model/team.json", 404)
+            model = Path(tmp) / "team.onnx"
+            model.write_bytes(b"synthetic model")
+            self.assertEqual(self.get("/model/team.onnx"), model.read_bytes())
+            self.get("/model/team.json", 404)
+            info = {"pictures": 3, "trained_at": "2026-12-18T12:00:00Z",
+                    "classes": ["lentil", "peanut"]}
+            model.with_suffix(".json").write_text(json.dumps({**info, "sha256": "test"}))
+            self.assertEqual(json.loads(self.get("/model/team.json")), info)
 
     def test_traversal(self):
         for path in ("/team/../server.py", "/..%2fserver.py"):
