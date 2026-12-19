@@ -3,6 +3,14 @@
 Rex session: twirbo-grain-lab. Panes: grain-lab-claude (lead + reviewer), grain-lab-agy (doer), grain-lab-codex (doer, tests).
 Read this file first. Keep the "Now" section current. Chat is not memory.
 
+## Now (18 Dec 2026, lead)
+- d5699c4 reviewed: OK. Duplicate 1100px media query removed is fine (kept at lab.css:130).
+  Note: #v-lab defines --bg/--paper/--ink (scoped, but against the token rule); rename to --m-* later.
+- Merged review/one-place-agy (ed5900e) and test/one-place-routes (3783d0c, committed by lead). test_routes.py: OK.
+- Before/after images + PR body: docs/pr/one-place/. Waiting for Ravi's go to push, open the PR, deploy.
+- Open bugs: duplicate id="tMsg" in public/index.html (Lab step 4 messages land on Teach tab);
+  Google Fonts link breaks the local-only rule; lentil colour green on Try/Make vs blue elsewhere.
+
 ## Goal
 Grain Lab is ONE place: the site (web/, live at https://grainlab.twirbo.com) and the Mac camera lab
 (public/, served by server.py at /team/ on port 8730). Menu everywhere: Try | Make | Team Lab | Learn.
