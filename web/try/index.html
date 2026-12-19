@@ -28,7 +28,7 @@ video{display:none}
 .side{display:flex;flex-direction:column;gap:18px}
 .side .card{border-radius:16px;padding:22px 24px}
 .side h2{font-size:22px;margin:0 0 14px}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px}
 .tile{border:1px solid var(--c-line);border-radius:12px;padding:14px 18px;background:var(--c-bg)}
 .tile span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--c-mut);font-size:16px}
 .tile span i{width:12px;height:12px;border-radius:50%}
@@ -246,7 +246,7 @@ function modelButtons(){
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
 modelButtons();totals();
 // The team's own model, trained on the coach's Mac each night. Shown only where it can be loaded.
-fetch('/model/team.json').then(r=>r.ok?r.json():null).then(t=>{
+if(!/twirbo\.com$|vercel\.app$/.test(location.hostname))fetch('/model/team.json').then(r=>r.ok?r.json():null).then(t=>{
   if(!t||!t.classes)return;
   MODELS.team={name:'Our team model',file:'/model/team.onnx',
     note:`Trained on the coach's Mac from ${t.pictures} labelled pictures${t.trained_at?` on ${String(t.trained_at).slice(0,10)}`:''}.`,

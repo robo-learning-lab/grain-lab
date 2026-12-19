@@ -50,16 +50,16 @@
     <div class="hd"><span class="n">2</span><h2>What it found</h2></div>
     <ul class="olist" id="oList"><li class="sub">Nothing yet.</li></ul>
    </section>
-   <section class="box big"><b>How was this model trained?</b>
+   <details class="box big"><summary><b>How did it learn?</b></summary>
     <ol class="tight"><li>People drew boxes on about 118,000 photos and wrote a name on each box: "cup", "dog", "person"… 80 names in all.</li>
     <li>The model guessed the boxes on a photo.</li>
     <li>It was shown the right answer and nudged a tiny bit to be less wrong.</li>
     <li>Repeat millions of times. That is <b>training</b>.</li></ol>
-    <p style="margin-top:6px">Nobody wrote a rule for "cup". It learned from examples. It never saw lentils, so it can't find them. Try training your own in the <a href="#teach">Teach</a> tab.</p></section>
+    <p style="margin-top:6px">Nobody wrote a rule for "cup". It learned from examples. It never saw lentils, so it can't find them. Want boxes around grains? Open <a href="#lab">Lab</a>.</p></details>
    <section class="box ask"><b>Ask the class:</b><p>Show it something it was never taught. What does it say, and why?</p></section>
   </div>
  </div>
- <p class="note">Model: YOLO26n ("n" = nano, the smallest) by Ultralytics, trained on the COCO photo set. It runs on this Mac; no pictures are saved and none leave the room.</p>
+ <p class="note">This model knows 80 everyday things. It runs on this Mac. No pictures are saved or leave the room.</p>
 </section>
 
 <!-- 3. TEACH -->
@@ -87,7 +87,7 @@
     <li data-s="4"><b>Test</b><span>Show it again. Does it guess right? Try a new angle, or dim the light.</span></li>
     <li data-s="5"><b>Fix mistakes</b><span>Wrong guess? Add more examples of the right thing, then Train again.</span></li>
    </ol></section>
-   <section class="box big"><b>The big idea:</b><p>A model learns from <b>examples</b>, not rules. Few or same-looking examples make bad guesses. More, varied examples make better ones.</p></section>
+   <details class="box big"><summary><b>The big idea</b></summary><p>A model learns from <b>examples</b>, not rules. Few or same-looking examples make bad guesses. More, varied examples make better ones.</p></details>
    <section class="box ask"><b>What does it remember?</b><p>Not a photo. Just 16 coloured squares per example, shown under each button. That is all it uses to guess!</p></section>
   </div>
  </div>
@@ -97,14 +97,13 @@
 <!-- 4. LAB -->
 <section class="view" id="v-lab">
  <div class="lab2 yolo notips" id="wsLab">
-  <div class="proj" id="proj"><b>📁 Project: Lentil sorter</b><span id="pPics">…</span><span id="pLab"></span><span id="pAI"></span></div>
+  <div class="proj" id="proj"><b>📁 Project: Lentil sorter</b><span id="pPics">…</span><span id="pLab"></span><span id="pAI"></span><label class="tips"><input type="checkbox" id="tipsOn"> Teacher tips</label></div>
   <nav class="stepper" aria-label="Steps">
    <button class="st on" id="viewYolo"><i>1</i>What the AI sees</button><span class="ln"></span>
    <button class="st" id="viewRules"><i>2</i>Group the grains</button><span class="ln"></span>
    <button class="st" id="viewLabel"><i>3</i>Check labels</button><span class="ln"></span>
    <button class="st" id="viewTrain"><i>4</i>Train and test</button>
    <span class="hint" id="abHint">A trained model looks first. Then our own rules.</span>
-   <label class="tips"><input type="checkbox" id="tipsOn"> Teacher tips</label>
   </nav>
 
   <details class="card extra" hidden><summary class="card-h">Save and compare rules</summary>
@@ -176,7 +175,7 @@
     <button class="btn blue wide" id="tGo">🧠 Start training</button>
     <div class="bar" id="tBarW" hidden><i id="tBar"></i></div>
     <button class="btn sm" id="tAuto">🏷 Label the pictures that have no labels yet</button>
-    <p class="what" id="tMsg">Training runs on this Mac. Nothing is uploaded.</p>
+    <p class="what" id="labTrainMsg" role="status">Training runs on this Mac. Nothing is uploaded.</p>
     <button class="btn wide" id="tTry" hidden>Try our lentil AI →</button>
    </div>
    <div class="card label-only">
@@ -278,7 +277,7 @@
    <p class="key">Nothing to install on the laptops. The first time, the Mac may ask to allow incoming connections for Python: click Allow.</p></div>
   <div class="box"><div class="hd"><span class="n">2</span><h2>Cameras we can use</h2></div>
    <ul id="camList"></ul>
-   <p class="key">Any external USB camera plugged into this Mac shows up here (like the Logitech), plus the Wyze if it is set up. Built-in laptop cameras are left out. Switch it in the Lab tab.</p></div>
+   <p class="key">Any external USB camera plugged into this Mac shows up here (like the Logitech), plus the Wyze if it is set up. Built-in laptop cameras are left out. Switch it in the camera bar above the picture.</p></div>
   <div class="box"><div class="hd"><span class="n">3</span><h2>At a new place</h2></div>
    <ol><li>Bring a travel router set to our home Wi-Fi name and password. The Wyze, the Mac and the laptops all join it.</li>
    <li>No router? Plug an external USB camera (like the Logitech) into the Mac instead of the Wyze.</li>

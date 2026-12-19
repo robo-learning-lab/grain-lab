@@ -99,6 +99,9 @@ $("tTrain").onclick = () => {
   setStep(4); refresh();
 };
 $("tForget").onclick = () => {
+  const b = $("tForget");
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Tap again to delete all examples"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Forget everything"; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = "Forget everything";
   ex = {A: [], B: []}; model = null; $("tMemA").innerHTML = $("tMemB").innerHTML = "";
   $("tGuess").textContent = "Not trained yet."; $("tMsg").textContent = "Forgotten. Nothing was saved."; refresh();
 };

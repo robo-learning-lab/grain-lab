@@ -264,7 +264,7 @@ async function trainPoll() {
   $("tBarW").hidden = !run;
   $("tGo").disabled = run || !lab.pictures;
   $("tBar").style.width = st.of ? Math.round(100 * st.epoch / st.of) + "%" : (st.state === "done" ? "100%" : "0");
-  $("tMsg").textContent = run ? `Training… round ${st.epoch || 0} of ${st.of || "?"}. It looks at every picture each round.`
+  $("labTrainMsg").textContent = run ? `Training… round ${st.epoch || 0} of ${st.of || "?"}. It looks at every picture each round.`
     : st.state === "done" ? `Done! Our AI learned from ${st.pictures} picture${st.pictures === 1 ? "" : "s"}.`
     : st.state === "error" ? "Training stopped: " + (st.msg || "see data/train.log")
     : "Training runs on this Mac. Nothing is uploaded.";
@@ -306,7 +306,7 @@ async function gallery() {
 // Label every picture that has no labels yet, with our rules + the group names from step B.
 $("tAuto").onclick = async () => {
   const map = kindMap();
-  if (!mine || !namedFit || !cNames.some(n => map[n] !== undefined)) { $("tMsg").textContent = "First open a picture in step 2 and name the groups (Lentil, Peanut)."; return; }
+  if (!mine || !namedFit || !cNames.some(n => map[n] !== undefined)) { $("labTrainMsg").textContent = "First open a picture in step 2 and name the groups (Lentil, Peanut)."; return; }
   const names = await (await fetch("/captures")).json(); let done = 0, skipped = 0;
   for (const n of names) {
     if ((await (await fetch("/labels/" + n)).text()).trim()) { skipped++; continue; }
@@ -321,9 +321,9 @@ $("tAuto").onclick = async () => {
       return `${map[cNames[b.cl]]} ${f((x0 + x1) / 2)} ${f((y0 + y1) / 2)} ${f(x1 - x0)} ${f(y1 - y0)}`;
     });
     await fetch("/labels/" + n, {method: "PUT", body: rows.join("\n")});
-    done++; $("tMsg").textContent = `Labelling… ${done} done`;
+    done++; $("labTrainMsg").textContent = `Labelling… ${done} done`;
   }
-  $("tMsg").textContent = `Labelled ${done} new picture${done === 1 ? "" : "s"} (${skipped} already had labels). Check a few in step 3, then train.`;
+  $("labTrainMsg").textContent = `Labelled ${done} new picture${done === 1 ? "" : "s"} (${skipped} already had labels). Check a few in step 3, then train.`;
   redo(); trainPoll(); gallery();
 };
 $("tGo").onclick = async () => { await fetch("/train", {method: "POST"}); setTimeout(trainPoll, 800); };
