@@ -41,3 +41,8 @@ body>footer{display:none}
   html body>main h1,html body.a2 main h1,html body.a2 .how h1{font-size:27px;line-height:1.15;margin:0 0 4px}
   html body>main .lead,html body.a2 .how .lead,html body.a2 .desc{font-size:15px;margin-bottom:12px}
 }
+@media(min-width:901px){
+  body>main{padding-top:24px}
+  html body>main>h1,html body.a2 main h1,html body.a2 .how h1{font-size:40px;line-height:1.1;margin:0 0 6px}
+  html body.a2 .desc{font-size:19px}
+}
