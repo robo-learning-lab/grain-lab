@@ -205,6 +205,7 @@ function draw(){
     ctx.setLineDash(b.auto?[lw*3,lw*2]:[]);ctx.strokeStyle=c;ctx.strokeRect(x,y,bw,bh);ctx.setLineDash([]);
     if(b.auto)continue;
     const t=kname(b.k),tw=ctx.measureText(t).width+fs*.6,th=fs*1.35,ty=y-th<0?y:y-th;
+    if(bw<tw*.55)continue; // small boxes: colour only
     ctx.fillStyle=c;ctx.fillRect(x-lw/2,ty,tw,th);ctx.fillStyle='#fff';ctx.fillText(t,x+fs*.3-lw/2,ty+fs*1.02);
   }
 }
@@ -452,6 +453,7 @@ function boxesOn(x,w,list,label,min){
     x.setLineDash(ok?[]:[lw*2,lw*2]);x.strokeStyle=c;x.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);x.setLineDash([]);
     if(!ok)continue;
     const t=`${label(b)} ${Math.round(b.p*100)}%`,tw=x.measureText(t).width+fs*.6,th=fs*1.35,ty=b.y1-th<0?b.y1:b.y1-th;
+    if(b.x2-b.x1<tw*.55)continue; // small seeds: coloured box only
     x.fillStyle=c;x.fillRect(b.x1-lw/2,ty,tw,th);x.fillStyle='#fff';x.fillText(t,b.x1+fs*.3-lw/2,ty+fs*1.02);
   }
 }

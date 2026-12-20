@@ -172,6 +172,7 @@ function boxes(c,w,list,min){
     const k=KINDS[b.k]||KINDS[0];cnt[b.k]=(cnt[b.k]||0)+1;
     c.strokeStyle=k.c;c.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);
     const t=`${k.n} ${Math.round(b.p*100)}%`,tw=c.measureText(t).width+fs*.6,th=fs*1.35,ty=b.y1-th<0?b.y1:b.y1-th;
+    if(b.x2-b.x1<tw*.55)continue; // small seeds: coloured box only, so tags do not bury the seeds next to them
     c.fillStyle=k.c;c.fillRect(b.x1-lw/2,ty,tw,th);
     c.fillStyle='#fff';c.fillText(t,b.x1+fs*.3-lw/2,ty+fs*1.02);
   }
