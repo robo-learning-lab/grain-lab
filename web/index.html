@@ -17,30 +17,29 @@
 .hero .facts div{padding-right:12px}.hero .facts div+div{border-left:1px solid var(--c-line);padding-left:18px}
 .hero .facts dt{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--c-fg);line-height:1.1}
 .hero .facts dd{margin:2px 0 0;font-size:14px;color:var(--c-mut)}
-.hero figure{margin:0;background:var(--c-paper);border:1px solid var(--c-line);border-radius:20px;padding:10px;box-shadow:0 1px 2px rgba(19,27,45,.04),0 12px 32px rgba(19,27,45,.08)}
+.hero figure{margin:0;background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .hero img{width:100%;height:auto;max-height:52vh;object-fit:cover;object-position:center top;border-radius:12px;display:block}
-.hero .hero-ill{width:100%;height:auto;max-height:52vh;border-radius:12px;display:block}
-.hero figcaption{font-size:14px;color:var(--c-mut);margin:8px 4px 2px}
+.hero .hero-ill{width:100%;height:auto;max-height:52vh;border-radius:18px;display:block}
+.hero figcaption{font-size:14px;color:var(--c-mut);margin:10px 2px 0}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:14px;background:var(--c-paper);border:1px solid var(--c-line);border-radius:16px;overflow:hidden}
 .choice{display:flex;flex-direction:column;gap:2px;padding:14px 18px;color:var(--c-mut);font-size:15px;transition:background .15s}.choice+.choice{border-left:1px solid var(--c-line)}
 .choice:hover{background:var(--c-pri2)}
 .choice b{color:var(--c-fg);font-size:18px;letter-spacing:-.01em}
 .choice .go{margin-top:4px;color:var(--c-pri);font-weight:600}
 .eyebrow3{margin:26px 0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-mut)}
-.modes.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 8px;border:0;background:none;overflow:visible;border-radius:0}
-.modes.steps3 a{--a:var(--c-pri);display:flex;gap:12px;align-items:flex-start;padding:18px 20px;border:1px solid var(--c-line);border-top:5px solid var(--a);border-radius:16px;background:var(--c-paper);font-size:15px;line-height:1.5;transition:box-shadow .15s,transform .15s}
-.modes.steps3 a+a{border-left:1px solid var(--c-line)}
+.modes.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:0 0 8px;border:0;background:none;overflow:visible;border-radius:0}
+.modes.steps3 a{--a:var(--c-pri);display:flex;gap:14px;align-items:flex-start;padding:4px 0;border:0;border-radius:0;background:none;font-size:15px;line-height:1.55}
+.modes.steps3 a+a{border-left:0}
 .modes.steps3 .c1{--a:#3d63c4}.modes.steps3 .c2{--a:#ea580c}.modes.steps3 .c3{--a:#15803d}
-.modes.steps3 i{width:30px;height:30px;margin:0;font-size:15px;background:var(--a);color:#fff;border-color:var(--a)}
+.modes.steps3 i{width:36px;height:36px;margin:0;font-size:17px;background:var(--a);color:#fff;border-color:var(--a)}
 .modes.steps3 b{font-size:17px;margin-bottom:4px}
 .modes.steps3 em{display:block;margin-top:8px;font-style:normal;font-weight:700;color:var(--a)}
-.modes.steps3 a:hover{box-shadow:0 6px 18px rgba(20,30,60,.08);transform:translateY(-1px)}
 .modes.steps3 a:hover b{color:var(--a)}
 .eyebrow3.quiet{margin-top:30px}
-.choices{background:none;border:0;border-top:1px solid var(--c-line);border-radius:0;margin-top:0}
-.choice{padding:14px 18px 14px 0}.choice+.choice{border-left:0;padding-left:18px}
+.choices{background:none;border:0;border-top:1px solid var(--c-line);border-radius:0;margin-top:0;gap:36px}
+.choice{padding:14px 0}.choice+.choice{border-left:0;padding-left:0}
 .choice b{font-size:16px;font-weight:600}.choice:hover{background:none}.choice:hover b{text-decoration:underline}
-@media(max-width:900px){.modes.steps3{grid-template-columns:1fr}.modes.steps3 span{font-size:15px}.choices{grid-template-columns:1fr}.choice+.choice{padding-left:0;border-top:1px solid var(--c-line)}.choice{padding-left:0}}
+@media(max-width:900px){.modes.steps3{grid-template-columns:1fr;gap:22px}.modes.steps3 span{font-size:15px}.choices{grid-template-columns:1fr;gap:0}.choice+.choice{padding-left:0;border-top:1px solid var(--c-line)}.choice{padding-left:0}}
 .choice.main{background:var(--c-pri);border-color:var(--c-pri);color:color-mix(in srgb,var(--c-bg) 85%,var(--c-pri))}
 .choice.main b,.choice.main .go{color:var(--c-bg)}
 .choice.main:hover{background:color-mix(in srgb,var(--c-pri) 88%,#000)}
