@@ -69,26 +69,32 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 @media(max-width:640px){.stage{min-height:0}#stage .empty{padding:28px 16px}.how3{grid-template-columns:1fr;gap:6px;margin-bottom:10px}.how3 li{padding:7px 10px;font-size:14px}.how3 b{width:24px;height:24px;font-size:13px}.stage{min-height:0;aspect-ratio:16/9}.stage .empty{padding:12px 16px;font-size:15px}.acts .btn{flex-direction:column;gap:4px;font-size:13px;line-height:1.2;padding:10px 4px;min-height:62px}.samples{gap:8px}.side{gap:12px}.side .card{padding:16px}.side h2{font-size:19px;margin:0 0 10px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{padding:8px 10px}.tile span{font-size:13px}.tile b{font-size:26px}.mcard{font-size:14px}.mcard dt,.mcard dd{padding:6px 8px}.links a{min-height:44px}.stage:has(#empty:not([hidden])){aspect-ratio:auto}}
 @media(max-width:640px){.acts .btn{flex-direction:row;gap:8px;min-height:44px;font-size:15px;padding:0 16px;border-radius:999px}}
 .stage:has(#pickov:not([hidden])){min-height:290px}
+.stage .empty{display:grid;gap:6px;justify-items:center}.stage .empty b{font-size:24px;color:var(--c-fg);letter-spacing:-.01em}.stage .empty span{font-size:16px}
+.go3{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}.go3 .btn{width:auto;min-height:50px;padding:0 22px;font-size:17px}
+.next:empty{display:none}.next.win{font-size:19px;border-color:var(--c-okl,var(--c-line))}.next.win b{color:var(--c-fg)}
+details.sure summary{list-style:none;cursor:pointer}details.sure summary::-webkit-details-marker{display:none}details.sure summary h2::after{content:" ▾";font-size:14px;color:var(--c-mut)}
+.lay:has(#empty:not([hidden])) .acts{display:none} /* the start panel has the same buttons */
+.samples button{position:relative}.samples button.mine i{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--c-pri);color:#fff}
 </style>
 </head>
 <body>
 <header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><a class="ask" href="mailto:hello@twirbo.com?subject=Grain%20Lab%20question" aria-label="Ask a question or give feedback by email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question or give feedback</span></a><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button><p class="rail-note">Your pictures stay on your device.</p></div></header>
 <main>
 <h1>Try the team model</h1>
-<p class="lead">Show the team model your picture. It boxes each lentil and peanut. It only looks; it does not learn from your picture.</p>
+<p class="lead">Show it your seeds. In a few seconds it puts a box round every lentil and peanut. It only looks: nothing learns, nothing is saved.</p>
 <div class="lay">
   <div>
     <p class="next" id="next" aria-live="polite"></p>
     <div class="stage" id="stage">
       <canvas id="cv" hidden></canvas>
       <canvas id="pv" role="img" aria-label="The picture with a box around each thing the model found" hidden></canvas>
-      <div class="empty" id="empty">Pick a model, then tap a picture below to see what it finds.</div>
+      <div class="empty" id="empty"><b>Show it your seeds</b><span>Take a picture, upload one, or try ours.</span><div class="go3"><button class="btn pri" data-go="cam">Use camera</button><button class="btn" data-go="pick">Upload photos</button><button class="btn" data-go="sample">Try a sample</button></div></div>
       <div class="status" id="status"></div>
       <button class="btn pri snap" id="snap" hidden>Take picture</button>
       <div class="pickov" id="pickov"><h2>Which model should look?</h2><p>Pick one to see what it finds.</p><div class="btns" id="pickbtns"></div></div>
     </div>
     <div class="rbar" id="rbar" hidden><div class="tiles" id="tiles"></div><div class="rb2"><p id="rcap" aria-live="polite"></p><button class="btn sm" id="tog">Hide boxes</button><button class="btn sm" id="dl">Download</button></div></div>
-    <p class="lbl">Pictures <span>Tap one to check it.</span></p>
+    <p class="lbl" id="plbl">Pictures <span>Tap one to check it.</span></p>
     <div class="samples" id="samples"></div>
     <div class="acts">
       <button class="btn pri" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Use camera</span></button>
@@ -98,18 +104,17 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
   </div>
   <div class="side">
     <div class="card">
-      <h2>Which model?</h2>
+      <h2>Which model looks?</h2>
       <div class="models" id="models" role="group" aria-label="Which model"></div>
       <p class="mut" id="mnote" style="margin:10px 0 0;font-size:15px"></p>
       <p class="mline" id="mcard"></p>
       <div id="mine"></div>
     </div>
-    <div class="card">
-      <div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
+    <details class="card sure"><summary class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></summary>
       <p class="mut" style="margin:8px 0 0;font-size:16px">Show boxes only when it is this sure.</p>
       <input type="range" id="sure" min="10" max="95" step="5" value="30" aria-label="Sureness">
       <div class="ticks"><span>10%</span><span>50%</span><span>95%</span></div>
-    </div>
+    </details>
     
     <div class="card">
       <h2>What next?</h2>
@@ -131,7 +136,7 @@ const MODELS={
     card:[['Finds','peanut, not peanut'],['Learned from','21 pictures: 83 peanuts, 372 other grains'],['Score','0.59 on 4 pictures it never saw (1 is perfect)'],['Weak at','few peanuts to learn from'],['Started from','YOLO26n, a ready-made model'],['Made','18 Dec 2026, on the coach’s Mac']]}
 };
 const PAL=['#3d63c4','#ea580c','#dc2626','#6b7280','#7d70bf','#1f9d55'];
-let cur=MODELS[new URLSearchParams(location.search).get('m')]?new URLSearchParams(location.search).get('m'):null,KINDS=cur?MODELS[cur].kinds:[];
+let cur=MODELS[new URLSearchParams(location.search).get('m')]?new URLSearchParams(location.search).get('m'):'lentils',KINDS=MODELS[cur].kinds; // the team model looks first; other models are in the side panel
 const SAMPLES=['sample-20261216-221142.jpg','sample-20261216-221307.jpg','sample-20261216-221124.jpg'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),status=$('status');
@@ -283,11 +288,11 @@ function nextHint(){
   const n=$('next');if(!n)return;
   if(!cur){n.innerHTML='<b>Start here:</b> pick a model.';return}
   if(stream){n.innerHTML='<b>Live camera:</b> point it at your seeds. Press Take picture to keep one.';return}
-  if(!sel){n.innerHTML='<b>Next:</b> tap a picture below, or use your camera.';return}
+  if(!sel){n.innerHTML='';return}
   const c=sel.cnt;
   if(!c){n.innerHTML='<b>Looking…</b> the model is reading your picture.';return}
-  const found=KINDS.map((k,i)=>c[i]?c[i]+' '+esc(k.n):'').filter(Boolean).join(', ');
-  n.innerHTML=found?`<b>It found ${found}.</b> Try another picture, change Sureness, or <a href="/make/">make your own model →</a>`:'<b>Nothing found.</b> Lower the Sureness, or try another model or picture.';
+  const parts=KINDS.map((k,i)=>c[i]?c[i]+' '+esc(k.n)+(c[i]>1?'s':''):'').filter(Boolean),found=parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts.at(-1):parts[0]||'';
+  n.className='next'+(found?' win':'');n.innerHTML=found?`<b>It found ${found}!</b> Try another picture. Want one that finds <i>your</i> things? <a href="/make/">Make your own model →</a>`:'<b>Nothing found.</b> Lower the Sureness, or try another model or picture.';
 }
 function syncPick(){$('pickov').hidden=!!cur;document.querySelector('.side .card').classList.toggle('attn',!cur);nextHint()}
 function modelButtons(){
@@ -313,9 +318,22 @@ async function addURL(u,name,btn){try{const i=await loadURL(u);await addCard(i,u
 $('samples').innerHTML=SAMPLES.map(f=>`<button data-f="${f}" aria-label="Show this sample photo"><img src="/samples/${f}" alt="Lentils and peanuts on white paper" loading="lazy"></button>`).join('');
 $('samples').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b._c)select(b._c);else if(b.dataset.f&&!b._busy){b._busy=1;addURL('/samples/'+b.dataset.f,'Sample photo',b)}
+  if(b._c)select(b._c);else if(b.dataset.u&&!b._busy){b._busy=1;addURL(b.dataset.u,'Your picture',b)}else if(b.dataset.f&&!b._busy){b._busy=1;addURL('/samples/'+b.dataset.f,'Sample photo',b)}
 };
+// Your pictures from Make (saved in this browser) come first, before our samples. Read only.
+(async()=>{try{
+  if(!indexedDB.databases||!(await indexedDB.databases()).some(d=>d.name==='grainlab'))return;
+  const db=await new Promise((ok,no)=>{const r=indexedDB.open('grainlab',2);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onupgradeneeded=()=>r.transaction.abort()});
+  if(!db.objectStoreNames.contains('pics')){db.close();return}
+  const all=await new Promise(ok=>{const q=db.transaction('pics').objectStore('pics').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])});db.close();
+  const mine=all.filter(p=>p&&p.blob&&!p.demo&&p.src!=='sample').sort((a,b)=>(b.t||0)-(a.t||0));
+  if(!mine.length)return;
+  $('samples').insertAdjacentHTML('afterbegin',mine.map(p=>`<button class="mine" data-u="${URL.createObjectURL(p.blob)}" aria-label="Show your picture"><img alt="Your picture"><i>Yours</i></button>`).join(''));
+  $('samples').querySelectorAll('button.mine').forEach(b=>b.querySelector('img').src=b.dataset.u);
+  $('plbl').innerHTML=`Pictures <span>Your ${mine.length} picture${mine.length>1?'s':''} from Make first, then ours. Tap one.</span>`;
+}catch(e){console.warn(e)}})();
 $('pick').onclick=()=>$('file').click();
+$('empty').onclick=e=>{const g=e.target.closest('[data-go]');if(!g)return;if(g.dataset.go==='sample')document.querySelector('#samples button[data-f]')?.click();else $(g.dataset.go).click()};
 $('file').onchange=()=>{
   for(const f of $('file').files)addURL(URL.createObjectURL(f),f.name);
   $('file').value='';

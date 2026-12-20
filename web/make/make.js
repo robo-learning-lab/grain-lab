@@ -67,8 +67,8 @@ function renderStepper(){
   const T=['',
     ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
     ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.','Turns each box into a flash card, with your name for it on the back.'],
-    ['Teach your model','Press Start training, then watch the three parts light up.','Practises on your practice cards for 30 rounds, then takes a test on cards it never saw.'],
-    ['Try your model on a new picture','Pick or take a picture it has never seen.','Your model finds each thing and names it.']][step];
+    ['Teach your model','Give it a name, press Start training, then watch the three parts light up.','Practises on your practice cards for 30 rounds, then takes a test on cards it never saw.'],
+    [useSaved?.name?`Try ${esc(useSaved.name)} on a new picture`:'Try your model on a new picture','Pick or take a picture it has never seen.','Your model finds each thing and names it.']][step];
   const C=step<4?['Your model: learns from this','Team model: does not change']:['Your model: finding things','Team model: only if you compare'];
   $('task').innerHTML=`<div class="tt"><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
   {const c={sample:0,camera:0,upload:0,mine:0};pics.forEach(p=>c[srcOf(p)]++);const own=c.camera+c.upload+c.mine,el=$('srcnote');
