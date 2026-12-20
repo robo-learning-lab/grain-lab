@@ -23,33 +23,43 @@ Do these steps once. They take about 15 minutes.
 
 1. **Install the tools.** Open Terminal and run:
 
-       xcode-select --install          # git (skip if it says it is already installed)
-       /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"   # Homebrew (skip if `brew` works)
-       brew install python ffmpeg
+   ```
+   xcode-select --install          # git (skip if it says it is already installed)
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"   # Homebrew (skip if `brew` works)
+   brew install python ffmpeg
+   ```
 
 2. **Get the code.**
 
-       cd ~ && mkdir -p github && cd github
-       git clone https://github.com/robo-learning-lab/grain-lab.git
-       cd grain-lab
-       git checkout feat/one-place      # newest work; use main after PR #14 is merged
+   ```
+   cd ~ && mkdir -p github && cd github
+   git clone https://github.com/robo-learning-lab/grain-lab.git
+   cd grain-lab
+   git checkout feat/one-place      # newest work; use main after PR #14 is merged
+   ```
 
 3. **Install the AI library** (Ultralytics, for the Objects tab and for training):
 
-       python3 -m venv .venv
-       .venv/bin/pip install ultralytics
+   ```
+   python3 -m venv .venv
+   .venv/bin/pip install ultralytics
+   ```
 
 4. **Get the ready-made model** (YOLO26n, about 6 MB, downloaded once):
 
-       mkdir -p models
-       cd models && ../.venv/bin/python -c "from ultralytics import YOLO; YOLO('yolo26n.pt')" && cd ..
-       ls models/yolo26n.pt             # must exist
+   ```
+   mkdir -p models
+   cd models && ../.venv/bin/python -c "from ultralytics import YOLO; YOLO('yolo26n.pt')" && cd ..
+   ls models/yolo26n.pt             # must exist
+   ```
 
 5. **Connect a camera.** Use an external camera only.
    - **USB camera** (for example a Logitech): plug it in. Nothing else to do.
    - **Wyze camera on Wi-Fi:** make the file `~/.config/fll-seed/wyze.env` with one line:
 
-         WYZE_RTSP_URL=rtsp://USER:PASSWORD@CAMERA-IP:8554/video1_unicast
+     ```
+     WYZE_RTSP_URL=rtsp://USER:PASSWORD@CAMERA-IP:8554/video1_unicast
+     ```
 
      Keep this file on the Mac. Never commit it or send it. Turn **night vision off** in the Wyze app.
 
@@ -66,7 +76,9 @@ Do these steps once. They take about 15 minutes.
 
 7. **Start it.**
 
-       ./start.sh
+   ```
+   ./start.sh
+   ```
 
    Open http://localhost:8730/ on this Mac. The **Setup** tab shows the address for other laptops on the same Wi-Fi. Stop with Ctrl-C.
 
@@ -104,15 +116,19 @@ Your pictures stay on your device. The site sends nothing.
 4. **Check the boxes.** Open the Mac app, Lab tab, step **Label**. Look at the new pictures and fix wrong boxes.
 5. **Train.** In the Lab tab, step **Train** (about 7 minutes on the Mac GPU), or in Terminal:
 
-       .venv/bin/python train.py
+   ```
+   .venv/bin/python train.py
+   ```
 
    It writes `models/lentils.pt` (used by the Mac app) and `models/team.onnx` (for the website), and keeps the old one in `models/history/`.
 6. **Put the new model on the website** (owner only):
 
-       cp models/team.onnx web/model/lentils.onnx
-       git add web/model/lentils.onnx && git commit -m "model: team model retrained with N new pictures"
-       git push
-       cd web && vercel deploy --prod
+   ```
+   cp models/team.onnx web/model/lentils.onnx
+   git add web/model/lentils.onnx && git commit -m "model: team model retrained with N new pictures"
+   git push
+   cd web && vercel deploy --prod
+   ```
 
    Then open https://grainlab.twirbo.com/try/ and try a picture.
 
