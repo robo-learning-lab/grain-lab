@@ -14,6 +14,9 @@ let kinds=JSON.parse(localStorage.getItem('gl-kinds')||'null')||['Lentil','Peanu
 let kind=0,pics=[],cur=null,img=null,drag=null,step=1,stream=null,camFor=0,fileFor=1;
 let head=null,headKinds=[],labelsV=0,trainedV=-1,training=false,lastRun=null,useSaved=null;
 const kname=k=>kinds[k]||'?',kcol=k=>COLORS[k%8];
+const srcOf=p=>p.demo||p.src==='sample'?'sample':(p.src||'mine'),SRCN={sample:'Sample',camera:'Camera',upload:'Uploaded',mine:'Yours'};
+function setSrc(id,p){const t=$(id);if(!t)return;if(!p){t.hidden=true;return}const s=srcOf(p);t.className='srcbig '+(s==='sample'?'sample':'mine');t.textContent=s==='sample'?'SAMPLE picture, not yours':'Your picture · '+SRCN[s];t.hidden=false}
+const trainedText=t=>!t?'':t.sample&&!t.own?`${t.sample} SAMPLE pictures only`:t.sample?`${t.sample} sample + ${t.own} of your own pictures`:`${t.own} of your own pictures`;
 
 // ---- IndexedDB: one record per picture {id, blob, w, h, boxes:[{k,x1,y1,x2,y2,auto?}] in 0..1, demo?}
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('grainlab',2);
@@ -25,7 +28,7 @@ const dbp=new Promise((ok,no)=>{const r=indexedDB.open('grainlab',2);
   r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();ok(r.result)};r.onerror=()=>no(r.error)});
 const tx=async(mode,fn,store='pics')=>{const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction(store,mode),s=t.objectStore(store),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onabort=t.onerror=()=>no(t.error)})};
 const dbAll=()=>tx('readonly',s=>s.getAll());
-const save=p=>tx('readwrite',s=>s.put({id:p.id,blob:p.blob,w:p.w,h:p.h,boxes:p.boxes,t:p.t,demo:p.demo}));
+const save=p=>tx('readwrite',s=>s.put({id:p.id,blob:p.blob,w:p.w,h:p.h,boxes:p.boxes,t:p.t,demo:p.demo,src:p.src}));
 const dbDel=id=>tx('readwrite',s=>s.delete(id));
 const loadURL=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 const picImg=p=>p.imgP||(p.imgP=loadURL(p.url));
@@ -68,6 +71,9 @@ function renderStepper(){
     ['Try your model on a new picture','Pick or take a picture it has never seen.','Your model finds each thing and names it.']][step];
   const C=step<4?['Your model: learns from this','Team model: does not change']:['Your model: finding things','Team model: only if you compare'];
   $('task').innerHTML=`<div class="tt"><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
+  {const c={sample:0,camera:0,upload:0,mine:0};pics.forEach(p=>c[srcOf(p)]++);const own=c.camera+c.upload+c.mine,el=$('srcnote');
+    if(!pics.length||step===4)el.hidden=true;else{el.hidden=false;el.className='srcnote '+(c.sample?'sample':'mine');
+      el.innerHTML=c.sample&&!own?`<b>These are SAMPLE pictures.</b> ${c.sample} ready-made practice photos, not yours. Take or upload your own to teach your own model.`:c.sample?`<b>Mixed.</b> ${c.sample} sample + ${own} of your own pictures. Delete the samples to train only on yours.`:`<b>Your own pictures.</b> ${[c.camera&&c.camera+' taken with the camera',c.upload&&c.upload+' uploaded',c.mine&&c.mine+' yours'].filter(Boolean).join(', ')}.`}}
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){
@@ -97,10 +103,10 @@ function changed(){
 
 // ---- Step 1: Pictures
 function thumbs(el,small){
-  el.innerHTML=pics.map((p,i)=>`<button data-id="${p.id}" class="${cur===p?'on':''}" aria-label="Picture ${i+1} with ${p.boxes.length} boxes"><img src="${p.url}" alt=""><span class="${p.boxes.length?'':'zero'}">${p.boxes.length}</span></button>`).join('');
+  el.innerHTML=pics.map((p,i)=>`<button data-id="${p.id}" class="${cur===p?'on':''}" aria-label="Picture ${i+1} with ${p.boxes.length} boxes"><img src="${p.url}" alt=""><i class="src ${srcOf(p)==='sample'?'sample':'mine'}">${SRCN[srcOf(p)]}</i><span class="${p.boxes.length?'':'zero'}">${p.boxes.length}</span></button>`).join('');
 }
 function renderS1(){
-  const n=pics.length;
+  const n=pics.length;setSrc('src1',cur);
   $('count1').textContent=`${n} of ${TARGET} picture${TARGET>1?'s':''}`;
   $('meter1').style.width=Math.min(100,n/TARGET*100)+'%';
   thumbs($('thumbs1'));$('del1').disabled=!cur;
@@ -122,8 +128,8 @@ $('file').onchange=async()=>{
       const u=URL.createObjectURL(f);
       const i=await loadURL(u).catch(()=>null);
       if(!i){URL.revokeObjectURL(u);continue}
-      if(fileFor===1){cur=await addFrom(i,i.naturalWidth,i.naturalHeight);URL.revokeObjectURL(u)}
-      else useOn(i,u,f.name);
+      if(fileFor===1){cur=await addFrom(i,i.naturalWidth,i.naturalHeight,{src:'upload'});URL.revokeObjectURL(u)}
+      else useOn(i,u,f.name,'upload');
     }
     if(fileFor===1){stopCam();renderS1()}
   }finally{$('reset').disabled=false}
@@ -155,8 +161,8 @@ async function startCam(n){
 $('cam1').onclick=()=>startCam(1);$('cam4').onclick=()=>startCam(4);
 $('snap').onclick=async()=>{
   if(!vid.videoWidth)return;
-  if(camFor===1){cur=await addFrom(vid,vid.videoWidth,vid.videoHeight);thumbs($('thumbs1'));const n=pics.length;$('count1').textContent=`${n} of ${TARGET} pictures`;$('meter1').style.width=Math.min(100,n/TARGET*100)+'%';$('del1').disabled=false;renderStepper()}
-  else{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);useOn(c,c.toDataURL('image/jpeg',.9),'Camera picture')}
+  if(camFor===1){cur=await addFrom(vid,vid.videoWidth,vid.videoHeight,{src:'camera'});thumbs($('thumbs1'));const n=pics.length;$('count1').textContent=`${n} of ${TARGET} pictures`;$('meter1').style.width=Math.min(100,n/TARGET*100)+'%';$('del1').disabled=false;renderStepper()}
+  else{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);useOn(c,c.toDataURL('image/jpeg',.9),'Camera picture','camera')}
 };
 
 // ---- Demo: our sample pictures with boxes already drawn (dashed, for kids to check)
@@ -169,7 +175,7 @@ $('demo').onclick=async()=>{
     let first=null,added=false;
     for(const f of SAMPLES){
       let p=pics.find(x=>x.demo===f);
-      if(!p){added=true;const i=await loadURL('/samples/'+f);p=await addFrom(i,i.naturalWidth,i.naturalHeight,{demo:f});p.boxes=(key[f]||[]).map(b=>({...b,k:b.k?P:L,auto:true}));await save(p)}
+      if(!p){added=true;const i=await loadURL('/samples/'+f);p=await addFrom(i,i.naturalWidth,i.naturalHeight,{demo:f,src:'sample'});p.boxes=(key[f]||[]).map(b=>({...b,k:b.k?P:L,auto:true}));await save(p)}
       first=first||p;
     }
     cur=first;kind=L;if(added)changed();go(2);
@@ -191,6 +197,7 @@ $('kinds').onclick=e=>{
   renderKinds();
 };
 function openPic(p){
+  setSrc('src2',p);
   cur=p;img=null;thumbs($('thumbs2'));
   if(!p){cv.hidden=true;$('empty2').hidden=false;return}
   picImg(p).then(i=>{if(cur!==p)return;img=i;cv.width=p.w;cv.height=p.h;cv.hidden=false;$('empty2').hidden=true;draw()});
@@ -401,7 +408,7 @@ $('train').onclick=async()=>{
     cardsU.length=0;$('results').replaceChildren();
     trainedV=labelsV;lastRun={split,pred,losses};
     await saveModel();
-    phase(4);summary(pred);{const np=split.practice.length,nt=split.test.length,right=pred.slice(np).filter((k,j)=>k===split.test[j].k).length;prog.textContent=`Done. It practised on ${np} cards for ${ROUNDS} rounds, then got ${right} of ${nt} test cards right. Saved as "${useSaved?useSaved.name:'your model'}" in this browser only.`}$('train').textContent='Train again';
+    phase(4);summary(pred);{const np=split.practice.length,nt=split.test.length,right=pred.slice(np).filter((k,j)=>k===split.test[j].k).length;prog.textContent=`Done. ${useSaved?`Trained on ${trainedText(useSaved.trainedOn)}. `:''}It practised on ${np} cards for ${ROUNDS} rounds, then got ${right} of ${nt} test cards right. Saved as "${useSaved?useSaved.name:'your model'}" in this browser only.`}$('train').textContent='Train again';
   }catch(e){console.warn(e);prog.textContent='Something went wrong while training. Check your internet and try again.';if(useSaved){head=null;headKinds=useSaved.used.slice()}}
   training=false;$('reset').disabled=false;$('train').disabled=false;$('demo').disabled=false;renderStepper();
 };
@@ -486,12 +493,12 @@ function renderUse(){
   totalsU();
 }
 $('samples4').onclick=e=>{const b=e.target.closest('button');if(b)useURL('/samples/'+b.dataset.f,b.dataset.f)};
-async function useURL(u,name){try{const i=await loadURL(u);await useOn(i,u,name)}catch(e){console.warn(e)}}
+async function useURL(u,name){try{const i=await loadURL(u);await useOn(i,u,name,'sample')}catch(e){console.warn(e)}}
 let useLock=Promise.resolve();
-function useOn(el,url,name){
+function useOn(el,url,name,src){
   const w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,r=Math.min(1,1200/Math.max(w,h));
   const card=document.createElement('article');card.className='res'+($('cmp').checked?' three':'');
-  card.innerHTML=`<div class="pair"><figure><figcaption>Your picture</figcaption><img alt="Original picture"></figure><figure><figcaption>Your model found</figcaption><canvas role="img" aria-label="New picture with boxes from your model"></canvas></figure><figure class="ours" ${$('cmp').checked?'':'hidden'}><figcaption>Team model found</figcaption><canvas role="img" aria-label="New picture with boxes from our model"></canvas></figure></div><p class="cap"></p>`;
+  card.innerHTML=`<div class="pair"><figure><figcaption>${src==='sample'?'<span class="src sample">Sample</span> picture':'<span class="src mine">'+(src==='camera'?'Camera':'Uploaded')+'</span> picture'}</figcaption><img alt="Original picture"></figure><figure><figcaption>Your model found</figcaption><canvas role="img" aria-label="New picture with boxes from your model"></canvas></figure><figure class="ours" ${$('cmp').checked?'':'hidden'}><figcaption>Team model found</figcaption><canvas role="img" aria-label="New picture with boxes from our model"></canvas></figure></div><p class="cap"></p>`;
   card.querySelector('img').src=url;
   const out=card.querySelector('canvas'),ours=card.querySelector('.ours canvas');
   out.width=ours.width=Math.round(w*r);out.height=ours.height=Math.round(h*r);
@@ -592,7 +599,8 @@ async function saveModel(){
       await modelTx('readwrite',s=>s.put({artifacts,pred,losses,held,labels:signature(),kinds},'current'));
       const all=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id);
       const id='m'+Date.now().toString(36),name=($('mname').value.trim()||`Model ${all.length+1}`).slice(0,30);
-      const rec={id,name,t:Date.now(),artifacts,pred,losses,kinds:kinds.slice(),used:headKinds.slice()};
+      const sc={sample:0,own:0};pics.filter(p=>p.boxes.length).forEach(p=>srcOf(p)==='sample'?sc.sample++:sc.own++);
+      const rec={id,name,t:Date.now(),artifacts,pred,losses,kinds:kinds.slice(),used:headKinds.slice(),trainedOn:sc};
       await modelTx('readwrite',s=>s.put(rec,'m:'+id));
       useSaved=rec;$('mname').value='';
       return {modelArtifactsInfo:tf.io.getModelArtifactsInfoForJSON(artifacts)};
@@ -685,7 +693,7 @@ function adopt(m){useSaved=m;head=null;headKinds=m.used.slice()}
 async function renderModels(){
   const list=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id).sort((a,b)=>b.t-a.t);
   const html='<h2 class="h3">Your models</h2>'+(list.length?list.map(m=>{const on=useSaved&&useSaved.id===m.id;
-    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small><span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>')+'<p class="mut" style="margin:10px 0 0;font-size:14px">Saved in this browser only. Nothing is sent to us.</p>';
+    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small>${m.trainedOn?`<small>${m.trainedOn.sample&&!m.trainedOn.own?'<b class="src sample">Trained on sample pictures only</b>':'Trained on '+esc(trainedText(m.trainedOn))}</small>`:''}<span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>')+'<p class="mut" style="margin:10px 0 0;font-size:14px">Saved in this browser only. Nothing is sent to us.</p>';
   for(const id of ['mm1','mm4']){const e=$(id);if(e)e.innerHTML=html}
 }
 function downloadModel(m){

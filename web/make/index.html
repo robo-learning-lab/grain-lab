@@ -206,6 +206,20 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 }
 </style>
 <style>
+.src{display:inline-block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid}
+.src.sample,.srcbig.sample{background:#fff4d6;color:#7a4b00;border-color:#f0c36a}.src.mine,.srcbig.mine{background:var(--c-pri2);color:var(--c-pri);border-color:var(--c-pri)}
+.thumbs button{position:relative}.thumbs button .src{position:absolute;left:6px;top:6px;z-index:1}
+.stage{position:relative}.srcbig{position:absolute;left:12px;top:12px;z-index:3;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid}
+.srcnote{margin:0 0 14px;padding:12px 16px;border-radius:12px;border:1px solid;font-size:16px;line-height:1.45}
+.srcnote.sample{background:#fff4d6;border-color:#f0c36a;color:#5c3900}.srcnote.mine{background:var(--c-pri2);border-color:var(--c-pri);color:var(--c-fg)}
+.side details.more{background:var(--c-paper);border:1px solid var(--c-line);border-radius:14px;padding:0 16px;margin:0 0 12px}
+.side details.more.flat{border:0;background:none;padding:0;margin:8px 0 0}
+.side details.more>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;font-weight:700;font-size:16px;color:var(--c-fg)}
+.side details.more.flat>summary{padding:4px 0;font-size:15px;font-weight:600}
+.side details.more>summary::-webkit-details-marker{display:none}
+.side details.more>summary::after{content:"Read more ▾";font-weight:500;font-size:14px;color:var(--c-pri)}
+.side details.more[open]>summary::after{content:"Hide ▴"}
+.side details.more .mb{padding:0 0 12px;font-size:15px;color:var(--c-mut)}.side details.more .mb p{margin:0 0 8px;color:var(--c-mut)}.side details.more .mb b{color:var(--c-fg)}
 .doing{margin:0 0 14px;padding:12px 16px;border:1px solid var(--c-line);border-left:4px solid var(--c-pri);border-radius:12px;background:var(--c-bg);font-size:16px;line-height:1.45;color:var(--c-fg)}.doing:empty{display:none}
 .mname{flex:1 1 180px;min-width:0;min-height:40px;padding:0 14px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-bg);color:var(--c-fg);font:inherit}
 .mrow{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--c-line)}.mrow:first-of-type{border-top:0}
@@ -226,6 +240,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
 <div class="task" id="task" role="status"></div>
+<p class="srcnote" id="srcnote" hidden></p>
 <div class="demo" id="demoBar"><button class="btn" id="demo">Use sample pictures</button><span>Practise with 3 ready-made pictures.</span></div>
 
 
@@ -234,7 +249,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s1" class="step">
 <div class="lay">
   <div>
-    <div class="stage" id="stage1"><div class="empty" id="empty1">Spread your things on white paper and take pictures.</div></div>
+    <div class="stage" id="stage1"><span class="srcbig" id="src1" hidden></span><div class="empty" id="empty1">Spread your things on white paper and take pictures.</div></div>
     <div class="thumbs" id="thumbs1"></div>
     <button class="btn pri" id="go2" hidden disabled>Next: Label →</button>
   </div>
@@ -252,9 +267,9 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     </div>
     <button class="linkbtn" id="reset">Start over: delete all my pictures and boxes</button>
     </div>
-    <div class="why"><h2>What's happening?</h2>
+    <details class="more"><summary>What's happening?</summary><div class="mb">
       <p><b>The big idea:</b> a model can only learn from the pictures you show it.</p>
-      <p><b>Ask the class:</b> what would go wrong if every picture had only lentils in it?</p></div>
+      <p><b>Ask the class:</b> what would go wrong if every picture had only lentils in it?</p></div></details>
   </div>
 </div>
 </section>
@@ -263,19 +278,19 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <div class="lay">
   <div>
     <div class="lbar"><div class="kinds" id="kinds"></div><button class="btn sm undo" hidden title="Undo (Ctrl+Z)">↶ Undo</button><p class="hint">Tap a box to change or remove it.</p></div>
-    <div class="stage" id="stage2"><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
+    <div class="stage" id="stage2"><span class="srcbig" id="src2" hidden></span><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
     <div class="srow"><div class="thumbs strip" id="thumbs2"></div><button class="btn pri" id="go3" hidden disabled>Next: Train →</button></div>
     <details class="fcs"><summary>See your flash cards</summary><div class="decks" id="decks"></div></details>
   </div>
   <div class="side">
     <div class="coach" id="coach"></div>
-    <div class="card"><h2 class="h3">Add to the team model</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac.</p><button class="btn sm" id="dl2" disabled>Download pictures and boxes</button></div>
+    <div class="card"><h2 class="h3">Add to the team model</h2><button class="btn sm" id="dl2" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac. Nothing is sent from here.</p></div></details></div>
     
-    <div class="card"><h2 class="h3">How to label</h2>
-      <p class="mut" id="autonote" hidden style="margin:0 0 8px;font-size:15px"><b style="color:var(--c-fg)">Dashed boxes</b> were drawn by the computer. Check each one.</p><ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
-    <div class="why"><h2>What's happening?</h2>
+    <details class="more"><summary>How to label</summary><div class="mb">
+      <p class="mut" id="autonote" hidden style="margin:0 0 8px;font-size:15px"><b style="color:var(--c-fg)">Dashed boxes</b> were drawn by the computer. Check each one.</p><ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div></details>
+    <details class="more"><summary>What's happening?</summary><div class="mb">
       <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card for practice or testing.</p>
-      <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></div>
+      <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></div></details>
   </div>
 </div>
 </section>
@@ -305,12 +320,12 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     <div class="summary" id="summary" hidden></div>
   </div>
   <div class="side">
-    <div class="why"><h2>What's happening?</h2>
+    <details class="more"><summary>What's happening?</summary><div class="mb">
       <p><b>Where:</b> right here, in this browser. Nothing is sent to us or to the coach's Mac. Your model is saved on this device.</p>
       <p><b>The big idea:</b> each round, it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</p>
       <p><b>Fingerprints:</b> a ready-made picture model turns each card into 1,280 numbers about shape, colour and texture. Your model learns from those numbers.</p>
       <p>We set whole pictures aside. The test score counts how many of their cards your model names correctly.</p>
-      <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div>
+      <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div></details>
   </div>
 </div>
 </section>
@@ -329,7 +344,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <div class="side">
     <div class="card" id="mm4"></div>
     <div class="card"><h2 class="h3">What your model found</h2><div class="tiles" id="tiles"></div><p class="mut" id="tsum" style="margin:8px 0 0;font-size:15px">Totals across your pictures.</p></div>
-    <div class="card"><h2 class="h3">Add to the team model</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac.</p><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button></div>
+    <div class="card"><h2 class="h3">Add to the team model</h2><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac. Nothing is sent from here.</p></div></details></div>
     <div class="card"><div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
       <p class="mut" style="margin:6px 0 0;font-size:15px">Only name a thing when the model is at least this sure.</p>
       <input type="range" id="sure" min="10" max="95" step="5" value="30" aria-label="Sureness"></div>
@@ -340,10 +355,10 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
       <ol><li>Download your pictures and boxes.</li><li>Unzip. In Terminal, in that folder:<br><code>pip install ultralytics</code><br><code>yolo detect train data=data.yaml model=yolo26n.pt epochs=100 imgsz=640</code></li><li>It takes about 10 minutes.</li></ol>
       <button class="btn" id="dl" disabled>Download pictures and boxes</button>
       <p style="margin:10px 0 0;font-size:15px"><a href="https://github.com/robo-learning-lab/grain-lab">Full steps on GitHub →</a></p></details>
-    <div class="why"><h2>What's happening?</h2>
+    <details class="more"><summary>What's happening?</summary><div class="mb">
       <p><b>The big idea:</b> a model is what the computer learned, saved, so it can name things it has never seen.</p>
       <p>First a simple rule finds dark spots on the white paper. Then your model names each one.</p>
-      <p><b>Ask the class:</b> where does the team model do better than your model, and why?</p></div>
+      <p><b>Ask the class:</b> where does the team model do better than your model, and why?</p></div></details>
   </div>
 </div>
 </section>
