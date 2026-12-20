@@ -60,7 +60,7 @@ function renderStepper(){
   $('back').disabled=step<=1||training;$('back').textContent=step>1?'← '+N[step-1]:'← Back';
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
-  $('dl2').disabled=!pics.some(p=>p.boxes.length);
+  $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);
   const T=['',
     ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
     ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.','Turns each box into a flash card, with your name for it on the back.'],
@@ -173,7 +173,7 @@ $('demo').onclick=async()=>{
     }
     cur=first;kind=L;if(added)changed();go(2);
   }catch(e){console.warn(e);alert('The sample pictures did not load. Check your internet.')}
-  $('reset').disabled=false;btn.disabled=false;btn.textContent='Use our sample pictures';
+  $('reset').disabled=false;btn.disabled=false;btn.textContent='Use sample pictures';
 };
 
 // ---- Step 2: Label
@@ -405,9 +405,9 @@ function summary(pred){
   const card=it=>`<span class="fc bad" title="${esc(kname(it.k))}, it said ${esc(kname(pred[(split.test.includes(it)?np+split.test.indexOf(it):split.practice.indexOf(it))]))}"><img src="${thumbCache.get(it.key)}" alt=""><span class="r">✗</span></span>`;
   $('summary').innerHTML=`<h2>You trained a model!</h2>
     <p>Test score: <b>${right} of ${nt} test cards right (${pct}%)</b>. These cards came from pictures your model never practised on.</p>
-    ${wrongT.length?`<p>Test cards it still gets wrong:</p><div class="cards">${wrongT.map(card).join('')}</div>`:'<p>It gets every test card right.</p>'}
+    ${wrongT.length?`<p>Test cards it still gets wrong:</p><div class="cards">${wrongT.map(card).join('')}</div>`:''}
     ${wrongP.length?`<p style="margin-top:10px">Practice cards it still gets wrong:</p><div class="cards">${wrongP.map(card).join('')}</div>`:''}
-    <p style="margin-top:10px">Wrong cards are clues: is the box tight? Is the name right? Do you need more of that kind? Next, use it on a picture.</p>`;
+    <p style="margin-top:10px">${wrongT.length||wrongP.length?'Wrong cards are clues: is the box tight? Is the name right? Do you need more of that kind? ':''}Next, use it on a picture.</p>`;
   $('summary').hidden=false;
 }
 
@@ -553,7 +553,7 @@ function zip(files){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e],{type:'application/zip'});
 }
-$('dl2').onclick=()=>$('dl').onclick();
+$('dl2').onclick=$('dl4').onclick=()=>$('dl').onclick();
 $('dl').onclick=async()=>{
   const enc=new TextEncoder(),files=[],f6=n=>n.toFixed(6);let n=0;
   const stamp=new Date().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','-')+'-'+Math.random().toString(36).slice(2,6);

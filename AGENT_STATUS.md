@@ -12,6 +12,7 @@ A 10-year-old, alone, on a phone or school laptop, opens https://grainlab.twirbo
 5. Never hits a dead end, a look-alike button, or the same thing named two ways.
 Bar for every page: symmetry, readability, repeatability (one name, one style per thing), no confusability. One right rail, white cards, pills, no full-width buttons, no wasted space.
 How we judge: screenshots desktop + phone of every step, a kid walk-through (timed), and 3 designs compared (Stitch, Fable, Codex) before building the winner.
+Walk-through 20 Dec (sample path, phone + desktop): 4 taps, 15 s to a trained model, no errors, no sideways scroll. Fixed: Train parts stacked (3 columns were 200px wide), 'our' wording gone, one name for the download, Add to the team model card on Use it too. Still to measure: a kid's own photos with hand-drawn boxes (criterion 2), explain-it check (3).
 
 ## Now (19 Dec 2026, lead)
 - Live at https://grainlab.twirbo.com from feat/one-place (PR #14 still open, not merged). Kids use it from 20 Dec.

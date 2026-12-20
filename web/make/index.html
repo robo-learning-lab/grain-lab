@@ -191,16 +191,8 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .side .card,.side .coach,.side .why,.side details.card{border:0;border-radius:0;background:none;padding:14px 0;box-shadow:none}
 .side>*+*{border-top:1px solid var(--c-line)!important}
 .side .coach.go{background:none}
-/* train: three parts side by side on wide screens */
-@media(min-width:1180px){
- .tflow{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
- .tflow .th{flex-direction:column;gap:8px}
- .tflow h2{font-size:16px}.tflow .th p{font-size:14px}
- .pgrid{grid-template-columns:1fr}.pgrid .stats{grid-template-columns:1fr}.pgrid .chart canvas{height:110px}
- .tflow .fc{width:34px;height:34px;border-radius:8px}.tflow .fc img{border-radius:6px}.tflow .fc .r{width:16px;height:16px;font-size:10px;right:-4px;top:-4px}
- .tflow .deck h3 em{display:block;width:100%}
- .stats.one{grid-template-columns:1fr}
-}
+/* train: three parts stacked; small cards so the decks stay short */
+.tflow .fc{width:34px;height:34px;border-radius:8px}.tflow .fc img{border-radius:6px}.tflow .fc .r{width:16px;height:16px;font-size:10px;right:-4px;top:-4px}
 @media(max-width:1000px){.side{border-top:1px solid var(--c-line);padding-top:2px}}
 @media(max-width:640px){
  .stepper button{font-size:13px;gap:5px}.stepper button i{width:22px;height:22px;font-size:11px}.stepper li:not(:last-child)::after{margin:0 5px}
@@ -222,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
 <div class="task" id="task" role="status"></div>
-<div class="demo" id="demoBar"><button class="btn" id="demo">Use our sample pictures</button><span>Practise with 3 of ours.</span></div>
+<div class="demo" id="demoBar"><button class="btn" id="demo">Use sample pictures</button><span>Practise with 3 ready-made pictures.</span></div>
 
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
@@ -325,9 +317,10 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
       <input type="range" id="sure" min="10" max="95" step="5" value="30" aria-label="Sureness"></div>
     <div class="card"><label class="switch"><input type="checkbox" id="cmp">Compare with the team model</label>
       <p class="mut" style="margin:6px 0 0;font-size:15px"><b style="color:var(--c-fg)">Your model:</b> you just trained it, here.<br><b style="color:var(--c-fg)">Team model:</b> the coach trained it on the Mac from 413 lentils and 91 peanuts. It is the one on Try.</p></div>
+    <div class="card"><h2 class="h3">Add to the team model</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac.</p><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button></div>
     <details class="card mac"><summary class="h3" style="font-weight:700;cursor:pointer">Train on a Mac (pro)</summary>
       <ol><li>Download your pictures and boxes.</li><li>Unzip. In Terminal, in that folder:<br><code>pip install ultralytics</code><br><code>yolo detect train data=data.yaml model=yolo26n.pt epochs=100 imgsz=640</code></li><li>It takes about 10 minutes.</li></ol>
-      <button class="btn" id="dl" disabled>Download for training</button>
+      <button class="btn" id="dl" disabled>Download pictures and boxes</button>
       <p style="margin:10px 0 0;font-size:15px"><a href="https://github.com/robo-learning-lab/grain-lab">Full steps on GitHub →</a></p></details>
     <div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> a model is what the computer learned, saved, so it can name things it has never seen.</p>
