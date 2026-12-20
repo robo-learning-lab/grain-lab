@@ -41,8 +41,8 @@ body.a2 .gb{align-items:stretch}
 @media(min-width:1100px){body.a2 ol.steps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 @media(max-width:640px){body.a2 ol.steps{grid-template-columns:1fr;gap:0;border:1px solid var(--a2-ln);border-radius:var(--a2-r);background:var(--c-paper);overflow:hidden}body.a2 ol.steps li{display:grid;grid-template-columns:30px 1fr;column-gap:10px;border:0;border-radius:0;border-top:1px solid var(--c-line);padding:10px 14px}body.a2 ol.steps li:first-child{border-top:0}body.a2 ol.steps li::before{grid-row:1/3;font-size:24px;line-height:1.1}body.a2 ol.steps h3{font-size:16px;margin:0}body.a2 ol.steps p{font-size:14px}body.a2 .many{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.a2 .many div{padding:0 10px 10px;font-size:13px}body.a2 .many b{font-size:34px}}
 /* White cards, tinted sections (Ravi: no cream, rounded, pills, colour differences) */
-body.a2 .gb .fig:first-child{background:var(--c-ok);border-color:var(--c-okb)}
-body.a2 .gb .fig:last-child{background:var(--c-bad);border-color:var(--c-badb)}
+body.a2 .gb .fig:first-child{background:var(--c-okt);border-color:var(--c-okl)}
+body.a2 .gb .fig:last-child{background:var(--c-badt);border-color:var(--c-badl)}
 body.a2 .gb svg{background:var(--c-paper);border-radius:12px}
-body.a2 .many .sun{background:var(--c-sun)}body.a2 .many .gr{background:var(--c-ok);border-color:var(--c-okb)}body.a2 .many .pe{background:var(--c-warn);border-color:var(--c-warnb)}
+body.a2 .many .sun{background:var(--c-sun)}body.a2 .many .gr{background:var(--c-okt);border-color:var(--c-okl)}body.a2 .many .pe{background:var(--c-warn);border-color:var(--c-warnb)}
 body.a2 .wyl{background:var(--c-vio);border-color:var(--c-viob)}
