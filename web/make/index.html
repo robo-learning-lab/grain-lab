@@ -39,10 +39,10 @@
 .stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
 #camBox{width:100%}
 .next{margin-top:18px;display:flex;justify-content:flex-end}
-.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.lbar .hint{margin:0;flex:1;min-width:220px}.lbar .undo{width:auto}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.lbar .hint{margin:0;flex:1;min-width:220px;font-size:15px;color:var(--c-fg)}.lbar .undo{width:auto}
 #stage2 canvas{width:auto;max-width:100%;max-height:max(260px,calc(100vh - 370px));margin:0 auto}
 body.working main>h1,body.working main>.lead{display:none}
-.flowbar #saveBar{margin:0;flex-wrap:nowrap;gap:8px}.flowbar #saved{font-size:13px;color:var(--c-mut);max-width:220px}#saveBar .btn{width:auto}
+.flowbar #saved{font-size:13px;color:var(--c-mut);max-width:200px}.linkbtn{background:none;border:0;padding:4px 0;color:var(--c-badt,#b42318);color:#b42318;font:600 14px inherit;font-family:inherit;cursor:pointer;text-align:left}.linkbtn:disabled{opacity:.4}.undo[hidden]{display:none}
 body.working .stepper{margin-bottom:10px}
 .srow{display:flex;align-items:center;gap:14px}.srow .thumbs.strip{flex:1;min-width:0;margin-top:10px}.srow .next{margin:0;flex:none}
 .fcs{margin-top:12px;border:1px solid var(--c-line);border-radius:12px;padding:10px 14px;background:var(--c-paper)}.fcs summary{cursor:pointer;font-weight:600}.fcs .decks{margin-top:10px}
@@ -139,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .mac code{font-size:13px}
 @media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stepper{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.stepper button{min-height:38px;font-size:12.5px;padding:2px 6px;gap:5px;justify-content:center}.stepper button i{width:20px;height:20px;font-size:11px}.stepper button small{display:none}
-  .acts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.acts .btn{font-size:13px;padding:0 6px;min-height:42px}.stage{min-height:150px}.demo{gap:6px 12px}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}}
+  .thumbs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.thumbs span{font-size:11px;padding:0 6px}  .acts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.acts .btn{font-size:13px;padding:0 6px;min-height:42px}.stage{min-height:150px}.demo{gap:6px 12px}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -172,11 +172,12 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
       <p class="mut" style="margin:8px 0 0;font-size:15px">Mix the kinds in each picture.</p>
     </div>
     <div class="row" style="flex-wrap:wrap;gap:8px">
-      <button class="btn pri" id="cam1">Take pictures</button>
-      <button class="btn" id="add1">Add photos</button>
+      <button class="btn pri" id="cam1">Use camera</button>
+      <button class="btn" id="add1">Upload photos</button>
       <button class="btn sm" id="del1" disabled>Delete the picked picture</button>
-      <button class="btn sm undo" disabled>↶ Undo</button>
+      <button class="btn sm undo" hidden>↶ Undo</button>
     </div>
+    <button class="linkbtn" id="reset">Start over: delete all my pictures and boxes</button>
     <div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> a model can only learn from the pictures you show it.</p>
       <p><b>Ask the class:</b> what would go wrong if every picture had only lentils in it?</p></div>
@@ -187,18 +188,17 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s2" class="step" hidden>
 <div class="lay">
   <div>
-    <div class="lbar"><div class="kinds" id="kinds"></div><button class="btn sm undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button><p class="hint">Pick a kind, then drag a box round each thing. Tap a box to change or remove it.</p></div>
+    <div class="lbar"><div class="kinds" id="kinds"></div><button class="btn sm undo" hidden title="Undo (Ctrl+Z)">↶ Undo</button><p class="hint">Pick a kind, then drag a box round each thing. Tap a box to change or remove it.</p></div>
     <div class="stage" id="stage2"><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
     <div class="srow"><div class="thumbs strip" id="thumbs2"></div><button class="btn pri" id="go3" hidden disabled>Next: Train →</button></div>
     <details class="fcs"><summary>See your flash cards</summary><div class="decks" id="decks"></div></details>
   </div>
   <div class="side">
     <div class="coach" id="coach"></div>
-    <div class="share"><b>Share with your team</b><p>Download your pictures and boxes as one file. Give it to your coach to add to the team model.</p><button class="btn" id="dl2" disabled>Download pictures and boxes</button></div>
-    <div class="autonote" id="autonote" hidden>Dashed boxes were drawn by the computer. Check each one: fix the kind, remove wrong ones, and box any it missed.</div>
-
+    <div class="card"><h2 class="h3">Share with your team</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Download your pictures and boxes as one file. Give it to your coach.</p><button class="btn sm" id="dl2" disabled>Download pictures and boxes</button></div>
+    
     <div class="card"><h2 class="h3">How to label</h2>
-      <ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
+      <p class="mut" id="autonote" hidden style="margin:0 0 8px;font-size:15px"><b style="color:var(--c-fg)">Dashed boxes</b> were drawn by the computer. Check each one.</p><ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
     <div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> your boxes and names are the answer key. Each box becomes a flash card for practice or testing.</p>
       <p><b>Ask the class:</b> what happens if you name a peanut "Lentil" by mistake?</p></div>
@@ -242,8 +242,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <div>
     <div class="acts">
       <button class="btn pri" id="cam4">Use camera</button>
-      <button class="btn" id="add4">Add a picture</button>
-      <button class="btn" id="smp4">Try all samples</button>
+      <button class="btn" id="add4">Upload photos</button>
     </div>
     <div class="stage stage4" id="stage4" hidden></div>
     <div class="samples" id="samples4"></div>
@@ -267,7 +266,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   </div>
 </div>
 </section>
-<nav class="flowbar" aria-label="Steps"><button class="btn" id="back">← Back</button><p id="where" aria-live="polite"></p><div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div><button class="btn pri" id="fwd">Next →</button></nav>
+<nav class="flowbar" aria-label="Steps"><button class="btn" id="back">← Back</button><p id="where" aria-live="polite"></p><span id="saved" role="status"></span><button class="btn pri" id="fwd">Next →</button></nav>
 <input type="file" id="file" accept="image/*" multiple>
 </main>
 <footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>

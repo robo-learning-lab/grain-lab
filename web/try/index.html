@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 .links a{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--c-line);padding:10px 2px;font-weight:600;font-size:16px}.links a:first-child{border-top:0}
 .stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
 .stage[hidden],.snap[hidden]{display:none}
-#pv{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}#pv[hidden]{display:none}.rbar{margin:14px 0 0}.rbar .tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.rb2{display:flex;align-items:center;gap:10px;margin-top:10px}.rbar[hidden]{display:none}.rb2 p{flex:1;margin:0;font-weight:700;font-size:17px;min-width:0}.rbar p small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}.rb2 .btn{width:auto;flex:none}.lbl{margin:22px 0 8px}.lbl span{font-weight:500;color:var(--c-mut);margin-left:6px}.samples button{position:relative}.samples button.on{border-color:var(--c-pri);box-shadow:0 0 0 2px var(--c-pri)}.samples b{position:absolute;right:6px;bottom:6px;background:var(--c-fg);color:var(--c-bg);font-size:12px;border-radius:6px;padding:1px 6px}
+#pv{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}#pv[hidden]{display:none}.rbar{margin:14px 0 0}.rbar .tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.rb2{display:flex;align-items:center;gap:10px;margin-top:10px}.rbar[hidden]{display:none}.rb2 p{flex:1;margin:0;font-weight:700;font-size:17px;min-width:0}.rbar p small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}.rb2 .btn{width:auto;flex:none}.lbl{margin:22px 0 8px}.lbl span{font-weight:500;color:var(--c-mut);margin-left:6px}.samples button{position:relative}.samples button.on{border-color:var(--c-pri);box-shadow:0 0 0 2px var(--c-pri)}.samples b{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px}
 .results:empty{display:none}
 .res{border:1px solid var(--c-line);border-radius:16px;padding:16px;background:var(--c-bg)}
 .res .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -81,7 +81,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
     <div class="samples" id="samples"></div>
     <div class="acts">
       <button class="btn pri" id="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Use camera</span></button>
-      <button class="btn" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>Upload your photos</button>
+      <button class="btn" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>Upload photos</button>
       <input type="file" id="file" accept="image/*" multiple>
     </div>
   </div>
@@ -196,7 +196,7 @@ function drawCard(c){
   x.drawImage(c.el,0,0,c.out.width,c.out.height);
   c.cnt=c.dets?count(c.dets):null;
   if(c.dets&&showB)boxes(x,c.out.width,c.dets,sure());
-  if(c.btn)c.btn.querySelector('b').textContent=c.cnt?c.cnt.reduce((a,b)=>a+b,0)+' found':'…';
+  if(c.btn)c.btn.querySelector('b').textContent=c.cnt?c.cnt.reduce((a,b)=>a+b,0):'…';
   if(c===sel)show();
 }
 function show(){

@@ -62,7 +62,6 @@ function renderStepper(){
   $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
   $('dl2').disabled=!pics.some(p=>p.boxes.length);
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
-  $('saveBar').hidden=!pics.length&&!lastRun&&!$('saved').textContent.trim();
 }
 function go(s){
   if(s>reach())return;
@@ -130,7 +129,7 @@ $('del1').onclick=async()=>{
 // ---- Camera (one video, moved into the step that uses it)
 function stopCam(){
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-  $('camBox').hidden=true;$('cam1').textContent='Take pictures';$('cam4').textContent='Use camera';
+  $('camBox').hidden=true;$('cam1').textContent='Use camera';$('cam4').textContent='Use camera';
   if(camFor===4)$('stage4').hidden=true;
   if(camFor===1&&step===1){camFor=0;renderS1()}
   camFor=0;
@@ -141,7 +140,7 @@ async function startCam(n){
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}
   catch(e){alert('No camera, or it was not allowed. Add photos instead.');return}
   camFor=n;const st=$('stage'+n);
-  if(n===1){st.querySelector('img')?.remove();$('empty1').hidden=true;$('cam1').textContent='Done with the camera'}
+  if(n===1){st.querySelector('img')?.remove();$('empty1').hidden=true;$('cam1').textContent='Stop camera'}
   else{st.hidden=false;$('cam4').textContent='Stop camera'}
   st.append($('camBox'));$('camBox').hidden=false;vid.srcObject=stream;await vid.play();
 }
@@ -468,7 +467,6 @@ function renderUse(){
   totalsU();
 }
 $('samples4').onclick=e=>{const b=e.target.closest('button');if(b)useURL('/samples/'+b.dataset.f,b.dataset.f)};
-$('smp4').onclick=()=>SAMPLES.forEach(f=>useURL('/samples/'+f,f));
 async function useURL(u,name){try{const i=await loadURL(u);await useOn(i,u,name)}catch(e){console.warn(e)}}
 let useLock=Promise.resolve();
 function useOn(el,url,name){
@@ -648,13 +646,12 @@ document.querySelector('main').inert=true;
 })().catch(e=>{
   console.warn(e);
   $('saved').textContent='Could not open saved work. Check browser storage and reload.';
-  $('saveBar').hidden=false;
 }).finally(()=>document.querySelector('main').inert=false);
 
 // ---- Undo: box changes and deleted pictures, newest first (button or Ctrl/Cmd+Z).
 const hist=[];
 function remember(h){hist.push(h);if(hist.length>100)hist.shift();undoBtns()}
-function undoBtns(){document.querySelectorAll('.undo').forEach(b=>b.disabled=!hist.length||training)}
+function undoBtns(){document.querySelectorAll('.undo').forEach(b=>{b.hidden=!hist.length;b.disabled=training})}
 async function undo(){
   const h=hist.pop();if(!h||training)return;
   if(h.del){pics.splice(Math.min(h.i,pics.length),0,h.del);await save(h.del);cur=h.del}
