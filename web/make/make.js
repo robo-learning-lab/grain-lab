@@ -56,6 +56,10 @@ function renderStepper(){
     if(s===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   $('go2').disabled=r<2;$('go3').disabled=r<3;$('go4').disabled=r<4;
+  const N=['','Pictures','Label','Train','Use it'],why=['',`Add at least one picture`,`Each kind needs ${MIN} boxes`,'Train it first',''];
+  $('back').disabled=step<=1||training;$('back').textContent=step>1?'← '+N[step-1]:'← Back';
+  $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
+  $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
   $('saveBar').hidden=!pics.length&&!lastRun&&!$('saved').textContent.trim();
 }
 function go(s){
@@ -71,7 +75,7 @@ function go(s){
   const top=$('stepper').getBoundingClientRect().top+scrollY-80;if(scrollY>top)scrollTo({top,behavior:'smooth'});
 }
 $('stepper').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.s)};
-$('go2').onclick=()=>go(2);$('go3').onclick=()=>go(3);$('go4').onclick=()=>go(4);
+$('back').onclick=()=>go(step-1);$('fwd').onclick=()=>go(step+1);$('go2').onclick=()=>go(2);$('go3').onclick=()=>go(3);$('go4').onclick=()=>go(4);
 function changed(){
   labelsV++;
   if(lastRun){
@@ -343,7 +347,7 @@ $('train').onclick=async()=>{
   trainedV=-1;lastRun=null;
   $('reset').disabled=true;
   $('saved').textContent='';
-  training=true;$('train').disabled=true;$('go4').disabled=true;$('summary').hidden=true;
+  training=true;$('train').disabled=true;$('go4').disabled=true;renderStepper();$('summary').hidden=true;
   document.querySelectorAll('#stepper button').forEach(b=>b.disabled=true);$('demo').disabled=true;
   const prog=$('prog');
   try{
