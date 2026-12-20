@@ -12,6 +12,8 @@ header.rail .top>a.on{background:var(--c-pri2);color:var(--c-pri)}
 header.rail .rail-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 header.rail .tg{margin:0}
 header.rail .rail-note{margin:0;flex-basis:100%;font-size:13px;line-height:1.45;color:var(--c-mut)}
+/* Version shown at the bottom of the menu: change the text in content when you deploy. */
+header.rail .rail-foot::after{content:"v1.2.0";flex-basis:100%;font-size:12px;letter-spacing:.03em;color:var(--c-mut);opacity:.75}
 header.rail #menu{display:none}
 body{padding-left:232px}
 body>footer{display:none}
@@ -20,6 +22,7 @@ body>footer{display:none}
   header.rail{position:sticky;inset:auto;top:0;width:auto;height:56px;flex-direction:row;align-items:center;gap:10px;padding:0 14px;border-right:0;border-bottom:1px solid var(--c-line);background:var(--c-bg);backdrop-filter:none}
   header.rail .logo span{display:inline}
   header.rail .hsearch,header.rail .search,header.rail .rail-note{display:none}
+  header.rail .rail-foot::after{display:none}
   header.rail .rail-foot{margin:0 0 0 auto;flex-wrap:nowrap}
   header.rail #menu{display:block}
   header.rail .top{position:fixed;left:0;right:0;bottom:0;height:64px;flex-direction:row;justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--c-bg);border-top:1px solid var(--c-line)}
