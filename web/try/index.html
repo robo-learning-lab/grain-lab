@@ -92,6 +92,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
       <div class="models" id="models" role="group" aria-label="Which model"></div>
       <p class="mut" id="mnote" style="margin:10px 0 0;font-size:15px"></p>
       <p class="mline" id="mcard"></p>
+      <div id="mine"></div>
     </div>
     <div class="card">
       <div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
@@ -172,6 +173,7 @@ function boxes(c,w,list,min){
     const k=KINDS[b.k]||KINDS[0];cnt[b.k]=(cnt[b.k]||0)+1;
     c.strokeStyle=k.c;c.strokeRect(b.x1,b.y1,b.x2-b.x1,b.y2-b.y1);
     const t=`${k.n} ${Math.round(b.p*100)}%`,tw=c.measureText(t).width+fs*.6,th=fs*1.35,ty=b.y1-th<0?b.y1:b.y1-th;
+    if(b.x2-b.x1<tw*.55)continue; // small seeds: coloured box only, so tags do not bury the seeds next to them
     c.fillStyle=k.c;c.fillRect(b.x1-lw/2,ty,tw,th);
     c.fillStyle='#fff';c.fillText(t,b.x1+fs*.3-lw/2,ty+fs*1.02);
   }
@@ -244,6 +246,19 @@ function look(c){
 }
 $('tog').onclick=()=>{showB=!showB;$('tog').textContent=showB?'Hide boxes':'Show boxes';redraw()};
 $('dl').onclick=()=>{if(!sel)return;const n=sel.name;sel.out.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='grain-lab-'+n.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
+// Models the kid trained on Make are saved in this browser. They are listed here and run on the Make page.
+async function myModels(){
+  try{
+    if(!indexedDB.databases||!(await indexedDB.databases()).some(d=>d.name==='grainlab'))return;
+    const db=await new Promise((ok,no)=>{const r=indexedDB.open('grainlab',2);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onupgradeneeded=()=>r.transaction.abort()});
+    if(!db.objectStoreNames.contains('models')){db.close();return}
+    const list=await new Promise(ok=>{const q=db.transaction('models').objectStore('models').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])});
+    db.close();
+    const mine=list.filter(m=>m&&m.id).sort((a,b)=>b.t-a.t);
+    if(!mine.length)return;
+    $('mine').innerHTML=`<p class="mut" style="margin:14px 0 6px;font-size:15px"><b>Your models</b>, made on Make and saved on this device</p><div class="models">${mine.map(m=>`<a class="btn" href="/make/?use=${encodeURIComponent(m.id)}">${esc(m.name)}</a>`).join('')}</div><p class="mut" style="margin:6px 0 0;font-size:14px">Opens Use it on the Make page.</p>`;
+  }catch(e){console.warn(e)}
+}
 // Switch model: new kinds, new colours, and every picture is looked at again.
 function useModel(id){
   if(id===cur||!MODELS[id])return;
@@ -259,7 +274,7 @@ function modelButtons(){
 }
 function mcard(){const c=cur&&MODELS[cur].card;$('mcard').hidden=!c;if(c){const g=Object.fromEntries(c);$('mcard').innerHTML=`Score <b>${esc(g.Score.split(' ')[0])}</b> · weak at ${esc(g['Weak at'].split(':')[0])} · <a href="/models/#${cur}">Model card →</a>`}}
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
-modelButtons();totals();
+modelButtons();totals();myModels();
 // The team's own model, trained on the coach's Mac each night. Shown only where it can be loaded.
 if(!/twirbo\.com$|vercel\.app$/.test(location.hostname))fetch('/model/team.json').then(r=>r.ok?r.json():null).then(t=>{
   if(!t||!t.classes)return;
