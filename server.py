@@ -64,7 +64,7 @@ def find_wyze(url):
     return re.sub(r"@[\d.]+:", f"@{hits[0]}:", url) if hits else url
 
 
-BUILT_IN = re.compile(r"Capture screen|FaceTime|Desk View|iPhone|iPad|Built-in", re.I)
+BUILT_IN = re.compile(r"Capture screen|FaceTime|Desk View|iPhone|iPad|Built-in|MacBook|iMac|Studio Display", re.I)
 
 
 def mac_cameras():

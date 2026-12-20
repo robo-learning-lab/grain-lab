@@ -38,11 +38,11 @@ Do these steps once. They take about 15 minutes.
    git checkout feat/one-place      # newest work; use main after PR #14 is merged
    ```
 
-3. **Install the AI library** (Ultralytics, for the Objects tab and for training):
+3. **Install the AI library** (Ultralytics, for the Objects tab and for training, plus `onnx` and `onnxslim`, which training needs to save the browser model; it works offline and without them the last step of Train fails):
 
    ```
    python3 -m venv .venv
-   .venv/bin/pip install ultralytics
+   .venv/bin/pip install ultralytics onnx onnxslim
    ```
 
 4. **Get the ready-made model** (YOLO26n, about 6 MB, downloaded once):
@@ -83,9 +83,10 @@ Do these steps once. They take about 15 minutes.
    Open http://localhost:8730/ on this Mac. The **Setup** tab shows the address for other laptops on the same Wi-Fi. Stop with Ctrl-C.
 
 8. **Check it works.**
-   - The camera picture shows in the Lab tab.
-   - The Objects tab draws boxes (if it says "the model is not running", check steps 3 and 4).
-   - After step 6, the Objects tab has **Our lentil AI**.
+   - The camera picture shows in the Lab tab. The camera is off until a page is open, so a check from Terminal (`curl localhost:8730/frame.jpg`) says "no picture yet" until you open http://localhost:8730/ first. The first time, macOS may ask to let Terminal use the camera: choose Allow.
+   - The Objects tab draws boxes (if it says "the model is not running", check steps 3 and 4). With only the ready-made model it names everyday things (person, cup, carrot), not lentils. That is right.
+   - After step 6, the Objects tab has **Our lentil AI**, which knows lentils and peanuts.
+   - Checked on a fresh Mac on 20 Dec 2026 (macOS, Python 3.15 from Homebrew, Logitech 4K USB camera): steps 1 to 5 and 7 ran as written.
 
 Settings you can change (put them before `./start.sh`, for example `GRAIN_LAB_PORT=8740 ./start.sh`):
 
