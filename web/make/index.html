@@ -19,7 +19,7 @@
 .stepper button[aria-current=step]{border-color:var(--c-pri);background:var(--c-pri2)}
 .stepper button[aria-current=step] i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
 .stepper button:disabled{opacity:.45;cursor:default}
-.demo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 22px}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 22px}.demo[hidden]{display:none}
 .demo .btn{width:auto}
 .demo span{font-size:15px;color:var(--c-mut)}
 /* Layout */
@@ -33,6 +33,15 @@
 .stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
 #camBox{width:100%}
 .next{margin-top:18px;display:flex;justify-content:flex-end}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.lbar .hint{margin:0;flex:1;min-width:220px}
+#stage2 canvas{width:auto;max-width:100%;max-height:max(280px,calc(100vh - 330px));margin:0 auto}
+body.working main>h1,body.working main>.lead{display:none}
+body.working #saveBar{margin:0 0 10px;justify-content:flex-end}#saveBar .btn{width:auto}
+body.working .stepper{margin-bottom:10px}
+.srow{display:flex;align-items:center;gap:14px}.srow .thumbs.strip{flex:1;min-width:0;margin-top:10px}.srow .next{margin:0;flex:none}
+.fcs{margin-top:12px;border:1px solid var(--c-line);border-radius:12px;padding:10px 14px;background:var(--c-paper)}.fcs summary{cursor:pointer;font-weight:600}.fcs .decks{margin-top:10px}
+#s2 .coach{margin-top:0}
+@media(max-width:640px){.srow{flex-direction:column;align-items:stretch}.srow .next .btn{width:100%}.lbar .hint{font-size:14px;min-width:0}}
 .next .btn{width:auto}
 .hint{font-size:15px;color:var(--c-mut);margin:10px 0 0}
 .h3{font-size:17px;margin:0 0 8px}
@@ -138,7 +147,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   <li><button data-s="3"><i>3</i><span>Train<small>It learns</small></span></button></li>
   <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
-<div class="demo"><button class="btn" id="demo">Use our sample pictures</button><span>Practise with 3 of ours.</span></div>
+<div class="demo" id="demoBar"><button class="btn" id="demo">Use our sample pictures</button><span>Practise with 3 of ours.</span></div>
 
 <div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div>
 
@@ -172,16 +181,15 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s2" class="step" hidden>
 <div class="lay">
   <div>
+    <div class="lbar"><div class="kinds" id="kinds"></div><p class="hint">Pick a kind, then drag a box round each thing. Tap a box to change or remove it.</p></div>
     <div class="stage" id="stage2"><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
-    <p class="hint">Pick a kind, then drag a box around each thing. Tap a box to give it the picked kind. Tap it again to remove it.</p>
-    <div class="autonote" id="autonote" hidden>Dashed boxes were drawn by the computer. Check each one: fix the kind, remove wrong ones, and box any it missed.</div>
-    <div class="thumbs strip" id="thumbs2"></div>
-    <div class="coach" id="coach"></div>
-    <div class="decks" id="decks"></div>
-    <div class="next"><button class="btn pri" id="go3" disabled>Next: Train →</button></div>
+    <div class="srow"><div class="thumbs strip" id="thumbs2"></div><div class="next"><button class="btn pri" id="go3" disabled>Next: Train →</button></div></div>
+    <details class="fcs"><summary>See your flash cards</summary><div class="decks" id="decks"></div></details>
   </div>
   <div class="side">
-    <div class="card"><h2 class="h3">Kind of thing</h2><div class="kinds" id="kinds"></div></div>
+    <div class="coach" id="coach"></div>
+    <div class="autonote" id="autonote" hidden>Dashed boxes were drawn by the computer. Check each one: fix the kind, remove wrong ones, and box any it missed.</div>
+
     <div class="card"><h2 class="h3">How to label</h2>
       <ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> Never one box round a pile.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches it wrong.</li></ul></div>
     <div class="why"><h2>What's happening?</h2>

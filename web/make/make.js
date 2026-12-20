@@ -62,6 +62,7 @@ function go(s){
   if(s>reach())return;
   stopCam();step=s;
   for(let i=1;i<=4;i++)$('s'+i).hidden=i!==s;
+  $('demoBar').hidden=s!==1;document.body.classList.toggle('working',s>1);
   renderStepper();
   if(s===1)renderS1();
   if(s===2){renderLabel();openPic(cur&&pics.includes(cur)?cur:pics[0])}
