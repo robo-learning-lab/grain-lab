@@ -60,7 +60,7 @@ function renderStepper(){
   $('back').disabled=step<=1||training;$('back').textContent=step>1?'← '+N[step-1]:'← Back';
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:'';
-  $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);
+  $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);$('dl1').disabled=!pics.length;
   const T=['',
     ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
     ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.','Turns each box into a flash card, with your name for it on the back.'],
@@ -370,13 +370,13 @@ $('train').onclick=async()=>{
   const prog=$('prog');
   try{
     await renderTrain();
-    prog.textContent='Loading the picture model (about 14 MB, once)…';
+    prog.textContent='Getting ready: loading the picture model (about 14 MB, once). It already knows shapes and colours, so your model only has to learn your kinds.';
     const net=await loadTF();
     const all=[...split.practice,...split.test],need=all.filter(i=>!embCache.has(i.key));
-    $('answer').textContent='Training… the answer comes after the test.';document.querySelector('#s3 .sully').scrollIntoView({behavior:'smooth',block:'start'});
-    phase(1);prog.textContent=`Making card fingerprints: 0 of ${need.length}`;
+    $('answer').textContent='Training… the answer comes after the test.';$('prog').scrollIntoView({behavior:'smooth',block:'start'});
+    phase(1);prog.textContent=`Part 1 of 3, cutting cards: each of your ${all.length} boxes becomes a small card, then 1,280 numbers about its shape, colour and texture. 0 of ${need.length} done.`;
     const crops=await Promise.all(need.map(async i=>crop(await picImg(i.p),pxBox(i.p,i.b),224)));
-    const embs=await embed(net,crops,n=>prog.textContent=`Making card fingerprints: ${n} of ${need.length}`);
+    const embs=await embed(net,crops,n=>prog.textContent=`Part 1 of 3, cutting cards: each of your ${all.length} boxes becomes a small card, then 1,280 numbers about its shape, colour and texture. ${n} of ${need.length} done.`);
     need.forEach((i,j)=>embCache.set(i.key,embs[j]));
     const used=split.used,ci=Object.fromEntries(used.map((k,j)=>[k,j]));
     const X=a=>tf.tensor2d(a.map(i=>Array.from(embCache.get(i.key)))),Y=a=>tf.oneHot(tf.tensor1d(a.map(i=>ci[i.k]),'int32'),used.length);
@@ -387,20 +387,21 @@ $('train').onclick=async()=>{
     headKinds=used;let pred=[];
     const lossNow=async()=>{const t=head.evaluate(Xp,Yp,{batchSize:64}),v=(await t.data())[0];t.dispose();return v};
     const losses=[await lossNow()];
-    phase(2);prog.textContent='Practising…';
+    phase(2);prog.textContent='Part 2 of 3, practising: starting.';
     for(let r=1;r<=ROUNDS;r++){
       await head.fit(Xp,Yp,{epochs:1,batchSize:8,shuffle:true});
       losses.push(await lossNow());
       const P=head.predict(Xa),A=P.argMax(1);pred=Array.from(await A.data()).map(j=>used[j]);P.dispose();A.dispose();
       showScores(pred,losses);
+      prog.textContent=`Part 2 of 3, practising: round ${r} of ${ROUNDS}. It guesses all ${split.practice.length} practice cards, checks your names, and fixes itself a little.`;
       await sleep(140);
     }
-    phase(3);showScores(pred,losses);await sleep(900);
+    phase(3);prog.textContent=`Part 3 of 3, testing: it names the ${split.test.length} cards it never practised on. No fixing now: this is the real score.`;showScores(pred,losses);await sleep(900);
     Xp.dispose();Yp.dispose();Xa.dispose();
     cardsU.length=0;$('results').replaceChildren();
     trainedV=labelsV;lastRun={split,pred,losses};
     await saveModel();
-    phase(4);summary(pred);prog.textContent='';$('train').textContent='Train again';
+    phase(4);summary(pred);{const np=split.practice.length,nt=split.test.length,right=pred.slice(np).filter((k,j)=>k===split.test[j].k).length;prog.textContent=`Done. It practised on ${np} cards for ${ROUNDS} rounds, then got ${right} of ${nt} test cards right. Saved as "${useSaved?useSaved.name:'your model'}" in this browser only.`}$('train').textContent='Train again';
   }catch(e){console.warn(e);prog.textContent='Something went wrong while training. Check your internet and try again.';if(useSaved){head=null;headKinds=useSaved.used.slice()}}
   training=false;$('reset').disabled=false;$('train').disabled=false;$('demo').disabled=false;renderStepper();
 };
@@ -583,7 +584,7 @@ function signature(){
   return JSON.stringify(pics.filter(p=>p.boxes.length).map(p=>[p.id,p.boxes]));
 }
 async function saveModel(){
-  $('saved').textContent='Saving your model…';
+  $('saved').textContent='Saving your model…';$('prog').textContent='Saving your model in this browser. Nothing is sent anywhere.';
   try{
     const {pred,losses,split}=lastRun;
     const held=split.held.map(p=>p.id);
@@ -673,12 +674,18 @@ document.querySelector('main').inert=true;
   $('saved').textContent='Could not open saved work. Check browser storage and reload.';
 }).finally(()=>document.querySelector('main').inert=false);
 
+$('dl1').onclick=async()=>{
+  const files=[];let n=0;
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','-');
+  for(const p of pics)files.push({name:`images/picture-${String(++n).padStart(3,'0')}.jpg`,data:new Uint8Array(await p.blob.arrayBuffer())});
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=`grain-lab-pictures-${stamp}.zip`;document.body.append(a);a.click();a.remove();
+};
 // ---- Your models: every trained model is saved by name in this browser, and can be downloaded
 function adopt(m){useSaved=m;head=null;headKinds=m.used.slice()}
 async function renderModels(){
   const list=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id).sort((a,b)=>b.t-a.t);
   const html='<h2 class="h3">Your models</h2>'+(list.length?list.map(m=>{const on=useSaved&&useSaved.id===m.id;
-    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small><span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>');
+    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small><span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>')+'<p class="mut" style="margin:10px 0 0;font-size:14px">Saved in this browser only. Nothing is sent to us.</p>';
   for(const id of ['mm1','mm4']){const e=$(id);if(e)e.innerHTML=html}
 }
 function downloadModel(m){
