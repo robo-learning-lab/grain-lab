@@ -61,11 +61,13 @@ function renderStepper(){
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
   $('dl2').disabled=!pics.some(p=>p.boxes.length);
-  const T=['',['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.'],
-    ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.'],
-    ['Teach your model','Press Start training. Your model practises on your boxes, then takes a test.'],
-    ['Try your model on a new picture','Pick or take a picture. See what your model finds.']][step];
-  $('task').innerHTML=`<small>Your own model · Step ${step} of 4</small><b>${T[0]}</b><span>${T[1]}</span>`;
+  const T=['',
+    ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
+    ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.','Turns each box into a flash card, with your name for it on the back.'],
+    ['Teach your model','Press Start training, then watch the three parts light up.','Practises on your practice cards for 30 rounds, then takes a test on cards it never saw.'],
+    ['Try your model on a new picture','Pick or take a picture it has never seen.','Your model finds each thing and names it.']][step];
+  const C=step<4?['Your model: learns from this','Team model: does not change']:['Your model: finding things','Team model: only if you compare'];
+  $('task').innerHTML=`<div class="tt"><small>Your own model · Step ${step} of 4</small><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){

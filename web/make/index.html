@@ -46,7 +46,7 @@
 .next{margin-top:18px;display:flex;justify-content:flex-end}
 .lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.lbar .hint{margin:0;flex:1;min-width:220px;font-size:15px;color:var(--c-fg)}.lbar .undo{width:auto}
 #stage2 canvas{width:auto;max-width:100%;max-height:max(260px,calc(100vh - 370px));margin:0 auto}
-body.working main>h1,body.working main>.lead,body.working main>.modes{display:none}
+body.working main>h1,body.working main>.lead{display:none}
 .flowbar #saved{font-size:13px;color:var(--c-mut);max-width:200px}.linkbtn{background:none;border:0;padding:4px 0;color:var(--c-badt,#b42318);color:#b42318;font:600 14px inherit;font-family:inherit;cursor:pointer;text-align:left}.linkbtn:disabled{opacity:.4}.undo[hidden]{display:none}
 body.working .stepper{margin-bottom:10px}
 .srow{display:flex;align-items:center;gap:14px}.srow .thumbs.strip{flex:1;min-width:0;margin-top:10px}.srow .next{margin:0;flex:none}
@@ -163,6 +163,50 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 @media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.side{border-left:0;padding-left:0;border-top:1px solid var(--c-line);padding-top:16px}.board{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stepper{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.stepper button{min-height:38px;font-size:12.5px;padding:2px 6px;gap:5px;justify-content:center}.stepper button i{width:20px;height:20px;font-size:11px}.stepper button small{display:none}
   .thumbs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.thumbs span{font-size:11px;padding:0 6px}  .acts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.acts .btn{font-size:13px;padding:0 6px;min-height:42px}.stage{min-height:150px}.demo{gap:6px 12px}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}}
+
+/* ---- Mix design (Codex layout + Fable step card), 19 Dec 2026 ---- */
+/* connected stepper */
+.stepper{display:flex;gap:0;align-items:center;margin:0 0 16px}
+.stepper li{flex:1;display:flex;align-items:center;min-width:0}
+.stepper li:not(:last-child)::after{content:"";flex:1;height:1px;background:var(--c-line);margin:0 10px}
+.stepper button{width:auto;min-height:36px;border:0;background:none;padding:0;gap:8px;border-radius:0;font-size:16px;font-weight:600;color:var(--c-mut)}
+.stepper button[aria-current=step]{background:none;color:var(--c-pri)}
+.stepper button.done{color:var(--c-fg)}
+.stepper button i{width:28px;height:28px;background:var(--c-paper)}
+/* step card: what you do / what the computer does */
+.task{display:block;padding:16px 20px;margin:0 0 16px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-paper)}
+.task .tt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-bottom:12px;border-bottom:1px solid var(--c-line)}
+.task .tt small{font-size:13px;font-weight:700;color:var(--c-pri);text-transform:none;letter-spacing:0;width:100%}
+.task .tt h2{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.01em;flex:1;min-width:240px}
+.task .chips{display:flex;flex-wrap:wrap;gap:6px}
+.task .chips span{font-size:13px;font-weight:600;border:1px solid var(--c-line);border-radius:999px;padding:3px 10px;color:var(--c-mut);background:var(--c-paper)}
+.task .chips span.me{border-color:var(--c-pri);color:var(--c-pri);background:var(--c-pri2)}
+.task .dd{display:grid;grid-template-columns:1fr 1fr;gap:0;padding-top:12px}
+.task .dd div{font-size:15px;color:var(--c-fg);line-height:1.45}
+.task .dd div+div{border-left:1px solid var(--c-line);padding-left:18px;margin-left:18px}
+.task .dd b{display:block;font-size:13px;color:var(--c-pri);margin-bottom:2px}
+/* right rail: one card, sections split by hairlines */
+.side{gap:0;border:1px solid var(--c-line);border-radius:16px;background:var(--c-paper);padding:2px 18px;align-self:start}
+.side>*{margin:0}
+.side .card,.side .coach,.side .why,.side details.card{border:0;border-radius:0;background:none;padding:14px 0;box-shadow:none}
+.side>*+*{border-top:1px solid var(--c-line)!important}
+.side .coach.go{background:none}
+/* train: three parts side by side on wide screens */
+@media(min-width:1180px){
+ .tflow{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+ .tflow .th{flex-direction:column;gap:8px}
+ .tflow h2{font-size:16px}.tflow .th p{font-size:14px}
+ .pgrid{grid-template-columns:1fr}.pgrid .stats{grid-template-columns:1fr}.pgrid .chart canvas{height:110px}
+ .tflow .fc{width:34px;height:34px;border-radius:8px}.tflow .fc img{border-radius:6px}.tflow .fc .r{width:16px;height:16px;font-size:10px;right:-4px;top:-4px}
+ .tflow .deck h3 em{display:block;width:100%}
+ .stats.one{grid-template-columns:1fr}
+}
+@media(max-width:1000px){.side{border-top:1px solid var(--c-line);padding-top:2px}}
+@media(max-width:640px){
+ .stepper button{font-size:13px;gap:5px}.stepper button i{width:22px;height:22px;font-size:11px}.stepper li:not(:last-child)::after{margin:0 5px}
+ .task{padding:10px 12px;margin-bottom:10px}.task .tt{padding-bottom:8px;gap:2px}.task .tt h2{font-size:20px;min-width:0}.task .chips{display:none}
+ .task .dd{padding-top:8px}.task .dd div{font-size:13px;line-height:1.35}.task .dd b{font-size:12px}.task .dd div+div{padding-left:10px;margin-left:10px}
+}
 </style>
 </head>
 <body>
