@@ -315,8 +315,10 @@ function makeSplit(){
 async function renderTrain(){
   const fresh=trainedV===labelsV&&lastRun;
   split=fresh?lastRun.split:makeSplit();
-  $('held').innerHTML='<b>Set aside for the test</b>'+split.held.map(p=>
-    `<span><img width="72" style="vertical-align:middle;border-radius:8px" src="${p.url}" alt=""> Picture ${pics.indexOf(p)+1}</span>`).join('');
+  $('ncards').textContent=split.practice.length+split.test.length;$('ncardsS').textContent=`${split.practice.length} practice · ${split.test.length} test`;
+  {const n=split.used.map(kname);$('q').textContent=n.length===2?`Can your model tell ${n[0]} from ${n[1]}?`:`Can your model tell ${n.slice(0,-1).join(', ')} and ${n.at(-1)} apart?`}if(!fresh)$('answer').textContent='Press Start training to find out.';
+  $('held').innerHTML='<b>Test pictures, kept aside:</b>'+split.held.map(p=>
+    `<span><img width="56" style="vertical-align:middle;border-radius:8px" src="${p.url}" alt=""> Picture ${pics.indexOf(p)+1}</span>`).join('');
   const all=[...split.practice,...split.test],urls=await Promise.all(all.map(i=>cardURL(i.p,i.b)));
   const u=new Map(all.map((i,j)=>[i,urls[j]]));
   $('pdeck').innerHTML=`<div class="deck"><h3>Practice cards <em>${split.practice.length} · it studies these</em></h3><div class="cards" id="pcards">${split.practice.map(i=>cardHTML(i,u.get(i))).join('')}</div></div>`;
@@ -328,18 +330,19 @@ async function renderTrain(){
     $('prog').textContent=`${split.practice.length} practice cards and ${split.test.length} test cards. Press Start training.`;
   }
 }
-function phase(n){[1,2,3].forEach(i=>{const e=$('ph'+i);e.classList.toggle('on',i===n);e.classList.toggle('done',i<n)})}
+const PHN=['Three parts run in order: cut, practise, test.','Part 1: cutting every box into a small picture card, then making each card\'s fingerprint.','Part 2: each round it guesses every practice card, checks your name for it, and fixes itself a little. Watch the mistakes line go down.','Part 3: the fair test. Cards from pictures it never practised on.','Done. Practice cards taught it; test cards checked it.'];
+let PH=0;function phase(n){PH=n;[1,2,3].forEach(i=>{const e=$('ph'+i);e.classList.toggle('on',i===n);e.classList.toggle('done',i<n)});$('phnote').textContent=PHN[n]||''}
 function showScores(pred,losses){
   const r=losses.length-1;
   paintRings(pred);
   const np=split.practice.length,pr=pred.slice(0,np).filter((k,j)=>k===split.practice[j].k).length,tr=pred.slice(np).filter((k,j)=>k===split.test[j].k).length,nt=split.test.length;
   $('round').textContent=r;$('pscore').textContent=Math.round(pr/np*100)+'%';
-  $('score').textContent=nt?`${tr} of ${nt}`:'–';$('scoreBar').style.width=(nt?tr/nt*100:0)+'%';
+  const tOn=PH===0||PH>=3;$('score').textContent=tOn&&nt?`${tr} of ${nt}`:'–';$('scoreBar').style.width=(tOn&&nt?tr/nt*100:0)+'%';
   $('lossV').textContent=losses[r].toFixed(2);drawLoss(losses);
 }
 function paintRings(pred){
   const all=[...split.practice,...split.test],btns=[...$('pcards').children,...$('tcards').children];
-  all.forEach((it,j)=>{const b=btns[j];if(!b)return;const ok=pred[j]===it.k;b.classList.toggle('ok',ok);b.classList.toggle('bad',!ok);b.querySelector('.r').textContent=ok?'✓':'✗';b.title=ok?`${kname(it.k)}, right`:`${kname(it.k)}, it said ${kname(pred[j])}`});
+  const tOn=PH===0||PH>=3,np=split.practice.length;all.forEach((it,j)=>{const b=btns[j];if(!b||(!tOn&&j>=np))return;const ok=pred[j]===it.k;b.classList.toggle('ok',ok);b.classList.toggle('bad',!ok);b.querySelector('.r').textContent=ok?'✓':'✗';b.title=ok?`${kname(it.k)}, right`:`${kname(it.k)}, it said ${kname(pred[j])}`});
 }
 function drawLoss(L){
   const c=$('lossCv'),dpr=devicePixelRatio||1,W=c.clientWidth||600,H=c.clientHeight||220;
@@ -368,6 +371,7 @@ $('train').onclick=async()=>{
     prog.textContent='Loading the picture model (about 14 MB, once)…';
     const net=await loadTF();
     const all=[...split.practice,...split.test],need=all.filter(i=>!embCache.has(i.key));
+    $('answer').textContent='Training… the answer comes after the test.';document.querySelector('#s3 .sully').scrollIntoView({behavior:'smooth',block:'start'});
     phase(1);prog.textContent=`Making card fingerprints: 0 of ${need.length}`;
     const crops=await Promise.all(need.map(async i=>crop(await picImg(i.p),pxBox(i.p,i.b),224)));
     const embs=await embed(net,crops,n=>prog.textContent=`Making card fingerprints: ${n} of ${need.length}`);
@@ -389,7 +393,7 @@ $('train').onclick=async()=>{
       showScores(pred,losses);
       await sleep(140);
     }
-    phase(3);await sleep(600);
+    phase(3);showScores(pred,losses);await sleep(900);
     Xp.dispose();Yp.dispose();Xa.dispose();
     cardsU.length=0;$('results').replaceChildren();
     trainedV=labelsV;lastRun={split,pred,losses};
@@ -403,12 +407,13 @@ function summary(pred){
   const wrongT=split.test.filter((it,j)=>pred[np+j]!==it.k),wrongP=split.practice.filter((it,j)=>pred[j]!==it.k);
   const right=nt-wrongT.length,pct=nt?Math.round(right/nt*100):0;
   const card=it=>`<span class="fc bad" title="${esc(kname(it.k))}, it said ${esc(kname(pred[(split.test.includes(it)?np+split.test.indexOf(it):split.practice.indexOf(it))]))}"><img src="${thumbCache.get(it.key)}" alt=""><span class="r">✗</span></span>`;
-  $('summary').innerHTML=`<h2>You trained a model!</h2>
-    <p>Test score: <b>${right} of ${nt} test cards right (${pct}%)</b>. These cards came from pictures your model never practised on.</p>
+  const verdict=pct>=90?'Yes.':pct>=60?'Mostly.':'Not yet.';
+  $('answer').innerHTML=`${verdict} ${right} of ${nt} test cards right.<small>Test cards come from pictures it never practised on. ${wrongT.length||wrongP.length?'The wrong cards are below.':'Next, use it on a new picture.'}</small>`;
+  $('summary').innerHTML=wrongT.length||wrongP.length?`<h2>Wrong cards are clues</h2>
     ${wrongT.length?`<p>Test cards it still gets wrong:</p><div class="cards">${wrongT.map(card).join('')}</div>`:''}
     ${wrongP.length?`<p style="margin-top:10px">Practice cards it still gets wrong:</p><div class="cards">${wrongP.map(card).join('')}</div>`:''}
-    <p style="margin-top:10px">${wrongT.length||wrongP.length?'Wrong cards are clues: is the box tight? Is the name right? Do you need more of that kind? ':''}Next, use it on a picture.</p>`;
-  $('summary').hidden=false;
+    <p style="margin-top:10px">Is the box tight? Is the name right? Do you need more of that kind? Fix them in Label, then train again.</p>`:'';
+  $('summary').hidden=!(wrongT.length||wrongP.length);
 }
 
 // ---- Step 4: Use it

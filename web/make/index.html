@@ -83,21 +83,26 @@ body.working .stepper{margin-bottom:10px}
 .task{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-paper)}.task small{font-size:13px;font-weight:700;color:var(--c-pri);text-transform:uppercase;letter-spacing:.04em}.task b{font-size:18px}.task span{color:var(--c-mut);font-size:15px}
 @media(max-width:640px){.task{padding:10px 12px;margin-bottom:10px}.task b{font-size:16px}.task span{font-size:14px}}
 .trow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px}.trow .prog{margin:0;font-size:15px;color:var(--c-mut)}
-.tflow{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.tflow>li{border:1px solid var(--c-line);border-radius:16px;background:var(--c-paper);padding:14px 16px;transition:border-color .2s,box-shadow .2s}
-.tflow>li.on{border-color:var(--c-pri);box-shadow:0 0 0 3px var(--c-pri2)}
-.tflow .th{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
-.tflow .th i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px 'Plus Jakarta Sans',sans-serif;font-style:normal;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
-.tflow li.on .th i,.tflow li.done .th i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
-.tflow h2{font-size:17px;margin:0 0 2px}.tflow .th p{margin:0;font-size:15px;color:var(--c-mut)}
-.tflow .tnote{margin:10px 0 0;font-size:14px;color:var(--c-mut)}
-.tflow #held{margin:0}
-.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;margin-bottom:12px}
-.pgrid .stats{grid-template-columns:1fr;display:grid;gap:10px}
-.pgrid .chart canvas{height:150px}
-.stats.one{display:grid;grid-template-columns:minmax(0,220px);margin-bottom:12px}
+/* train: run screen (Jev) with a question and one big answer (Sully) */
+.sully{scroll-margin-top:80px;border:1px solid var(--c-line);border-radius:16px;background:var(--c-paper);padding:14px 18px;margin:0 0 12px}
+.sully .q{margin:0;font-size:15px;font-weight:600;color:var(--c-mut)}
+.sully .a{margin:2px 0 0;font:700 26px/1.25 'Plus Jakarta Sans',sans-serif;color:var(--c-fg)}
+.sully .a small{display:block;margin-top:2px;font-family:inherit;font-size:15px;font-weight:400;color:var(--c-mut)}
+.tflow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--c-line);border-radius:14px;overflow:hidden;background:var(--c-paper)}
+.tflow>li{display:flex;gap:10px;align-items:center;padding:10px 14px;transition:background .2s}
+.tflow>li+li{border-left:1px solid var(--c-line)}
+.tflow>li.on{background:var(--c-pri2)}
+.tflow>li>i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px 'Plus Jakarta Sans',sans-serif;font-style:normal;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
+.tflow li.on>i,.tflow li.done>i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
+.tflow b{display:block;font-size:15px}.tflow small{display:block;font-size:13px;color:var(--c-mut);line-height:1.3}
+.tflow li.on b{color:var(--c-pri)}
+.phnote{margin:10px 2px 12px;font-size:15px;min-height:1.4em}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.stats.four .stat{padding:10px 14px}.stats.four .stat b{font-size:28px}
+#s3 .chart{margin-bottom:12px}#s3 .chart canvas{height:130px}
+#pdeck,#tdeck{margin-bottom:10px}
+.held{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--c-mut)}.held:empty{display:none}
 #pdeck .deck h3,#tdeck .deck h3{font-size:15px}
-@media(max-width:640px){.pgrid{grid-template-columns:1fr}.pgrid .stats{grid-template-columns:1fr 1fr}.tflow>li{padding:12px}}
+@media(max-width:640px){.sully .a{font-size:21px}.stats.four{grid-template-columns:1fr 1fr}.tflow>li{padding:8px 8px;gap:6px}.tflow>li>i{width:22px;height:22px;font-size:11px}.tflow small{display:none}}
 .decks{display:grid;gap:14px;margin-top:16px}
 .decks:empty{display:none}
 .deck h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:16px;margin:0 0 8px}
@@ -127,7 +132,7 @@ body.working .stepper{margin-bottom:10px}
 .bar{height:10px;border-radius:999px;background:var(--c-code);overflow:hidden;margin-top:6px}
 .bar b{display:block;height:100%;width:0;background:var(--c-ok);transition:width .2s}
 .prog{font-size:15px;color:var(--c-mut);min-height:24px;margin:10px 0 0}
-.summary{border:1px solid var(--c-tipb);background:var(--c-tip);border-radius:16px;padding:16px 20px;margin-top:8px}
+.summary{border:1px solid var(--c-line);background:var(--c-paper);border-radius:16px;padding:16px 20px;margin-top:8px}
 .summary h2{margin:0 0 6px}
 .summary p{margin:0 0 8px;font-size:16px}
 /* Use it */
@@ -271,29 +276,31 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <div class="lay">
   <div>
     <div class="trow"><button class="btn pri" id="train">Start training</button><button class="btn" id="go4" hidden disabled>Next: Use it →</button><p class="prog" id="prog"></p></div>
-    <ol class="tflow">
-      <li id="ph1"><div class="th"><i>1</i><div><h2>Cut every box into a card</h2><p>Each box you drew becomes a small picture card with its name on the back. Some pictures are kept aside for the test.</p></div></div>
-        <div id="held" class="demo"></div>
-        <p class="tnote">A ready-made picture model turns each card into 1,280 numbers about shape, colour and texture: the card's fingerprint.</p></li>
-      <li id="ph2"><div class="th"><i>2</i><div><h2>Practise: guess, check, fix</h2><p>Each round it guesses every practice card, checks the name, and fixes itself a little. Watch the ✗ turn into ✓.</p></div></div>
-        <div class="pgrid">
-          <div class="chart"><div class="lbl"><span>Mistakes</span><span id="lossV"></span></div><canvas id="lossCv" role="img" aria-label="Mistakes going down each round"></canvas><div class="lbl"><span>Round 1</span><span>Round 30</span></div></div>
-          <div class="stats"><div class="stat"><span>Round</span><b id="round">0</b><small>of 30</small></div><div class="stat"><span>Practice right</span><b id="pscore">–</b></div></div>
-        </div>
-        <div id="pdeck"></div></li>
-      <li id="ph3"><div class="th"><i>3</i><div><h2>Test: cards it never saw</h2><p>The fair score. These cards come from the pictures kept aside, so it cannot have memorised them.</p></div></div>
-        <div class="stats one"><div class="stat"><span>Test score</span><b id="score">–</b><div class="bar"><b id="scoreBar"></b></div></div></div>
-        <div id="tdeck"></div></li>
+    <div class="sully"><p class="q" id="q">Can your model tell your kinds apart?</p><p class="a" id="answer">Press Start training to find out.</p></div>
+    <ol class="tflow" aria-label="The three parts of training">
+      <li id="ph1"><i>1</i><span><b>Cut into cards</b><small>each box becomes a card</small></span></li>
+      <li id="ph2"><i>2</i><span><b>Practise</b><small>guess, check, fix</small></span></li>
+      <li id="ph3"><i>3</i><span><b>Test</b><small>cards it never saw</small></span></li>
     </ol>
+    <p class="phnote" id="phnote" aria-live="polite"></p>
+    <div class="stats four">
+      <div class="stat"><span>Cards</span><b id="ncards">–</b><small id="ncardsS"></small></div>
+      <div class="stat"><span>Round</span><b id="round">0</b><small>of 30</small></div>
+      <div class="stat"><span>Practice right</span><b id="pscore">–</b></div>
+      <div class="stat"><span>Test score</span><b id="score">–</b><div class="bar"><b id="scoreBar"></b></div></div>
+    </div>
+    <div class="chart"><div class="lbl"><span>Mistakes</span><span id="lossV"></span></div><canvas id="lossCv" role="img" aria-label="Mistakes going down each round"></canvas><div class="lbl"><span>Round 1</span><span>Round 30</span></div></div>
+    <div id="pdeck"></div>
+    <div id="tdeck"></div>
+    <div id="held" class="held"></div>
     <div class="summary" id="summary" hidden></div>
   </div>
   <div class="side">
-    <div class="card"><h2 class="h3">Where does training run?</h2>
-      <p class="mut" style="margin:0 0 6px;font-size:15px">Right here, in this browser, on this device. Press <b>Start training</b>. It takes a few seconds.</p>
-      <p class="mut" style="margin:0;font-size:15px">Nothing is sent to us or to the coach's Mac. Your model is saved on this device.</p></div>
     <div class="why"><h2>What's happening?</h2>
+      <p><b>Where:</b> right here, in this browser. Nothing is sent to us or to the coach's Mac. Your model is saved on this device.</p>
       <p><b>The big idea:</b> each round, it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</p>
-      <p>We set whole pictures aside. The test score counts how many boxes your model names correctly on those pictures.</p>
+      <p><b>Fingerprints:</b> a ready-made picture model turns each card into 1,280 numbers about shape, colour and texture. Your model learns from those numbers.</p>
+      <p>We set whole pictures aside. The test score counts how many of their cards your model names correctly.</p>
       <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div>
   </div>
 </div>
