@@ -12,7 +12,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 let kinds=JSON.parse(localStorage.getItem('gl-kinds')||'null')||['Lentil','Peanut'];
 let kind=0,pics=[],cur=null,img=null,drag=null,step=1,stream=null,camFor=0,fileFor=1;
-let head=null,headKinds=[],labelsV=0,trainedV=-1,training=false,lastRun=null;
+let head=null,headKinds=[],labelsV=0,trainedV=-1,training=false,lastRun=null,useSaved=null;
 const kname=k=>kinds[k]||'?',kcol=k=>COLORS[k%8];
 
 // ---- IndexedDB: one record per picture {id, blob, w, h, boxes:[{k,x1,y1,x2,y2,auto?}] in 0..1, demo?}
@@ -47,7 +47,7 @@ function ready(){
   const enough=used.length>=2&&used.every(k=>c[k]>=MIN);
   return {c,used,enough,ok:enough&&heldPictures(c).size>0};
 }
-function reach(){let r=1;if(pics.length)r=2;if(r===2&&ready().ok)r=3;if(r===3&&trainedV===labelsV)r=4;return r}
+function reach(){let r=1;if(pics.length)r=2;if(r===2&&ready().ok)r=3;if(r===3&&trainedV===labelsV)r=4;if(useSaved)r=4;return r}
 function renderStepper(){
   const r=reach(),done=[0,pics.length>0,ready().ok,trainedV===labelsV,false];
   document.querySelectorAll('#stepper button').forEach(b=>{
@@ -59,7 +59,7 @@ function renderStepper(){
   const N=['','Pictures','Label','Train','Use it'],why=['',`Add at least one picture`,`Each kind needs ${MIN} boxes`,'Train it first',''];
   $('back').disabled=step<=1||training;$('back').textContent=step>1?'← '+N[step-1]:'← Back';
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
-  $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
+  $('where').innerHTML=step<4&&step+1>r?why[step]:'';
   $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);
   const T=['',
     ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
@@ -67,7 +67,7 @@ function renderStepper(){
     ['Teach your model','Press Start training, then watch the three parts light up.','Practises on your practice cards for 30 rounds, then takes a test on cards it never saw.'],
     ['Try your model on a new picture','Pick or take a picture it has never seen.','Your model finds each thing and names it.']][step];
   const C=step<4?['Your model: learns from this','Team model: does not change']:['Your model: finding things','Team model: only if you compare'];
-  $('task').innerHTML=`<div class="tt"><small>Your own model · Step ${step} of 4</small><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
+  $('task').innerHTML=`<div class="tt"><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){
@@ -80,6 +80,7 @@ function go(s){
   if(s===2){renderLabel();openPic(cur&&pics.includes(cur)?cur:pics[0])}
   if(s===3){renderTrain();loadTF().catch(()=>{})}
   if(s===4)renderUse();
+  if(s===1||s===4)renderModels();
   const top=$('stepper').getBoundingClientRect().top+scrollY-80;if(scrollY>top)scrollTo({top,behavior:'smooth'});
 }
 $('stepper').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.s)};
@@ -88,7 +89,7 @@ function changed(){
   labelsV++;
   if(lastRun){
     lastRun=null;
-    $('saved').textContent='Labels changed. Train again to use them.';
+    $('saved').textContent=useSaved?'Labels changed. Your saved model still works. Train again to learn the new labels.':'Labels changed. Train again to use them.';
     modelTx('readwrite',s=>s.delete('current')).catch(console.warn);
   }
   renderStepper();
@@ -400,7 +401,7 @@ $('train').onclick=async()=>{
     trainedV=labelsV;lastRun={split,pred,losses};
     await saveModel();
     phase(4);summary(pred);prog.textContent='';$('train').textContent='Train again';
-  }catch(e){console.warn(e);prog.textContent='Something went wrong while training. Check your internet and try again.'}
+  }catch(e){console.warn(e);prog.textContent='Something went wrong while training. Check your internet and try again.';if(useSaved){head=null;headKinds=useSaved.used.slice()}}
   training=false;$('reset').disabled=false;$('train').disabled=false;$('demo').disabled=false;renderStepper();
 };
 function summary(pred){
@@ -499,7 +500,7 @@ function useOn(el,url,name){
   const job=useLock.then(async()=>{
     const net=await loadTF(),boxes=findThings(el,w,h);
     const embs=await embed(net,boxes.map(b=>crop(el,b,224)));
-    if(!head)head=await tf.loadLayersModel(tf.io.fromMemory(lastRun.artifacts));
+    if(!head)head=await tf.loadLayersModel(tf.io.fromMemory((useSaved||lastRun).artifacts));
     const P=tf.tidy(()=>head.predict(tf.tensor2d(embs.map(e=>Array.from(e))))),p=await P.array();P.dispose();
     c.found=boxes.map((b,i)=>{let j=0;p[i].forEach((v,q)=>{if(v>p[i][j])j=q});return{...b,k:headKinds[j],p:p[i][j]}});
     card.dataset.done=c.found.length;drawU(c);totalsU();
@@ -588,9 +589,14 @@ async function saveModel(){
     const held=split.held.map(p=>p.id);
     await head.save(tf.io.withSaveHandler(async artifacts=>{
       await modelTx('readwrite',s=>s.put({artifacts,pred,losses,held,labels:signature(),kinds},'current'));
+      const all=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id);
+      const id='m'+Date.now().toString(36),name=($('mname').value.trim()||`Model ${all.length+1}`).slice(0,30);
+      const rec={id,name,t:Date.now(),artifacts,pred,losses,kinds:kinds.slice(),used:headKinds.slice()};
+      await modelTx('readwrite',s=>s.put(rec,'m:'+id));
+      useSaved=rec;$('mname').value='';
       return {modelArtifactsInfo:tf.io.getModelArtifactsInfoForJSON(artifacts)};
     }));
-    $('saved').textContent='Saved on this device';
+    $('saved').textContent=`Saved as "${useSaved.name}" on this device`;
   }catch(e){
     console.warn(e);
     $('saved').textContent='Could not save your model. You can still use it in this tab.';
@@ -658,12 +664,49 @@ document.querySelector('main').inert=true;
     p.fingerprint=crc32(new Uint8Array(await p.blob.arrayBuffer()));
   }
   await restoreModel();
+  const want=new URLSearchParams(location.search).get('use');
+  if(want){const m=await modelTx('readonly',s=>s.get('m:'+want)).catch(()=>null);if(m)adopt(m)}
   cur=pics[pics.length-1]||null;
-  go(lastRun?4:pics.length?2:1);
+  go((lastRun||useSaved)?4:pics.length?2:1);
 })().catch(e=>{
   console.warn(e);
   $('saved').textContent='Could not open saved work. Check browser storage and reload.';
 }).finally(()=>document.querySelector('main').inert=false);
+
+// ---- Your models: every trained model is saved by name in this browser, and can be downloaded
+function adopt(m){useSaved=m;head=null;headKinds=m.used.slice()}
+async function renderModels(){
+  const list=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id).sort((a,b)=>b.t-a.t);
+  const html='<h2 class="h3">Your models</h2>'+(list.length?list.map(m=>{const on=useSaved&&useSaved.id===m.id;
+    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small><span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>');
+  for(const id of ['mm1','mm4']){const e=$(id);if(e)e.innerHTML=html}
+}
+function downloadModel(m){
+  const enc=new TextEncoder(),a=m.artifacts,wd=a.weightData;
+  const weights=wd instanceof ArrayBuffer?new Uint8Array(wd):new Uint8Array(wd.buffer||wd);
+  const model={modelTopology:a.modelTopology,format:a.format,generatedBy:a.generatedBy,convertedBy:a.convertedBy,weightsManifest:[{paths:['weights.bin'],weights:a.weightSpecs}]};
+  const info={name:m.name,made:new Date(m.t).toISOString(),kinds:m.used.map(k=>m.kinds[k]||'?'),input:'1280 numbers: a MobileNet v2 (alpha 1.0) fingerprint of one cropped thing',output:'one sureness number per kind, in the order of "kinds"'};
+  const readme='Made with Grain Lab (grainlab.twirbo.com), Make.\nThis is the small learning layer of your model. It names a thing from its MobileNet v2 fingerprint.\nLoad it with TensorFlow.js: tf.loadLayersModel("model.json"). See kinds.json for the order of the kinds.\n';
+  const files=[{name:'model.json',data:enc.encode(JSON.stringify(model))},{name:'weights.bin',data:weights},{name:'kinds.json',data:enc.encode(JSON.stringify(info,null,2))},{name:'README.txt',data:enc.encode(readme)}];
+  const a2=document.createElement('a');a2.href=URL.createObjectURL(zip(files));a2.download=`grain-lab-model-${m.name.replace(/[^\w-]+/g,'-').replace(/^-+|-+$/g,'')||'model'}.zip`;document.body.append(a2);a2.click();a2.remove();
+}
+document.addEventListener('change',async e=>{
+  const i=e.target.closest('.mn');if(!i)return;
+  const m=await modelTx('readonly',s=>s.get('m:'+i.dataset.id)).catch(()=>null);if(!m)return;
+  m.name=i.value.trim().slice(0,30)||m.name;await modelTx('readwrite',s=>s.put(m,'m:'+m.id));
+  if(useSaved&&useSaved.id===m.id)useSaved.name=m.name;renderModels();
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#mm1 [data-act],#mm4 [data-act]');if(!b)return;
+  const m=await modelTx('readonly',s=>s.get('m:'+b.dataset.id)).catch(()=>null);if(!m)return;
+  if(b.dataset.act==='use'){adopt(m);go(4);renderModels()}
+  else if(b.dataset.act==='dl')downloadModel(m);
+  else if(confirm(`Delete "${m.name}"?`)){
+    await modelTx('readwrite',s=>s.delete('m:'+m.id));
+    if(useSaved&&useSaved.id===m.id){useSaved=null;head=null}
+    renderModels();if(step>reach())go(reach());else renderStepper();
+  }
+});
 
 // ---- Undo: box changes and deleted pictures, newest first (button or Ctrl/Cmd+Z).
 const hist=[];
