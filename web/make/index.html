@@ -19,7 +19,7 @@
 .stepper button[aria-current=step] i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
 .stepper button:disabled{opacity:.45;cursor:default}
 .demo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 22px}.demo[hidden]{display:none}
-.share{border:1px solid var(--c-tipb);background:var(--c-tip);border-radius:18px;padding:14px 18px;font-size:15px}.share b{display:block;font-size:16px}.share p{margin:2px 0 10px;color:var(--c-mut)}.share .btn{width:100%;min-height:44px;font-size:15px}
+.share{border:1px solid var(--c-tipb);background:var(--c-tip);border-radius:18px;padding:14px 18px;font-size:15px}.share b{display:block;font-size:16px}.share p{margin:2px 0 10px;color:var(--c-mut)}.share .btn{min-height:42px;font-size:15px}
 .where3{border:1px solid var(--c-okb);background:var(--c-ok);border-radius:18px;padding:14px 18px;font-size:15px}.where3 b:first-child{display:block;font-size:16px;margin-bottom:4px}.where3 p{margin:0 0 6px}.where3 p:last-child{margin:0}
 .flowbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;margin:18px -4px 0;padding:10px 4px;background:var(--c-bg);border-top:1px solid var(--c-line)}
 .flowbar .btn{width:auto;flex:none;min-width:150px}
@@ -31,8 +31,8 @@
 /* Layout */
 .lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
 .side{display:flex;flex-direction:column;gap:16px}
-.side .btn{width:100%}
 .stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:280px;display:grid;place-items:center;overflow:hidden}
+#stage1:has(#empty1:not([hidden])){min-height:170px}
 .stage canvas{display:block;width:100%;height:auto;max-height:68vh;touch-action:none;cursor:crosshair}
 .stage video{display:block;width:100%;max-height:68vh;background:#000}
 .stage .empty{padding:40px 24px;text-align:center;color:var(--c-mut)}
@@ -47,7 +47,7 @@ body.working .stepper{margin-bottom:10px}
 .srow{display:flex;align-items:center;gap:14px}.srow .thumbs.strip{flex:1;min-width:0;margin-top:10px}.srow .next{margin:0;flex:none}
 .fcs{margin-top:12px;border:1px solid var(--c-line);border-radius:12px;padding:10px 14px;background:var(--c-paper)}.fcs summary{cursor:pointer;font-weight:600}.fcs .decks{margin-top:10px}
 #s2 .coach{margin-top:0}
-@media(max-width:640px){.srow{flex-direction:column;align-items:stretch}.srow .next .btn{width:100%}.lbar .hint{font-size:14px;min-width:0}}
+@media(max-width:640px){.srow{flex-direction:column;align-items:stretch}.lbar .hint{font-size:14px;min-width:0}}
 .next .btn{width:auto}
 .hint{font-size:15px;color:var(--c-mut);margin:10px 0 0}
 .h3{font-size:17px;margin:0 0 8px}
@@ -139,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .mac code{font-size:13px}
 @media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stepper button{min-height:52px;font-size:16px;padding:6px 10px}.stepper button small{display:none}
-  .acts{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}.demo .btn,.next .btn{width:100%}}
+  .acts{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{min-height:150px}.demo{gap:6px 12px}.stats{gap:8px}.stat{padding:10px 12px}.stat b{font-size:26px}.res.three .pair{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -171,7 +171,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
       <div class="meter"><b id="meter1" style="width:0"></b></div>
       <p class="mut" style="margin:8px 0 0;font-size:15px">Mix the kinds in each picture.</p>
     </div>
-    <div class="row" style="flex-direction:column;align-items:stretch">
+    <div class="row" style="flex-wrap:wrap;gap:8px">
       <button class="btn pri" id="cam1">Take pictures</button>
       <button class="btn" id="add1">Add photos</button>
       <button class="btn sm" id="del1" disabled>Delete the picked picture</button>
