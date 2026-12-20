@@ -1,0 +1,54 @@
+/* App shell: a left sidebar on laptops, a bottom tab bar on phones. Same on every page. */
+header.rail{position:fixed;inset:0 auto 0 0;z-index:20;width:232px;height:auto;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:18px 14px 16px;border-right:1px solid var(--c-line);border-bottom:0;background:var(--c-bg);backdrop-filter:none}
+header.rail .logo{padding:2px 8px 4px;margin:0}
+header.rail .hsearch,header.rail .search{position:relative;width:auto;max-width:none!important;margin:0!important;flex:none}
+header.rail .hsearch input,header.rail .search input{height:38px;font-size:14px}
+header.rail #hits{z-index:30;width:320px}
+header.rail .top{display:flex;flex-direction:column;gap:2px;margin:0;align-self:auto}
+header.rail .top>a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;border:0;margin:0;color:var(--c-mut);font-weight:600;font-size:15.5px;white-space:nowrap}
+header.rail .top>a svg{width:19px;height:19px;flex:none}
+header.rail .top>a:hover{background:var(--c-code);color:var(--c-fg)}
+header.rail .top>a.on{background:var(--c-pri2);color:var(--c-pri)}
+header.rail .rail-foot{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header.rail .tg{margin:0}
+header.rail .rail-note{margin:0;flex-basis:100%;font-size:13px;line-height:1.45;color:var(--c-mut)}
+header.rail #menu{display:none}
+body{padding-left:232px}
+body>footer{display:none}
+@media(max-width:900px){
+  body{padding-left:0;padding-bottom:72px}
+  header.rail{position:sticky;inset:auto;top:0;width:auto;height:56px;flex-direction:row;align-items:center;gap:10px;padding:0 14px;border-right:0;border-bottom:1px solid var(--c-line);background:var(--c-bg);backdrop-filter:none}
+  header.rail .logo span{display:inline}
+  header.rail .hsearch,header.rail .search,header.rail .rail-note{display:none}
+  header.rail .rail-foot{margin:0 0 0 auto;flex-wrap:nowrap}
+  header.rail #menu{display:block}
+  header.rail .top{position:fixed;left:0;right:0;bottom:0;height:64px;flex-direction:row;justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--c-bg);border-top:1px solid var(--c-line)}
+  header.rail .top>a{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:4px 2px;font-size:11.5px;border-radius:10px}
+  header.rail .top>a svg{width:22px;height:22px}
+  body>footer{display:flex;margin-bottom:0}
+  body>footer nav{display:none}
+}
+@media(min-width:901px){body>main{margin:0;max-width:1440px}}
+@media(max-width:640px){
+  body{padding-bottom:60px}
+  header.rail{height:46px;padding:0 12px}
+  header.rail .logo i{width:26px;height:26px;font-size:14px}
+  header.rail .logo span{font-size:16px}
+  header.rail .tg,header.rail #menu{height:34px;min-height:34px}
+  header.rail .top{height:54px;padding:2px 2px calc(2px + env(safe-area-inset-bottom))}
+  header.rail .top>a{font-size:10.5px;gap:1px;padding:2px}
+  header.rail .top>a svg{width:20px;height:20px}
+  body>main{padding-top:12px}
+  html body>main h1,html body.a2 main h1,html body.a2 .how h1{font-size:27px;line-height:1.15;margin:0 0 4px}
+  html body>main .lead,html body.a2 .how .lead,html body.a2 .desc{font-size:15px;margin-bottom:12px}
+}
+@media(min-width:901px){
+  body>main{padding-top:24px}
+  html body>main>h1,html body.a2 main h1,html body.a2 .how h1{font-size:40px;line-height:1.1;margin:0 0 6px}
+  html body.a2 .desc{font-size:19px}
+}
+header.rail .ask{margin:0;display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:1px solid var(--c-line);border-radius:10px;font-size:14px;font-weight:600;color:var(--c-fg);background:var(--c-paper)}
+header.rail .ask svg{width:18px;height:18px;flex:none;color:var(--c-pri)}
+header.rail .ask:hover{border-color:var(--c-pri)}
+@media(max-width:900px){header.rail .ask{width:40px;height:40px;padding:0;justify-content:center}header.rail .ask span{display:none}}
+@media(max-width:640px){header.rail .ask{width:34px;height:34px}}

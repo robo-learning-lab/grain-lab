@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does it work? · Grain Lab</title>
+<meta name="description" content="How Grain Lab sees a grain, step by step, and where each part runs.">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/a2.css">
+<script src="/app.js"></script>
+<style>
+body.a2 .how h1{font-size:48px;margin:0 0 6px}
+.how .lead{font-size:19px;color:var(--c-mut);margin:0 0 22px;max-width:62ch}
+.flow{border:1.5px solid var(--a2-ln);border-radius:var(--a2-r);background:var(--c-paper);padding:20px 22px 18px}
+body.a2 .flow h2{font-size:20px;margin:0 0 14px;letter-spacing:-.01em}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;position:relative}
+.flow li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;cursor:pointer}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:30px;left:calc(50% + 34px);right:calc(-50% + 34px - 10px);height:2px;background:var(--c-line)}
+.flow li.done:not(:last-child)::after{background:var(--c-pri)}
+.flow .ic{width:60px;height:60px;border-radius:12px;display:grid;place-items:center;border:1.5px solid var(--a2-ln);background:var(--c-bg);color:var(--c-mut);transition:transform .25s,background .25s,color .25s}
+.flow .ic svg{width:28px;height:28px}
+.flow li.done .ic{color:var(--c-pri)}
+.flow li.on .ic{background:var(--c-pri);color:#fff;border-color:var(--c-pri);transform:scale(1.08)}
+.flow li.on b{color:var(--c-pri)}
+.say{display:flex;align-items:center;gap:14px;margin-top:16px;padding-top:14px;border-top:1.5px solid var(--c-line)}
+.say p{flex:1;margin:0;font-size:18px;font-weight:600;min-height:2.6em;display:flex;align-items:center}
+.say button{border:1.5px solid var(--a2-ln);background:var(--c-bg);color:var(--c-fg);border-radius:8px;padding:8px 14px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.say button.go{background:var(--c-pri);border-color:var(--c-pri);color:#fff}
+.loop{font-size:13px;color:var(--c-mut);margin:8px 0 0;text-align:right}
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 0}
+.where a{display:block;border:1.5px solid var(--a2-ln);border-radius:var(--a2-r);padding:14px 16px;background:var(--c-paper);color:var(--c-fg)}
+.where b{display:block;font-size:19px;margin-bottom:4px}
+.where span{display:block;font-size:15px;color:var(--c-mut);line-height:1.45}
+.where em{display:inline-block;margin-top:8px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c-pri)}
+.safe{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 16px;border-radius:var(--a2-r);background:var(--a2-gr);color:#fff;font-weight:600;font-size:16px;border:1.5px solid var(--a2-ln)}
+.safe svg{width:22px;height:22px;flex:none}
+@media(max-width:900px){.how h1{font-size:36px}.flow ol{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.flow li::after{display:none}.where{grid-template-columns:1fr}.say{flex-wrap:wrap}.say p{flex:1 1 100%}}
+@media(max-width:640px){.flow{padding:14px}.flow ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.flow .ic{width:40px;height:40px;border-radius:9px}.flow .ic svg{width:20px;height:20px}.flow li b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.say{margin-top:12px;padding-top:10px}.say p{font-size:16px}.where{gap:10px;margin-top:12px}.where a{padding:12px 14px}.safe{font-size:14px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){.flow .ic{transition:none}}
+</style>
+</head>
+<body class="a2">
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><a class="ask" href="mailto:hello@twirbo.com?subject=Grain%20Lab%20question" aria-label="Ask a question or give feedback by email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question or give feedback</span></a><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button><p class="rail-note">Your pictures stay on your device.</p></div></header>
+<main class="how">
+<h1>How does it work?</h1>
+<p class="lead">A computer does not see a grain. It checks tiny coloured dots, then draws boxes. Here is one picture, start to finish.</p>
+<section class="flow" aria-labelledby="fh">
+<h2 id="fh">One picture in Team Lab</h2>
+<ol id="steps"><li data-i="0"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>Camera</b></li><li data-i="1"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></svg></span><b>Wi-Fi</b></li><li data-i="2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><b>Mac</b></li><li data-i="3"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="6" cy="6.5" r=".6"/><circle cx="8.5" cy="6.5" r=".6"/></svg></span><b>Browser</b></li><li data-i="4"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/><rect x="9" y="9" width="6" height="6"/></svg></span><b>Shrink</b></li><li data-i="5"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg></span><b>Rules or model</b></li><li data-i="6"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="7" rx="1"/><rect x="13" y="11" width="8" height="8" rx="1"/><path d="M5 17h4M5 20h2"/></svg></span><b>Boxes and counts</b></li></ol>
+<div class="say"><p id="say" aria-live="polite">Press Play to follow one picture.</p><button id="play" class="go">▶ Play</button><button id="next">Next step</button></div>
+<p class="loop">This happens 5 times every second.</p>
+</section>
+<div class="where">
+<a href="/try/"><b>Try</b><span>Our lentil model runs inside your browser. Your photo is checked right there.</span><em>Runs in your browser</em></a>
+<a href="/make/"><b>Make</b><span>Your browser trains a small new model on top of a ready-made one (MobileNet). It is saved on your device.</span><em>Runs in your browser</em></a>
+<a href="/team/"><b>Team Lab</b><span>The coach's Mac runs a ready-made model (YOLO26n) and our lentil model on the camera pictures.</span><em>Runs on the coach's Mac</em></a>
+</div>
+<p class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Nothing leaves your device. This site does not collect your pictures or your labels.</p>
+</main>
+<script>
+const SAY=["The camera looks down at the grains and takes a picture.","The picture travels over the Wi-Fi in the room. Not the internet.","The coach's Mac gets the picture and shares it with each laptop.","Your laptop's browser gets the same picture.","It shrinks the picture to 320 dots across. Fewer dots, faster checks.","Our rules, or a trained model, decide which dots make a grain and what kind it is.","Boxes and counts are drawn over the picture. Then it starts again, 5 times a second."],li=[...document.querySelectorAll('#steps li')],say=document.getElementById('say'),pb=document.getElementById('play');
+let k=-1,tm=null;
+function show(i){k=i;li.forEach((e,j)=>{e.classList.toggle('on',j===i);e.classList.toggle('done',j<i)});say.textContent=(i+1)+'. '+SAY[i]}
+function step(){show((k+1)%li.length)}
+function stop(){clearInterval(tm);tm=null;pb.textContent='▶ Play'}
+pb.onclick=()=>{if(tm)return stop();step();tm=setInterval(()=>{if(k===li.length-1)return stop();step()},2200);pb.textContent='❚❚ Pause'};
+document.getElementById('next').onclick=()=>{stop();step()};
+li.forEach((e,i)=>e.onclick=()=>{stop();show(i)});
+</script>
+</body>
+</html>

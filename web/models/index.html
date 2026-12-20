@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Models · Grain Lab</title>
+<meta name="description" content="The models in Grain Lab: what each one finds, what it learned from, how well it scores and where it is weak.">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/a2.css">
+<script src="/app.js"></script>
+<style>
+.mods .lead{font-size:19px;color:var(--c-mut);margin:0 0 20px;max-width:62ch}
+.ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.m{border:1.5px solid var(--a2-ln);border-radius:var(--a2-r);background:var(--c-paper);overflow:hidden;display:flex;flex-direction:column}
+.m img{display:block;width:100%;height:auto;aspect-ratio:919/512;object-fit:cover;border-bottom:1.5px solid var(--a2-ln);background:var(--c-code)}
+.m .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+body.a2 .m h2{font-size:24px;margin:0}
+.m p{margin:0;color:var(--c-mut);font-size:16px}
+.m .cap{font-size:13px;color:var(--c-mut);padding:6px 18px 0}
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kinds span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border:1px solid var(--c-line);border-radius:99px;padding:2px 10px;background:var(--c-bg)}
+.kinds i{width:10px;height:10px;border-radius:50%}
+.mc{margin:0;display:grid;grid-template-columns:auto 1fr;border:1px solid var(--c-line);border-radius:10px;overflow:hidden;font-size:15px}
+.mc dt,.mc dd{margin:0;padding:7px 12px;border-top:1px solid var(--c-line)}
+.mc dt{color:var(--c-mut)}.mc dd{font-weight:500;min-width:0}
+.mc dt:first-of-type,.mc dd:first-of-type{border-top:0}
+.m .go{margin-top:auto;align-self:flex-start;background:var(--c-pri);color:#fff;border-radius:8px;padding:9px 16px;font-weight:700;font-size:15px}
+body.a2 .mods h2.sec{font-size:24px;margin:30px 0 4px}
+.sec+p{margin:0 0 14px;color:var(--c-mut)}
+.base{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.base div{border:1.5px solid var(--a2-ln);border-radius:var(--a2-r);background:var(--c-paper);padding:14px 16px}
+.base b{display:block;font-size:18px;margin-bottom:4px}
+.base span{display:block;font-size:15px;color:var(--c-mut);line-height:1.45}
+.base em{display:inline-block;margin-top:8px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--c-pri)}
+.what{margin:18px 0 0;font-size:15px;color:var(--c-mut)}
+@media(max-width:900px){.ml,.base{grid-template-columns:1fr}}
+@media(max-width:640px){.mods .lead{font-size:15px;margin-bottom:14px}.m .in{padding:12px 14px 14px}body.a2 .m h2{font-size:20px}.mc{font-size:14px}.mc dt,.mc dd{padding:6px 8px}body.a2 .mods h2.sec{font-size:20px;margin-top:22px}}
+</style>
+</head>
+<body class="a2">
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><a class="ask" href="mailto:hello@twirbo.com?subject=Grain%20Lab%20question" aria-label="Ask a question or give feedback by email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question or give feedback</span></a><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"></button><p class="rail-note">Your pictures stay on your device.</p></div></header>
+<main class="mods">
+<h1>Models</h1>
+<p class="lead">A model is a file of numbers the computer learned from labelled pictures. Here are the team models: what each one finds, and where it is weak.</p>
+<div class="ml">
+<article class="m" id="lentils">
+<img src="/models/lentils.jpg" alt="A sample photo with blue boxes on lentils and orange boxes on peanuts" width="919" height="512">
+<div class="in">
+<h2>Lentils and peanuts</h2>
+<div class="kinds"><span><i style="background:#3d63c4"></i>lentil</span><span><i style="background:#ea580c"></i>peanut</span><span><i style="background:#dc2626"></i>bad lentil</span></div>
+<p>Our first model. It finds every grain and names its kind.</p>
+<dl class="mc">
+<dt>Learned from</dt><dd>22 pictures: 413 lentils, 91 peanuts</dd>
+<dt>Score</dt><dd>0.66 on pictures it never saw (1 is perfect)</dd>
+<dt>Weak at</dt><dd>peanuts: finds about half</dd>
+<dt>Started from</dt><dd>YOLO26n, a ready-made model</dd>
+<dt>Runs</dt><dd>in your browser, or on the coach’s Mac</dd>
+<dt>Made</dt><dd>17 Dec 2026, on the coach’s Mac</dd>
+</dl>
+<a class="go" href="/try/?m=lentils">Try it →</a>
+</div>
+</article>
+<article class="m" id="peanut">
+<img src="/models/peanut.jpg" alt="The same sample photo with orange boxes on peanuts and grey boxes on other grains" width="919" height="512">
+<div class="in">
+<h2>Peanut or not</h2>
+<div class="kinds"><span><i style="background:#ea580c"></i>peanut</span><span><i style="background:#6b7280"></i>not peanut</span></div>
+<p>Asks one question about every grain: is it a peanut?</p>
+<dl class="mc">
+<dt>Learned from</dt><dd>21 pictures: 83 peanuts, 372 other grains</dd>
+<dt>Score</dt><dd>0.59 on 4 pictures it never saw (1 is perfect)</dd>
+<dt>Weak at</dt><dd>misses many grains; few peanuts to learn from</dd>
+<dt>Started from</dt><dd>YOLO26n, a ready-made model</dd>
+<dt>Runs</dt><dd>in your browser</dd>
+<dt>Made</dt><dd>18 Dec 2026, on the coach’s Mac</dd>
+</dl>
+<a class="go" href="/try/?m=peanut">Try it →</a>
+</div>
+</article>
+</div>
+<h2 class="sec">Ready-made models we build on</h2>
+<p>Big companies trained these on millions of photos. We teach them our grains.</p>
+<div class="base">
+<div><b>YOLO26n</b><span>Finds and boxes things in a picture. Team Lab uses it to spot 80 everyday things. Our two models start from it.</span><em>Runs on the coach’s Mac</em></div>
+<div><b>MobileNet</b><span>Turns a picture into 1,280 numbers about shape, colour and texture. Make trains a small new part on top of it.</span><em>Runs in your browser</em></div>
+</div>
+<p class="what">Same picture above, two models: the first finds 24 lentils and 6 peanuts, the second only 11 grains. More peanut pictures would help both. <a href="/learn/#how-to-label">How to label →</a></p>
+</main>
+</body>
+</html>

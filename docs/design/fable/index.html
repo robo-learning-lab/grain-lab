@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make your own · design mockup (fable) · Grain Lab</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/shell.css">
+<style>
+/* Design mockup only. Tokens, font, buttons and cards come from /app.css; the left rail from /shell.css. */
+main h1,main h2,main h3,main p,main ul,main ol,main dl,main dd{margin:0;padding:0}
+main ul,main ol{list-style:none}
+html body>main{padding-top:20px;padding-bottom:40px}
+.frame{display:grid;gap:12px}
+.frame+.frame{margin-top:40px;padding-top:28px;border-top:1px dashed var(--c-paperb)}
+.cap{font-size:13px;font-weight:600;color:var(--c-mut)}
+main .card{box-shadow:none;border-radius:16px;padding:16px 18px}
+.chip,.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-paper);color:var(--c-mut);font-size:13px;font-weight:600;font-style:normal;white-space:nowrap}
+.chip.mine,.chip.num{border-color:var(--c-pri);background:var(--c-pri2);color:var(--c-pri)}
+.chip.mine i{width:8px;height:8px;border-radius:50%;background:var(--c-pri)}
+.pill.ok{border-color:var(--c-okl);background:var(--c-okt);color:var(--c-fg)}
+
+/* 1. Which of the three things am I doing */
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mode a{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 14px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-paper);color:var(--c-mut);font-size:14px;font-weight:500}
+.mode a b{color:var(--c-fg);font-weight:700}
+.mode a[aria-current]{border-color:var(--c-pri);background:var(--c-pri);color:#fff}.mode a[aria-current] b{color:#fff}
+.mode p{margin-left:8px;font-size:14px;color:var(--c-mut)}.mode p b{color:var(--c-fg)}
+
+/* 2. Where am I in the four steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps button{width:100%;display:flex;align-items:center;gap:10px;min-height:42px;padding:4px 14px 4px 8px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-paper);color:var(--c-fg);font:700 15px 'Plus Jakarta Sans',sans-serif;text-align:left}
+.steps i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
+.steps small{margin-left:auto;font-size:13px;font-weight:500;color:var(--c-mut)}
+.steps .done i{background:var(--c-pri2);color:var(--c-pri);border-color:var(--c-pri)}
+.steps [aria-current]{border-color:var(--c-pri);box-shadow:0 0 0 3px var(--c-pri2)}
+.steps [aria-current] i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
+.steps button:disabled{opacity:.5}
+
+/* 3. What happens in this step: the same card on every step */
+.brief{display:grid;gap:12px}
+.bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.bh h1{font-size:26px!important;line-height:1.2!important;letter-spacing:-.02em;margin:0!important}
+.who{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.brief dl,.idea dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.brief dl{border-top:1px solid var(--c-line);padding-top:12px}
+.brief dl div+div,.idea dl div+div{border-left:1px solid var(--c-line);padding-left:24px}
+dt{font-size:13px;font-weight:700;color:var(--c-pri)}
+dd{font-size:16px;line-height:1.45}
+
+/* 4. Work on the left, the same four cards on the right */
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:12px;align-items:start}
+.work{display:grid;gap:12px}
+.side{display:grid;gap:12px}
+.side .card{display:grid;gap:8px;font-size:15px;line-height:1.45}
+.side h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;letter-spacing:0}
+.side p{color:var(--c-mut)}.side p b{color:var(--c-fg)}
+.side .btn{justify-self:start}
+.rows{display:grid}
+.rows li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:6px 0;border-top:1px solid var(--c-line)}
+.rows li:first-child{border-top:0;padding-top:0}
+.rows i{flex:none;align-self:center;width:12px;height:12px;border-radius:4px}
+.rows span{font-weight:600}.rows b{margin-left:auto;font-size:17px}.rows small{font-size:13px;color:var(--c-mut);white-space:nowrap}
+.tips{display:grid;gap:4px;color:var(--c-mut)}.tips b,.dest b{color:var(--c-fg)}
+.dest{display:grid;gap:8px}.dest li{display:grid;color:var(--c-mut)}
+.ask{padding-top:8px;border-top:1px solid var(--c-line)}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.lbl{font-size:14px;font-weight:600;color:var(--c-mut)}.grow{flex:1}
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kind{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:2px solid var(--c-line);border-radius:999px;background:var(--c-paper);font:600 15px 'Plus Jakarta Sans',sans-serif;color:var(--c-fg)}
+.kind i{width:13px;height:13px;border-radius:4px}.kind span{color:var(--c-fg)}
+.kind[aria-pressed=true]{border-color:currentColor;background:var(--c-pri2)}
+.kind.add{border-style:dashed;color:var(--c-mut)}
+.undo{margin-left:auto}
+.stage{border:1px solid var(--c-line);border-radius:12px;overflow:hidden;background:var(--c-code)}
+.pic{position:relative;width:100%}.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.bx{position:absolute;border:2px dashed currentColor;border-radius:3px}
+.bx.sel{border-style:solid;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.bx b{position:absolute;left:-2px;bottom:calc(100% + 4px);background:currentColor;border-radius:999px;padding:0 8px;font:700 12px/20px 'Plus Jakarta Sans',sans-serif;font-style:normal}
+.bx b::first-line{color:#fff}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.under p{font-size:14px;color:var(--c-mut)}.under p b{color:var(--c-fg)}
+.ths{display:flex;gap:6px}
+.th{position:relative;flex:none;width:76px;aspect-ratio:4/3;border:2px solid var(--c-line);border-radius:10px;overflow:hidden}
+.th.on{border-color:var(--c-pri)}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.th em{position:absolute;right:3px;bottom:3px;background:var(--c-pri);color:#fff;font:700 12px/18px 'Plus Jakarta Sans',sans-serif;font-style:normal;border-radius:999px;padding:0 7px}
+.ths.sm .th{width:52px}
+.deck{display:grid;gap:6px}
+.deck h3{display:flex;align-items:center;gap:8px;font-size:14px}
+.deck h3 em{font-style:normal;font-size:12px;font-weight:700;background:var(--c-pri2);color:var(--c-pri);border-radius:999px;padding:0 8px}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cards.wide{grid-template-columns:repeat(17,minmax(0,1fr))}
+.fc{display:block;aspect-ratio:1;border:1px solid var(--c-paperb);border-radius:6px;background-color:var(--c-code);background-repeat:no-repeat}
+
+/* Train: three equal parts, left to right */
+.pipe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pipe>li{position:relative;display:flex;flex-direction:column;gap:10px;padding:2px 16px}
+.pipe>li:first-child{padding-left:0}.pipe>li:last-child{padding-right:0}
+.pipe>li+li{border-left:1px solid var(--c-line)}
+.pipe>li+li::before{content:"→";position:absolute;left:-12px;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c-paper);border:1px solid var(--c-line);color:var(--c-mut);font-size:13px;line-height:1}
+.ch{display:flex;align-items:center;gap:8px}
+.ch i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 14px 'Plus Jakarta Sans',sans-serif;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
+.ch h3{font-size:17px}
+.pipe>li>p{font-size:14px;line-height:1.45;color:var(--c-mut);min-height:61px}
+.splitrow{display:flex;align-items:center;gap:8px}
+.to{font-size:13px;font-weight:600;color:var(--c-mut)}
+.loop{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.loop span{border:1px solid var(--c-line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.loop b{color:var(--c-mut)}.loop s{text-decoration:none;font-weight:600;color:var(--c-mut);margin-left:2px}
+.stat{margin-top:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding-top:10px;border-top:1px solid var(--c-line)}
+.stat span{font-size:13px;font-weight:600;color:var(--c-mut)}
+.stat b{font-size:26px;line-height:1}
+.stat small{font-size:13px;color:var(--c-mut)}
+.after{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-top:12px;border-top:1px solid var(--c-line);font-size:14px;color:var(--c-mut)}
+
+/* 5. Back and Next: the same bar on every step */
+.flow{display:flex;align-items:center;gap:12px}
+.flow p{flex:1;text-align:center;font-size:14px;color:var(--c-mut)}.flow p b{color:var(--c-fg)}
+.flow .btn{min-width:120px}
+
+@media(max-width:1100px){.lay{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:640px){
+  .side{grid-template-columns:minmax(0,1fr)}
+  .mode a{min-height:32px;padding:0 10px;font-size:13px}.mode a:not([aria-current]){font-size:0;gap:0}.mode a:not([aria-current]) b{font-size:13px}
+  .mode p{margin:2px 0 0;flex-basis:100%;font-size:13px}
+  .steps{gap:4px}.steps button{min-height:36px;padding:2px 6px 2px 4px;gap:5px;font-size:12.5px}.steps i{width:22px;height:22px;font-size:12px}.steps small{display:none}
+  main .card{padding:12px}
+  .bh h1{font-size:21px!important;flex-basis:100%;order:2}.who{margin:0;order:3}
+  .brief dl,.idea dl{grid-template-columns:minmax(0,1fr);gap:8px}.brief dl div+div,.idea dl div+div{border-left:0;padding-left:0}
+  dd{font-size:15px}
+  .cards.wide{grid-template-columns:repeat(9,minmax(0,1fr))}
+  .pipe{grid-template-columns:minmax(0,1fr)}
+  .pipe>li,.pipe>li:first-child,.pipe>li:last-child{padding:14px 0}.pipe>li:first-child{padding-top:0}
+  .pipe>li+li{border-left:0;border-top:1px solid var(--c-line)}
+  .pipe>li+li::before{content:"↓";left:calc(50% - 12px);top:-12px}
+  .pipe>li>p{min-height:0}
+  .cards{grid-template-columns:repeat(10,minmax(0,1fr))}
+  .flow .btn{min-width:0}.flow p{font-size:13px}
+}
+.rows li:not(:has(i)) small{flex-basis:100%}
+.cards.wide{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.cards.wide .fc{border-radius:10px}
+/* Train fills the same height as the right rail */
+#train .lay{align-items:stretch}
+#train .work{grid-template-rows:auto 1fr auto}
+.splitrow{flex-direction:column;align-items:stretch;gap:4px}
+.ths.sm .th{width:calc(50% - 3px)}
+.to{order:-1}
+</style>
+</head>
+<body>
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><a class="ask" href="mailto:hello@twirbo.com?subject=Grain%20Lab%20question" aria-label="Ask a question or give feedback by email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question or give feedback</span></a><button id="theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><p class="rail-note">Your pictures stay on your device.</p></div></header>
+<main>
+<section class="frame" id="label"><p class="cap">Mockup · frame 1 of 2 · step 2, Label</p>
+<nav class="mode" aria-label="Three things you can do">
+<a href="/try/"><b>Try</b> the team model</a><a href="/make/" aria-current="page"><b>Make</b> your own model</a><a href="/learn/#make-it-better"><b>Add</b> to the team model</a>
+<p>You are making a <b>new model, just yours</b>, in this browser.</p></nav>
+<ol class="steps"><li><button class="done"><i>✓</i><span>Pictures</span><small>Take or add</small></button></li><li><button class="" aria-current="step"><i>2</i><span>Label</span><small>Draw boxes</small></button></li><li><button class=""><i>3</i><span>Train</span><small>It learns</small></button></li><li><button class="" disabled><i>4</i><span>Use it</span><small>Find things</small></button></li></ol>
+<div class="brief card">
+<div class="bh"><span class="chip num">Step 2 of 4</span><h1>Draw a box round every thing</h1>
+<span class="who"><span class="chip mine"><i></i>Your model: learns from this</span><span class="chip">Team model: does not change</span></span></div>
+<dl><div><dt>You do</dt><dd>Pick a kind, then drag a box round each thing, in every picture.</dd></div><div><dt>The computer does</dt><dd>Cuts each box into a flash card, with the name you gave it on the back.</dd></div></dl></div>
+<div class="lay"><div class="work card">
+<div class="bar"><span class="lbl">Kind you are boxing</span><div class="kinds"><button class="kind" aria-pressed="true" style="color:var(--c-lentil)"><i style="background:var(--c-lentil)"></i><span>Lentil</span></button><button class="kind"><i style="background:var(--c-peanut)"></i><span>Peanut</span></button><button class="kind add">+ New kind</button></div><button class="btn sm undo">↶ Undo</button></div>
+<div class="stage"><div class="pic" style="aspect-ratio:919/512"><img src="/samples/sample-20261216-221307.jpg" alt="Lentils and peanuts on white paper, with a box round each one"><i class="bx" style="left:16.76%;top:0.00%;width:6.31%;height:12.11%;color:var(--c-peanut)"></i><i class="bx" style="left:29.92%;top:2.93%;width:2.62%;height:5.86%;color:var(--c-lentil)"></i><i class="bx" style="left:26.22%;top:16.99%;width:3.16%;height:5.47%;color:var(--c-lentil)"></i><i class="bx" style="left:14.25%;top:20.51%;width:2.51%;height:5.86%;color:var(--c-lentil)"></i><i class="bx sel" style="left:69.97%;top:27.93%;width:8.27%;height:9.57%;color:var(--c-peanut)"><b>Peanut</b></i><i class="bx" style="left:40.81%;top:31.84%;width:8.92%;height:14.64%;color:var(--c-peanut)"></i><i class="bx" style="left:49.95%;top:38.09%;width:2.72%;height:5.46%;color:var(--c-lentil)"></i><i class="bx" style="left:0.54%;top:39.84%;width:2.94%;height:6.84%;color:var(--c-lentil)"></i><i class="bx" style="left:4.79%;top:48.24%;width:8.05%;height:17.38%;color:var(--c-peanut)"></i><i class="bx" style="left:30.25%;top:51.95%;width:3.16%;height:6.84%;color:var(--c-lentil)"></i><i class="bx" style="left:53.75%;top:60.94%;width:2.72%;height:6.44%;color:var(--c-lentil)"></i><i class="bx" style="left:73.12%;top:61.52%;width:8.16%;height:18.56%;color:var(--c-peanut)"></i><i class="bx" style="left:66.70%;top:62.30%;width:3.16%;height:6.06%;color:var(--c-lentil)"></i><i class="bx" style="left:47.44%;top:73.05%;width:2.83%;height:5.27%;color:var(--c-lentil)"></i><i class="bx" style="left:62.46%;top:73.63%;width:2.61%;height:6.25%;color:var(--c-lentil)"></i><i class="bx" style="left:89.77%;top:73.63%;width:3.48%;height:6.84%;color:var(--c-lentil)"></i><i class="bx" style="left:68.34%;top:81.25%;width:2.93%;height:6.64%;color:var(--c-lentil)"></i></div></div>
+<div class="under"><div class="ths"><span class="th"><img src="/samples/sample-20261216-221124.jpg" alt="Picture 1"><em>11</em></span><span class="th"><img src="/samples/sample-20261216-221142.jpg" alt="Picture 2"><em>19</em></span><span class="th on"><img src="/samples/sample-20261216-221307.jpg" alt="Picture 3"><em>17</em></span></div><p>Picture <b>3 of 3</b> · <b>17 boxes</b>. Tap a box to change or remove it.</p></div>
+<div class="deck"><h3>Flash cards from this picture <em>17</em></h3><div class="cards wide"><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1585% 826%;background-position:17.9% 0.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3817% 1706%;background-position:30.7% 3.1%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3165% 1828%;background-position:27.1% 18.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3984% 1706%;background-position:14.6% 21.8%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1209% 1045%;background-position:76.3% 30.9%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1121% 683%;background-position:44.8% 37.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3676% 1832%;background-position:51.3% 40.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3401% 1462%;background-position:0.6% 42.8%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1242% 575%;background-position:5.2% 58.4%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3165% 1462%;background-position:31.2% 55.8%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3676% 1553%;background-position:55.3% 65.1%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1225% 539%;background-position:79.6% 75.5%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3165% 1650%;background-position:68.9% 66.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3534% 1898%;background-position:48.8% 77.1%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3831% 1600%;background-position:64.1% 78.5%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:2874% 1462%;background-position:93.0% 79.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3413% 1506%;background-position:70.4% 87.0%"></i></div></div>
+</div>
+<aside class="side"><section class="card"><h2><span>Progress</span><em class="pill ok">Ready to train</em></h2><ul class="rows"><li><i style="background:var(--c-lentil)"></i><span>Lentil</span><b>34 boxes</b><small>✓ needs 5</small></li><li><i style="background:var(--c-peanut)"></i><span>Peanut</span><b>13 boxes</b><small>✓ needs 5</small></li></ul><p>Every kind has 5 or more boxes. More boxes usually means a smarter model.</p></section><section class="card"><h2><span>How to label</span></h2><ul class="tips"><li><b>One box per thing.</b> Never one box round a pile.</li><li><b>Tight.</b> Edge to edge.</li><li><b>The right name.</b> A wrong name teaches it wrong.</li><li><b>Dashed boxes</b> were drawn by the computer. Check each one.</li></ul></section><section class="card"><h2><span>Where your boxes go</span></h2><ul class="dest"><li><b>Your model</b><span>Learns from them here, in step 3.</span></li><li><b>Team model</b><span>Only if you give them to your coach, who retrains it on the Mac.</span></li></ul><button class="btn sm">Download for the coach</button></section></aside>
+</div>
+<div class="idea card"><dl><div><dt>Big idea</dt><dd>Your boxes and names are the answer key. Each box becomes a flash card for practice or testing.</dd></div><div><dt>Ask the class</dt><dd>What happens if you name a peanut "Lentil" by mistake?</dd></div></dl></div>
+<nav class="flow" aria-label="Steps"><button class="btn sm">← Pictures</button><p>Step <b>2 of 4</b> · Label</p><button class="btn sm pri">Train →</button></nav>
+</section>
+<section class="frame" id="train"><p class="cap">Mockup · frame 2 of 2 · step 3, Train (before you press Start)</p>
+<nav class="mode" aria-label="Three things you can do">
+<a href="/try/"><b>Try</b> the team model</a><a href="/make/" aria-current="page"><b>Make</b> your own model</a><a href="/learn/#make-it-better"><b>Add</b> to the team model</a>
+<p>You are making a <b>new model, just yours</b>, in this browser.</p></nav>
+<ol class="steps"><li><button class="done"><i>✓</i><span>Pictures</span><small>Take or add</small></button></li><li><button class="done"><i>✓</i><span>Label</span><small>Draw boxes</small></button></li><li><button class="" aria-current="step"><i>3</i><span>Train</span><small>It learns</small></button></li><li><button class="" disabled><i>4</i><span>Use it</span><small>Find things</small></button></li></ol>
+<div class="brief card">
+<div class="bh"><span class="chip num">Step 3 of 4</span><h1>Teach your model</h1>
+<span class="who"><span class="chip mine"><i></i>Your model: learns from this</span><span class="chip">Team model: does not change</span></span></div>
+<dl><div><dt>You do</dt><dd>Press Start training, then watch the three parts light up.</dd></div><div><dt>The computer does</dt><dd>Practises on 30 cards for 30 rounds, then takes a test on 17 cards it never saw.</dd></div></dl></div>
+<div class="lay"><div class="work card">
+<div class="bar"><button class="btn sm pri">Start training</button><p class="lbl grow">30 practice cards and 17 test cards. It takes a few seconds.</p></div>
+<ol class="pipe">
+<li><div class="ch"><i>1</i><h3>Make the cards</h3></div><p>Each box becomes a card. One whole picture is kept aside for the test.</p><div class="splitrow"><div class="ths sm"><span class="th"><img src="/samples/sample-20261216-221124.jpg" alt="Picture 1"><em>11</em></span><span class="th"><img src="/samples/sample-20261216-221142.jpg" alt="Picture 2"><em>19</em></span></div><span class="to">Practice: pictures 1 and 2</span></div><div class="splitrow"><div class="ths sm"><span class="th"><img src="/samples/sample-20261216-221307.jpg" alt="Picture 3"><em>17</em></span></div><span class="to">Test: picture 3, kept aside</span></div><div class="stat"><span>Cards</span><b>47</b><small>34 lentil · 13 peanut</small></div></li>
+<li><div class="ch"><i>2</i><h3>Practise</h3></div><p>Each round it does this with every practice card. The ✗ turn into ✓.</p><div class="loop"><span>Guess</span><b>→</b><span>Check</span><b>→</b><span>Fix</span></div><div class="deck"><h3>Practice cards <em>30</em></h3><div class="cards"><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2415% 2132%;background-position:80.3% 21.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2169% 2128%;background-position:41.6% 25.2%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2611% 2053%;background-position:79.7% 26.1%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2415% 2128%;background-position:83.8% 30.1%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2415% 1805%;background-position:89.3% 35.2%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:679% 736%;background-position:11.5% 68.7%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2415% 1923%;background-position:57.8% 62.7%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:672% 727%;background-position:38.0% 79.2%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:2410% 1570%;background-position:56.6% 85.1%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:959% 1242%;background-position:17.1% 16.8%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221124.jpg);background-size:932% 1064%;background-position:13.1% 25.6%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:1736% 928%;background-position:3.4% 4.2%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3676% 2646%;background-position:66.9% 7.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3831% 2747%;background-position:77.9% 8.2%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:4785% 2545%;background-position:57.3% 9.5%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:4348% 2370%;background-position:63.8% 14.1%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:1706% 808%;background-position:39.2% 18.4%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3984% 2451%;background-position:81.6% 17.5%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3425% 2146%;background-position:93.3% 19.2%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:1276% 799%;background-position:11.2% 29.9%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:1328% 858%;background-position:36.1% 33.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3676% 2288%;background-position:56.6% 42.8%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3086% 2146%;background-position:49.8% 44.7%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:4167% 2020%;background-position:44.9% 47.9%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3413% 2079%;background-position:75.3% 48.2%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3690% 2083%;background-position:64.8% 49.4%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3676% 1908%;background-position:65.9% 57.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3289% 2079%;background-position:69.3% 61.2%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3185% 1859%;background-position:83.4% 68.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221142.jpg);background-size:3534% 1961%;background-position:87.1% 90.5%"></i></div></div><div class="stat"><span>Round</span><b>0</b><small>of 30</small></div></li>
+<li><div class="ch"><i>3</i><h3>Test</h3></div><p>The fair score. It never practised on these cards, so it cannot have memorised them.</p><div class="loop"><span>Guess</span><b>→</b><span>Check</span><s>no fixing</s></div><div class="deck"><h3>Test cards <em>17</em></h3><div class="cards"><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1585% 826%;background-position:17.9% 0.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3817% 1706%;background-position:30.7% 3.1%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3165% 1828%;background-position:27.1% 18.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3984% 1706%;background-position:14.6% 21.8%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1209% 1045%;background-position:76.3% 30.9%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1121% 683%;background-position:44.8% 37.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3676% 1832%;background-position:51.3% 40.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3401% 1462%;background-position:0.6% 42.8%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1242% 575%;background-position:5.2% 58.4%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3165% 1462%;background-position:31.2% 55.8%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3676% 1553%;background-position:55.3% 65.1%"></i><i class="fc" title="Peanut" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:1225% 539%;background-position:79.6% 75.5%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3165% 1650%;background-position:68.9% 66.3%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3534% 1898%;background-position:48.8% 77.1%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3831% 1600%;background-position:64.1% 78.5%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:2874% 1462%;background-position:93.0% 79.0%"></i><i class="fc" title="Lentil" style="background-image:url(/samples/sample-20261216-221307.jpg);background-size:3413% 1506%;background-position:70.4% 87.0%"></i></div></div><div class="stat"><span>Test score</span><b>–</b><small>of 17 right</small></div></li>
+</ol>
+<p class="after"><span class="chip mine"><i></i>Your model</span> is saved on this device when the test ends. Then you use it in step 4.</p>
+</div>
+<aside class="side"><section class="card"><h2><span>Progress</span><em class="pill">Not trained yet</em></h2><ul class="rows"><li><span>Practice cards</span><b>30</b><small>22 lentil · 8 peanut</small></li><li><span>Test cards</span><b>17</b><small>12 lentil · 5 peanut</small></li></ul><p>Press Start training. Use it unlocks after the test.</p></section><section class="card"><h2><span>How it learns</span></h2><ul class="tips"><li><b>Guess.</b> It names a practice card.</li><li><b>Check.</b> It looks at the name you gave.</li><li><b>Fix a little.</b> It changes itself so the next guess is better.</li><li><b>30 rounds.</b> The mistakes go down.</li></ul></section><section class="card"><h2><span>Where training runs</span></h2><ul class="dest"><li><b>Your model</b><span>Trains right here, in this browser. Nothing is sent to us or to the coach's Mac.</span></li><li><b>Team model</b><span>Does not change. The coach trains it on the Mac.</span></li></ul></section></aside>
+</div>
+<div class="idea card"><dl><div><dt>Big idea</dt><dd>Each round it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</dd></div><div><dt>Ask the class</dt><dd>Why don't we let it practise on the test cards?</dd></div></dl></div>
+<nav class="flow" aria-label="Steps"><button class="btn sm">← Label</button><p>Train it first</p><button class="btn sm pri" disabled>Use it →</button></nav>
+</section>
+</main>
+</body>
+</html>

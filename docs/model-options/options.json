@@ -1,0 +1,31 @@
+{
+ "now": {"train_map": 0.71, "heldout_map": 0.66, "lentils": 413, "peanuts": 91, "pictures": 22, "peanut_found": "about half"},
+ "options": [
+  {"name": "More peanut pictures", "status": "info", "label": "Recommended",
+   "what": "Take about 10 more pictures that are mostly peanuts, box them in Lab, train again. Today it sees 4–5 lentils for every peanut, so it practises lentils far more.",
+   "gain": "Biggest. Peanuts go from found about half the time to most of the time. Held-out score about 0.66 → 0.75 (our estimate).",
+   "effort": "One session, about 1 hour (pictures + checking boxes) and 7 min training.",
+   "where": "Mac (Team Lab camera). Nothing leaves the Mac."},
+  {"name": "Nightly team model", "status": "info", "label": "Recommended",
+   "what": "Every night the Mac trains again on all pictures the team captured that day. The next morning Try and Team Lab use the new model.",
+   "gain": "Keeps option 1 going: every new labelled picture helps, with no extra work. No jump on its own.",
+   "effort": "Small. The nightly script is already written; switch it on and check one morning.",
+   "where": "Mac by default. Modal (cloud GPU) is ready but sends pictures off the Mac: needs your OK."},
+  {"name": "Fixed camera height and a light box", "status": "warn", "label": "Next",
+   "what": "Mount the camera at one height over a white box with even light. Every grain is the same size and has no shadow.",
+   "gain": "Medium for scores (about +0.03 to +0.08, our estimate); large for real sorting, because test day looks like practice.",
+   "effort": "An afternoon and about $20 of parts (stand, LED strip, white board).",
+   "where": "Hardware. Works with every other option."},
+  {"name": "Bigger model or sharper pictures", "status": "idle", "label": "Later",
+   "what": "Use the next size up (YOLO s instead of n), or train at 960 instead of 640 so tiny lentils have more pixels.",
+   "gain": "Small with 22 pictures (about +0 to +0.05): we are short of examples, not model size. Sharper pictures help small grains more than a bigger model.",
+   "effort": "Ten minutes to change; training takes 2–3× longer. The browser model gets about 3× slower.",
+   "where": "Mac. Try in the browser gets slower."},
+  {"name": "Crop, then classify", "status": "bad", "label": "Not now",
+   "what": "Model 1 only finds grains. Model 2 looks at each grain up close and names it (lentil, peanut, bad lentil).",
+   "gain": "Helps when boxes are right but names are wrong. Our main problem is missed peanuts, so the gain is unclear.",
+   "effort": "Big: two models to train, test and explain to the kids. About a day.",
+   "where": "Mac to train; browser to run."}
+ ],
+ "recommendation": "Do 1 and 2 this week: 10 peanut-heavy pictures, then switch on the nightly training on the Mac. Build the light box next (3). Skip 4 and 5 until we have about 60 pictures. Score every change on the same held-out pictures, so we compare fairly."
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make a new model · Grain Lab</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/shell.css">
+<style>
+body{padding:0;font-size:16px;line-height:1.5}
+.frame{position:relative;padding-left:232px;min-height:100vh;border-bottom:1px solid var(--c-paperb)}
+.frame header.rail{position:absolute}
+main{padding:24px clamp(16px,2vw,36px) 32px;max-width:1280px}
+.paths,.work,.steps,.photos{display:grid}
+.paths,.panel,aside{background:var(--c-paper);border:1px solid var(--c-line);border-radius:10px}
+.paths{grid-template-columns:repeat(3,1fr)}
+.paths a{padding:13px 18px;color:var(--c-mut);font-size:14px}
+.paths a+a{border-left:1px solid var(--c-line)}
+.paths b{display:block;font-size:16px;color:var(--c-fg)}
+.paths [aria-current] b,.active,strong,small{color:var(--c-pri)}
+.steps{grid-template-columns:repeat(4,1fr);padding:0;margin:20px 0;list-style:none;color:var(--c-mut);font-weight:700}
+.steps li{display:flex;gap:9px;align-items:center}
+.steps li:not(:last-child):after{content:"";height:1px;background:var(--c-paperb);flex:1;margin-right:10px}
+.steps span{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--c-paperb);border-radius:50%;background:var(--c-paper)}
+.active span,.primary{background:var(--c-pri);color:var(--c-paper);border-color:var(--c-pri)}
+h1{font-size:clamp(26px,2.5vw,36px);margin:5px 0 8px}
+small{font-size:14px;font-weight:750}
+p{margin:0;color:var(--c-mut)}
+main>p{font-size:17px;margin-bottom:18px}
+.work{grid-template-columns:minmax(0,1fr) clamp(265px,24vw,325px);gap:18px}
+.panel,aside{padding:18px}
+aside{align-self:start}
+h2{font-size:18px;margin:0 0 5px}
+aside div+div,.lesson+.lesson{border-top:1px solid var(--c-line);padding-top:16px;margin-top:16px}
+button,.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 15px;border:1px solid var(--c-paperb);border-radius:7px}
+button{background:var(--c-paper);color:inherit}
+button[aria-pressed]{border-color:var(--c-pri);color:var(--c-pri)}
+button i{width:13px;height:13px;border:2px solid var(--c-peanut)}
+button:first-child i{border-color:var(--c-lentil)}
+.primary{margin-top:14px;border-color:var(--c-pri)}
+img{display:block;width:100%;border-radius:6px}
+.big{margin:14px 0}
+.row{gap:8px}
+.row>:last-child{margin-left:auto}
+.strip{display:flex;gap:9px;align-items:center;font-size:14px}
+.strip img{width:15%;aspect-ratio:1.6;object-fit:cover}
+.strip img:last-of-type{outline:2px solid var(--c-pri);outline-offset:2px}
+.strip b{margin-left:auto}
+.photos{grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}
+figure{margin:0;font-weight:700;font-size:14px}
+figure img{aspect-ratio:1.25;object-fit:cover;margin-bottom:6px}
+.lesson{display:grid;grid-template-columns:32px 1fr;gap:10px}
+.lesson strong{font-size:21px}
+@media(max-width:1100px) and (min-width:901px),(max-width:720px){
+.work{grid-template-columns:1fr}
+.paths{grid-template-columns:1fr}
+.paths a{padding:8px 12px}
+.paths a+a{border:0;border-top:1px solid var(--c-line)}
+.paths b{font-size:15px}
+.paths a:not([aria-current]){font-size:13px}
+
+}
+@media(max-width:900px){
+.frame{padding:0 0 64px}
+.frame header.rail{position:static}
+.frame header.rail .top{position:absolute}
+main{padding-top:14px}
+}
+@media(max-width:550px){
+.steps{margin:14px 0;font-size:13px}
+.steps li{flex-direction:column;gap:3px}
+.steps li:not(:last-child):after{display:none}
+.panel,aside{padding:12px}
+button{padding:0 9px;font-size:14px}
+.strip{font-size:12px}
+main>p{font-size:16px}
+.photos{gap:6px}
+figure{font-size:12px}
+}
+</style>
+<body>
+<section class="frame" id="step2">
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><a class="ask" href="mailto:hello@twirbo.com?subject=Grain%20Lab%20question" aria-label="Ask a question or give feedback by email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question or give feedback</span></a><button id="frame2-theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark">☼</button><p class="rail-note">Your pictures stay on your device.</p></div></header>
+<main>
+<nav class="paths" aria-label="Choose a task">
+<a href="/try/"><b>Try the team model</b>It finds seeds in a picture. It learns nothing new.</a>
+<a href="/make/" aria-current="page"><b>✓ Make a new model</b>Only the new model learns here. The team model stays the same.</a>
+<a href="/learn/#make-it-better"><b>Help train the team model</b>Give labelled pictures to the coach, who trains the team model.</a>
+</nav>
+<ol class="steps"><li><span>✓</span>Pictures</li><li class="active" aria-current="step"><span>2</span>Label</li><li><span>3</span>Train</li><li><span>4</span>Use it</li></ol><small>New model · Step 2 of 4</small><h1>Draw a box around each seed</h1>
+<p>Choose Lentil or Peanut. Drag from one corner to the other to box just one seed.</p>
+<div class="work"><div class="panel">
+<div class="row"><button><i></i>Lentil</button><button aria-pressed="true"><i></i>Peanut ✓</button><button>↶ Undo</button></div>
+<div class="big"><img src="/samples/labels-20261216-221307.jpg" alt="Lentils and peanuts in picture 3"></div><div class="strip"><img src="/samples/sample-20261216-221124.jpg" alt="Lentils and peanuts in picture 1"><img src="/samples/sample-20261216-221142.jpg" alt="Lentils and peanuts in picture 2"><img src="/samples/sample-20261216-221307.jpg" alt="Lentils and peanuts in picture 3"><b>Picture 3 of 3</b></div></div>
+<aside><div><h2>What to do now</h2><p>Peanut is selected. Find a peanut without a box near the top of the picture.</p></div>
+<div><h2>Check each picture</h2><p>Blue boxes are lentils. Orange boxes are peanuts. If two seeds share a box, undo it and draw one for each.</p></div>
+<div><h2>Ready to train?</h2><p>Label at least 5 of each kind. Include both kinds in more than one picture so one picture can be a test.</p>
+<a class="primary" href="#step3">Review training →</a></div></aside></div></main></section>
+<section class="frame" id="step3">
+<header class="rail"><a class="logo" href="/"><i>G</i><span>Grain Lab</span></a><form class="hsearch" action="/learn/" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input name="q" type="search" placeholder="Search Grain Lab…" aria-label="Search the guide"></form><nav class="top" aria-label="Grain Lab"><a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a><a href="/try/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Try</span></a><a href="/make/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg><span>Make</span></a><a href="/team/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Team Lab</span></a><a href="/learn/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Learn</span></a></nav><div class="rail-foot"><a class="ask" href="mailto:hello@twirbo.com?subject=Grain%20Lab%20question" aria-label="Ask a question or give feedback by email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask a question or give feedback</span></a><button id="frame3-theme" class="tg" aria-label="Switch light or dark mode" title="Light or dark">☼</button><p class="rail-note">Your pictures stay on your device.</p></div></header>
+<main>
+<nav class="paths" aria-label="Choose a task">
+<a href="/try/"><b>Try the team model</b>It finds seeds in a picture. It learns nothing new.</a>
+<a href="/make/" aria-current="page"><b>✓ Make a new model</b>Only the new model learns here. The team model stays the same.</a>
+<a href="/learn/#make-it-better"><b>Help train the team model</b>Give labelled pictures to the coach, who trains the team model.</a>
+</nav>
+<ol class="steps"><li><span>✓</span>Pictures</li><li><span>✓</span>Label</li><li class="active" aria-current="step"><span>3</span>Train</li><li><span>4</span>Use it</li></ol><small>New model · Step 3 of 4</small><h1>Teach the new model to spot the difference</h1>
+<p>Each box becomes a picture card. The name you picked is the answer on the back.</p>
+<div class="work"><div class="panel"><h2>Which pictures can it study?</h2><div class="photos"><figure><img src="/samples/sample-20261216-221124.jpg" alt="Lentils and peanuts in picture 1"><figcaption>Practice · 1</figcaption></figure><figure><img src="/samples/sample-20261216-221142.jpg" alt="Lentils and peanuts in picture 2"><figcaption>Practice · 2</figcaption></figure><figure><img src="/samples/sample-20261216-221307.jpg" alt="Lentils and peanuts in picture 3"><figcaption>Test · 3</figcaption></figure></div>
+<div class="lesson"><strong>01</strong><div><h2>Guess</h2><p>The model looks at a practice card without its name. Is it a lentil or a peanut?</p></div></div>
+<div class="lesson"><strong>02</strong><div><h2>Check and learn</h2><p>It checks the guess against your label and adjusts how it uses clues like shape and colour. It practises for 30 rounds.</p></div></div>
+<div class="lesson"><strong>03</strong><div><h2>Take the test</h2><p>It guesses the names on cards from picture 3. We count the matches with your labels. It never learns from these cards.</p></div></div></div>
+<aside><div><h2>What to do now</h2><p>Training hasn’t started. Press the button to begin practice in this browser.</p><button class="primary">Start training</button></div>
+<div><h2>Why hide a picture?</h2><p>A new picture helps us check whether the model can recognise seeds it hasn’t studied.</p></div>
+<div><h2>After the test</h2><p>Choose <b>Use it</b> to try the new model on a fresh picture.</p><a class="primary" style="background:var(--c-paper);color:var(--c-pri);border-color:var(--c-line)" href="#step2">← Edit labels</a></div></aside></div></main></section>
+</body></html>

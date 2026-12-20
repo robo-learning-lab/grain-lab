@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain model: options to make it better</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e2e8f0;--accent:#2a78d6;--good:#16a34a;--good-bg:#e8f6ee;--info:#2a78d6;--info-bg:#e7f0fb;--warn:#b7791f;--warn-bg:#fbf3e2;--bad:#c2410c;--bad-bg:#fbece4;--idle:#64748b;--idle-bg:#f1f4f8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
+.q{color:var(--mute);font-weight:600;margin:0}h1{font-size:30px;line-height:1.15;margin:4px 0 6px;font-weight:800}.sub{color:var(--mute);margin:0 0 16px}h2{font-size:16px;margin:22px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.tile b{display:block;font-size:24px;font-weight:800}.tile span{color:var(--mute);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:0;width:100%;min-width:900px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}tr:last-child td{border-bottom:0}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);white-space:nowrap}
+td:first-child{font-weight:700;width:170px}td small{display:block;color:var(--mute);font-weight:400;margin-top:6px}
+.chip{display:inline-block;border-radius:9px;padding:4px 8px;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.good{background:var(--good-bg);color:var(--good)}.info{background:var(--info-bg);color:var(--info)}.warn{background:var(--warn-bg);color:var(--warn)}.bad{background:var(--bad-bg);color:var(--bad)}.idle{background:var(--idle-bg);color:var(--idle)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}.rec b{display:block;margin-bottom:4px}
+.note{color:var(--mute);font-size:12.5px;margin-top:12px}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:24px}}
+</style></head><body><div class="wrap">
+<p class="q">How do we make the lentil and peanut model better?</p>
+<h1 id="h"></h1><p class="sub">Five options, from our own numbers. Gains are our estimates, not measured yet.</p>
+<div class="tiles" id="tiles"></div>
+<div class="card scroll"><table><thead><tr><th>Option</th><th>What it is</th><th>Expected gain</th><th>Effort</th><th>Where it runs</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Recommendation</h2><div class="rec" id="rec"></div>
+<p class="note">Score = mAP50, how well the model's boxes match ours (1.0 = perfect). Held-out = pictures the model never trained on. Data: options.json next to this page.</p>
+</div><script>
+fetch('options.json').then(r=>r.json()).then(d=>{const n=d.now,e=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('h').textContent=`More peanut pictures first: today it sees ${n.lentils} lentils and only ${n.peanuts} peanuts.`;
+document.getElementById('tiles').innerHTML=[[n.heldout_map,'score on new pictures'],[n.train_map,'score on its own pictures'],[`${n.lentils} : ${n.peanuts}`,'lentils : peanuts labelled'],[n.peanut_found,'peanuts found']].map(([b,s])=>`<div class="tile"><b>${e(b)}</b><span>${e(s)}</span></div>`).join('');
+document.getElementById('rows').innerHTML=d.options.map((o,i)=>`<tr><td>${i+1}. ${e(o.name)}<small><span class="chip ${o.status}">${e(o.label)}</span></small></td><td>${e(o.what)}</td><td>${e(o.gain)}</td><td>${e(o.effort)}</td><td>${e(o.where)}</td></tr>`).join('');
+document.getElementById('rec').innerHTML=`<b>Do 1 and 2 this week.</b>${e(d.recommendation.replace(/^Do 1 and 2 this week: /,''))}`;});
+</script></body></html>
