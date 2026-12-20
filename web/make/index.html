@@ -205,6 +205,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
  .task{padding:10px 12px;margin-bottom:10px}.task .tt small{display:none}.task .tt{padding-bottom:8px;gap:2px}.task .tt h2{font-size:20px;min-width:0}.task .chips{display:none}
  .task .dd{padding-top:8px}.task .dd div{font-size:13px;line-height:1.35}.task .dd b{font-size:12px}.task .dd div+div{padding-left:10px;margin-left:10px}
 }
+.nlbl{display:block;font-weight:700;font-size:16px;margin:0 0 6px}.nlbl span{font-weight:400;color:var(--c-mut);font-size:14px}
 </style>
 <style>
 .src{display:inline-block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid}
@@ -299,7 +300,8 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s3" class="step" hidden>
 <div class="lay">
   <div>
-    <div class="trow"><input id="mname" class="mname" maxlength="30" placeholder="Name your model" aria-label="Name your model"><button class="btn pri" id="train">Start training</button><button class="btn" id="go4" hidden disabled>Next: Use it →</button></div>
+    <label class="nlbl" for="mname">Give your model a name <span>(it shows on Try and in Your models)</span></label>
+    <div class="trow"><input id="mname" class="mname" maxlength="30" placeholder="Seed finder"><button class="btn pri" id="train">Start training</button><button class="btn" id="go4" hidden disabled>Next: Use it →</button></div>
     <p class="doing" id="prog" aria-live="polite"></p>
     <div class="sully"><p class="q" id="q">Can your model tell your kinds apart?</p><p class="a" id="answer">Press Start training to find out.</p></div>
     <ol class="tflow" aria-label="The three parts of training">
