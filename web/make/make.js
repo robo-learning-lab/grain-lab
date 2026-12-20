@@ -598,7 +598,7 @@ async function saveModel(){
     await head.save(tf.io.withSaveHandler(async artifacts=>{
       await modelTx('readwrite',s=>s.put({artifacts,pred,losses,held,labels:signature(),kinds},'current'));
       const all=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id);
-      const id='m'+Date.now().toString(36),name=($('mname').value.trim()||`Model ${all.length+1}`).slice(0,30);
+      const typed=$('mname').value.trim(),same=!typed&&useSaved&&all.some(m=>m.id===useSaved.id),id=same?useSaved.id:'m'+Date.now().toString(36),name=(typed||(same?useSaved.name:`Model ${all.length+1}`)).slice(0,30); // Train again without a new name updates the model in use
       const sc={sample:0,own:0};pics.filter(p=>p.boxes.length).forEach(p=>srcOf(p)==='sample'?sc.sample++:sc.own++);
       const rec={id,name,t:Date.now(),artifacts,pred,losses,kinds:kinds.slice(),used:headKinds.slice(),trainedOn:sc};
       await modelTx('readwrite',s=>s.put(rec,'m:'+id));
