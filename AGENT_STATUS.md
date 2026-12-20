@@ -3,6 +3,16 @@
 Rex session: twirbo-grain-lab. Panes: grain-lab-claude (lead + reviewer), grain-lab-agy (doer), grain-lab-codex (doer, tests).
 Read this file first. Keep the "Now" section current. Chat is not memory.
 
+## GOAL: 100x, not 10x (Ravi, 19 Dec 2026)
+A 10-year-old, alone, on a phone or school laptop, opens https://grainlab.twirbo.com and:
+1. In 10 seconds can say which of the 3 things they are doing (try the team model / make my own model / add to the team model).
+2. Goes from the first picture to a trained model of their own in under 10 minutes, with no adult help.
+3. After Train, can explain in one sentence how it learned (cards, practise, test) and what the test score means.
+4. Sends their labelled pictures to the coach in one tap, and knows that is how the team model gets better.
+5. Never hits a dead end, a look-alike button, or the same thing named two ways.
+Bar for every page: symmetry, readability, repeatability (one name, one style per thing), no confusability. One right rail, white cards, pills, no full-width buttons, no wasted space.
+How we judge: screenshots desktop + phone of every step, a kid walk-through (timed), and 3 designs compared (Stitch, Fable, Codex) before building the winner.
+
 ## Now (19 Dec 2026, lead)
 - Live at https://grainlab.twirbo.com from feat/one-place (PR #14 still open, not merged). Kids use it from 20 Dec.
 - Done today: white look, local font, Try one picture at a time + What next, Models page, feedback mailto (hello@twirbo.com, ImprovMX DNS set; Ravi must sign up at improvmx.com), Make: one-row step pills, Back/Next bar, Undo (button + Cmd/Ctrl+Z), Share zip for the coach, Start over as a red link on Pictures, same button names as Try (Use camera / Upload photos), uniform right rail (divider, white cards, What's happening last) on Make and Try.
