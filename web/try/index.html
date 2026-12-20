@@ -10,9 +10,9 @@
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <style>
 .lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
-.stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:360px;display:grid;place-items:center;overflow:hidden}
+.stage{position:relative;border:1px solid var(--c-line);border-radius:16px;background:var(--c-code);min-height:300px;display:grid;place-items:center;overflow:hidden}
 .stage:has(#empty:not([hidden])){min-height:170px;aspect-ratio:auto}
-.stage canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
+.stage canvas{display:block;width:100%;height:auto;max-height:min(42vh,420px);object-fit:contain}
 .stage .empty{padding:40px 24px;text-align:center;color:var(--c-mut)}
 .status{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--c-bg) 90%,transparent);border:1px solid var(--c-line);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
 .status:empty{display:none}
@@ -44,8 +44,16 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 .links{display:grid;gap:0}.how3{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.how3 li{display:flex;align-items:center;gap:10px;border:1px solid var(--c-line);border-radius:12px;padding:10px 12px;background:var(--c-paper);font-size:15px;line-height:1.3;color:var(--c-mut)}.how3 strong{color:var(--c-fg)}.how3 b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c-pri);color:#fff;font-size:14px}
 .links a{display:flex;gap:6px;align-items:center;border-top:1px solid var(--c-line);padding:10px 2px;font-weight:600;font-size:16px}.links a:first-child{border-top:0}
 .stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
+.next{margin:0 0 12px;padding:12px 16px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-paper);font-size:17px;line-height:1.45}.next a{font-weight:700}
+.pickov{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:color-mix(in srgb,var(--c-bg) 84%,transparent);backdrop-filter:blur(3px)}
+.pickov[hidden]{display:none}
+.pickov h2{margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:-.01em}
+.pickov p{margin:0 0 6px;color:var(--c-mut);font-size:17px}
+.pickov .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pickov .btn{min-height:54px;padding:0 26px;font-size:17px;width:auto}
+.side .card.attn{border-color:var(--c-pri);box-shadow:0 0 0 3px var(--c-pri2)}
 .stage[hidden],.snap[hidden]{display:none}
-#pv{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}#pv[hidden]{display:none}.rbar{margin:14px 0 0}.rbar .tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.rb2{display:flex;align-items:center;gap:10px;margin-top:10px}.rbar[hidden]{display:none}.rb2 p{flex:1;margin:0;font-weight:700;font-size:17px;min-width:0}.rbar p small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}.rb2 .btn{width:auto;flex:none}.lbl{margin:22px 0 8px}.lbl span{font-weight:500;color:var(--c-mut);margin-left:6px}.samples button{position:relative}.samples button.on{border-color:var(--c-pri);box-shadow:0 0 0 2px var(--c-pri)}.samples b{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px}
+#pv{display:block;width:100%;height:auto;max-height:min(42vh,420px);object-fit:contain}#pv[hidden]{display:none}.rbar{margin:14px 0 0}.rbar .tiles{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.rb2{display:flex;align-items:center;gap:10px;margin-top:10px}.rbar[hidden]{display:none}.rb2 p{flex:1;margin:0;font-weight:700;font-size:17px;min-width:0}.rbar p small{display:block;font-weight:500;font-size:13px;color:var(--c-mut)}.rb2 .btn{width:auto;flex:none}.lbl{margin:22px 0 8px}.lbl span{font-weight:500;color:var(--c-mut);margin-left:6px}.samples button{position:relative}.samples button.on{border-color:var(--c-pri);box-shadow:0 0 0 2px var(--c-pri)}.samples b{position:absolute;right:5px;bottom:5px;background:var(--c-pri);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px}
 .results:empty{display:none}
 .res{border:1px solid var(--c-line);border-radius:16px;padding:16px;background:var(--c-bg)}
 .res .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -67,15 +75,16 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
 <main>
 <h1>Try the team model</h1>
 <p class="lead">Show the team model your picture. It boxes each lentil and peanut. It only looks; it does not learn from your picture.</p>
-<nav class="modes" aria-label="Three things you can do"><a href="/try/" aria-current="page"><i>1</i><span><b>Try the team model</b>Your picture in, boxes out. Nothing learns, nothing is saved.</span><em>You are here</em></a><a href="/make/"><i>2</i><span><b>Make your own model</b>Your pictures and boxes teach a brand-new model, just yours, in this browser. The team model does not change.</span></a><a href="/learn/#make-it-better"><i>3</i><span><b>Add to the team model</b>Give your labelled pictures to the coach. The coach retrains the team model on the Mac with everyone's pictures.</span></a></nav>
 <div class="lay">
   <div>
+    <p class="next" id="next" aria-live="polite"></p>
     <div class="stage" id="stage">
       <canvas id="cv" hidden></canvas>
       <canvas id="pv" role="img" aria-label="The picture with a box around each thing the model found" hidden></canvas>
       <div class="empty" id="empty">Pick a model, then tap a picture below to see what it finds.</div>
       <div class="status" id="status"></div>
       <button class="btn pri snap" id="snap" hidden>Take picture</button>
+      <div class="pickov" id="pickov"><h2>Which model should look?</h2><p>Pick one to see what it finds.</p><div class="btns" id="pickbtns"></div></div>
     </div>
     <div class="rbar" id="rbar" hidden><div class="tiles" id="tiles"></div><div class="rb2"><p id="rcap" aria-live="polite"></p><button class="btn sm" id="tog">Hide boxes</button><button class="btn sm" id="dl">Download</button></div></div>
     <p class="lbl">Pictures <span>Tap one to check it.</span></p>
@@ -207,8 +216,8 @@ function show(){
   if(!sel)return;
   if(pv.width!==sel.out.width||pv.height!==sel.out.height){pv.width=sel.out.width;pv.height=sel.out.height}
   pv.getContext('2d').drawImage(sel.out,0,0);
-  $('rcap').innerHTML=!cur?`Pick a model under Which model?<small>${esc(sel.name)}</small>`:sel.cnt?`In this picture<small>${esc(sel.name)}</small>`:`Looking…<small>${esc(sel.name)}</small>`;
-  $('dl').disabled=!sel.cnt;totals();
+  $('rcap').innerHTML=!cur?`Pick a model to see what it finds<small>${esc(sel.name)}</small>`:sel.cnt?`In this picture<small>${esc(sel.name)}</small>`:`Looking…<small>${esc(sel.name)}</small>`;
+  $('dl').disabled=!sel.cnt;totals();nextHint();
 }
 function totals(){
   const c=sel&&sel.cnt;
@@ -216,6 +225,7 @@ function totals(){
 }
 function redraw(){cards.forEach(drawCard);totals()}
 function stageView(){
+  setTimeout(nextHint,0);
   const live=!!stream;
   cv.hidden=!live;$('snap').hidden=!live;
   pv.hidden=live||!sel;$('rbar').hidden=live||!sel;
@@ -266,15 +276,28 @@ function useModel(id){
   document.querySelectorAll('#models .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
   $('mnote').textContent=MODELS[id].note;mcard();
   for(const c of cards){c.dets=null;drawCard(c);look(c)}
-  totals();status.textContent='';getModel().catch(()=>{});
+  totals();syncPick();status.textContent='';getModel().catch(()=>{});
 }
+function nextHint(){
+  const n=$('next');if(!n)return;
+  if(!cur){n.innerHTML='<b>Start here:</b> pick a model.';return}
+  if(stream){n.innerHTML='<b>Live camera:</b> point it at your seeds. Press Take picture to keep one.';return}
+  if(!sel){n.innerHTML='<b>Next:</b> tap a picture below, or use your camera.';return}
+  const c=sel.cnt;
+  if(!c){n.innerHTML='<b>Looking…</b> the model is reading your picture.';return}
+  const found=KINDS.map((k,i)=>c[i]?c[i]+' '+esc(k.n):'').filter(Boolean).join(', ');
+  n.innerHTML=found?`<b>It found ${found}.</b> Try another picture, change Sureness, or <a href="/make/">make your own model →</a>`:'<b>Nothing found.</b> Lower the Sureness, or try another model or picture.';
+}
+function syncPick(){$('pickov').hidden=!!cur;document.querySelector('.side .card').classList.toggle('attn',!cur);nextHint()}
 function modelButtons(){
+  $('pickbtns').innerHTML=Object.entries(MODELS).map(([id,m])=>`<button class="btn pri" data-m="${id}">${esc(m.name)}</button>`).join('');
   $('models').innerHTML=Object.entries(MODELS).map(([id,m])=>`<button class="btn" data-m="${id}" aria-pressed="${id===cur}">${esc(m.name)}</button>`).join('');
   $('mnote').textContent=cur?MODELS[cur].note:'Pick one. Each model looks for different things.';mcard();
 }
 function mcard(){const c=cur&&MODELS[cur].card;$('mcard').hidden=!c;if(c){const g=Object.fromEntries(c);$('mcard').innerHTML=`Score <b>${esc(g.Score.split(' ')[0])}</b> · weak at ${esc(g['Weak at'].split(':')[0])} · <a href="/models/#${cur}">Model card →</a>`}}
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
-modelButtons();totals();myModels();
+$('pickbtns').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
+modelButtons();totals();myModels();syncPick();
 // The team's own model, trained on the coach's Mac each night. Shown only where it can be loaded.
 if(!/twirbo\.com$|vercel\.app$/.test(location.hostname))fetch('/model/team.json').then(r=>r.ok?r.json():null).then(t=>{
   if(!t||!t.classes)return;
