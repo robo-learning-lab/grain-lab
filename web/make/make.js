@@ -73,7 +73,7 @@ function renderStepper(){
   $('task').innerHTML=`<div class="tt"><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
   {const c={sample:0,camera:0,upload:0,mine:0};pics.forEach(p=>c[srcOf(p)]++);const own=c.camera+c.upload+c.mine,el=$('srcnote');
     if(!pics.length||step===4)el.hidden=true;else{el.hidden=false;el.className='srcnote '+(c.sample?'sample':'mine');
-      el.innerHTML=c.sample&&!own?`<b>These are SAMPLE pictures.</b> ${c.sample} ready-made practice photos, not yours. Take or upload your own to teach your own model.`:c.sample?`<b>Mixed.</b> ${c.sample} sample + ${own} of your own pictures. Delete the samples to train only on yours.`:`<b>Your own pictures.</b> ${[c.camera&&c.camera+' taken with the camera',c.upload&&c.upload+' uploaded',c.mine&&c.mine+' yours'].filter(Boolean).join(', ')}.`}}
+      el.innerHTML=c.sample&&!own?`<b>These are SAMPLE pictures.</b> ${c.sample} ready-made practice photos, not yours. Take or upload your own to teach your own model.`:c.sample?`<b>${own} of yours + ${c.sample} samples.</b> Your pictures come first. <button class="linkbtn" id="rmSamples">Remove the samples</button>`:`<b>Your own pictures.</b> ${[c.camera&&c.camera+' taken with the camera',c.upload&&c.upload+' uploaded',c.mine&&c.mine+' yours'].filter(Boolean).join(', ')}.`}}
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){
@@ -103,7 +103,8 @@ function changed(){
 
 // ---- Step 1: Pictures
 function thumbs(el,small){
-  el.innerHTML=pics.map((p,i)=>`<button data-id="${p.id}" class="${cur===p?'on':''}" aria-label="Picture ${i+1} with ${p.boxes.length} boxes"><img src="${p.url}" alt=""><i class="src ${srcOf(p)==='sample'?'sample':'mine'}">${SRCN[srcOf(p)]}</i><span class="${p.boxes.length?'':'zero'}">${p.boxes.length}</span></button>`).join('');
+  const mineFirst=[...pics.filter(p=>srcOf(p)!=='sample'),...pics.filter(p=>srcOf(p)==='sample')]; // your pictures first, samples last
+  el.innerHTML=mineFirst.map(p=>[p,pics.indexOf(p)]).map(([p,i])=>`<button data-id="${p.id}" class="${cur===p?'on':''}" aria-label="Picture ${i+1} with ${p.boxes.length} boxes"><img src="${p.url}" alt=""><i class="src ${srcOf(p)==='sample'?'sample':'mine'}">${SRCN[srcOf(p)]}</i><span class="${p.boxes.length?'':'zero'}">${p.boxes.length}</span></button>`).join('');
 }
 function renderS1(){
   const n=pics.length;setSrc('src1',cur);
@@ -134,6 +135,13 @@ $('file').onchange=async()=>{
     if(fileFor===1){stopCam();renderS1()}
   }finally{$('reset').disabled=false}
 };
+$('srcnote').addEventListener('click',async e=>{
+  if(!e.target.closest('#rmSamples'))return;
+  const gone=pics.map((p,i)=>({del:p,i})).filter(x=>srcOf(x.del)==='sample');remember({dels:gone});
+  for(const x of gone){await dbDel(x.del.id);pics.splice(pics.indexOf(x.del),1)}
+  if(!pics.includes(cur))cur=pics[0]||null;
+  changed();if(step===2)openPic(cur);else renderS1();
+});
 $('del1').onclick=async()=>{
   if(!cur)return;
   remember({del:cur,i:pics.indexOf(cur)});
@@ -729,7 +737,8 @@ function remember(h){hist.push(h);if(hist.length>100)hist.shift();undoBtns()}
 function undoBtns(){document.querySelectorAll('.undo').forEach(b=>{b.hidden=!hist.length;b.disabled=training})}
 async function undo(){
   const h=hist.pop();if(!h||training)return;
-  if(h.del){pics.splice(Math.min(h.i,pics.length),0,h.del);await save(h.del);cur=h.del}
+  if(h.dels){for(const x of h.dels){pics.splice(Math.min(x.i,pics.length),0,x.del);await save(x.del)}cur=h.dels[0].del}
+  else if(h.del){pics.splice(Math.min(h.i,pics.length),0,h.del);await save(h.del);cur=h.del}
   else{h.p.boxes=h.boxes;cur=h.p;await save(h.p)}
   changed();undoBtns();
   if(step===1)renderS1();else if(step===2){renderLabel();openPic(cur)}
