@@ -73,7 +73,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:10
     <div class="stage" id="stage">
       <canvas id="cv" hidden></canvas>
       <canvas id="pv" role="img" aria-label="The picture with a box around each thing the model found" hidden></canvas>
-      <div class="empty" id="empty">Tap a picture below to see what the model finds.</div>
+      <div class="empty" id="empty">Pick a model, then tap a picture below to see what it finds.</div>
       <div class="status" id="status"></div>
       <button class="btn pri snap" id="snap" hidden>Take picture</button>
     </div>
@@ -120,7 +120,7 @@ const MODELS={
     card:[['Finds','peanut, not peanut'],['Learned from','21 pictures: 83 peanuts, 372 other grains'],['Score','0.59 on 4 pictures it never saw (1 is perfect)'],['Weak at','few peanuts to learn from'],['Started from','YOLO26n, a ready-made model'],['Made','18 Dec 2026, on the coach’s Mac']]}
 };
 const PAL=['#3d63c4','#ea580c','#dc2626','#6b7280','#7d70bf','#1f9d55'];
-let cur=MODELS[new URLSearchParams(location.search).get('m')]?new URLSearchParams(location.search).get('m'):'lentils',KINDS=MODELS[cur].kinds;
+let cur=MODELS[new URLSearchParams(location.search).get('m')]?new URLSearchParams(location.search).get('m'):null,KINDS=cur?MODELS[cur].kinds:[];
 const SAMPLES=['sample-20261216-221142.jpg','sample-20261216-221307.jpg','sample-20261216-221124.jpg'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid'),status=$('status');
@@ -132,6 +132,7 @@ ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist
 ort.env.wasm.numThreads=1;
 
 function getModel(id=cur){
+  if(!id)return Promise.reject(new Error('no model picked'));
   if(sessions[id])return Promise.resolve(sessions[id]);
   if(!loads[id]){
     status.textContent='Loading the model (10 MB)…';
@@ -204,7 +205,7 @@ function show(){
   if(!sel)return;
   if(pv.width!==sel.out.width||pv.height!==sel.out.height){pv.width=sel.out.width;pv.height=sel.out.height}
   pv.getContext('2d').drawImage(sel.out,0,0);
-  $('rcap').innerHTML=sel.cnt?`In this picture<small>${esc(sel.name)}</small>`:`Looking…<small>${esc(sel.name)}</small>`;
+  $('rcap').innerHTML=!cur?`Pick a model under Which model?<small>${esc(sel.name)}</small>`:sel.cnt?`In this picture<small>${esc(sel.name)}</small>`:`Looking…<small>${esc(sel.name)}</small>`;
   $('dl').disabled=!sel.cnt;totals();
 }
 function totals(){
@@ -233,6 +234,7 @@ function addCard(el,url,name,btn){
   return look(c);
 }
 function look(c){
+  if(!cur){drawCard(c);return Promise.resolve()}
   const m=cur;
   return detectOne(c.el,c.w,c.h).then(d=>{
     if(m!==cur)return;
@@ -249,13 +251,13 @@ function useModel(id){
   document.querySelectorAll('#models .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
   $('mnote').textContent=MODELS[id].note;mcard();
   for(const c of cards){c.dets=null;drawCard(c);look(c)}
-  totals();getModel().catch(()=>{});
+  totals();status.textContent='';getModel().catch(()=>{});
 }
 function modelButtons(){
   $('models').innerHTML=Object.entries(MODELS).map(([id,m])=>`<button class="btn" data-m="${id}" aria-pressed="${id===cur}">${esc(m.name)}</button>`).join('');
-  $('mnote').textContent=MODELS[cur].note;mcard();
+  $('mnote').textContent=cur?MODELS[cur].note:'Pick one. Each model looks for different things.';mcard();
 }
-function mcard(){const c=MODELS[cur].card;$('mcard').hidden=!c;if(c){const g=Object.fromEntries(c);$('mcard').innerHTML=`Score <b>${esc(g.Score.split(' ')[0])}</b> · weak at ${esc(g['Weak at'].split(':')[0])} · <a href="/models/#${cur}">Model card →</a>`}}
+function mcard(){const c=cur&&MODELS[cur].card;$('mcard').hidden=!c;if(c){const g=Object.fromEntries(c);$('mcard').innerHTML=`Score <b>${esc(g.Score.split(' ')[0])}</b> · weak at ${esc(g['Weak at'].split(':')[0])} · <a href="/models/#${cur}">Model card →</a>`}}
 $('models').onclick=e=>{const b=e.target.closest('button');if(b)useModel(b.dataset.m)};
 modelButtons();totals();
 // The team's own model, trained on the coach's Mac each night. Shown only where it can be loaded.
@@ -300,6 +302,7 @@ $('cam').onclick=async()=>{
   $('cam').querySelector('span').textContent='Stop camera';
   vid.srcObject=stream;await vid.play();
   src={el:vid,w:vid.videoWidth,h:vid.videoHeight};dets=[];stageView();
+  if(!cur)status.textContent='Pick a model under Which model? to see boxes.';
   getModel().catch(()=>{});
   const paint=()=>{if(!stream)return;draw();requestAnimationFrame(paint)};paint();
   const loop=async()=>{
