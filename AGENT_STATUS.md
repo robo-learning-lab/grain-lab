@@ -3,7 +3,13 @@
 Rex session: twirbo-grain-lab. Panes: grain-lab-claude (lead + reviewer), grain-lab-agy (doer), grain-lab-codex (doer, tests).
 Read this file first. Keep the "Now" section current. Chat is not memory.
 
-## Now (18 Dec 2026, 19:15, lead)
+## Now (19 Dec 2026, lead)
+- Live at https://grainlab.twirbo.com from feat/one-place (PR #14 still open, not merged). Kids use it from 20 Dec.
+- Done today: white look, local font, Try one picture at a time + What next, Models page, feedback mailto (hello@twirbo.com, ImprovMX DNS set; Ravi must sign up at improvmx.com), Make: one-row step pills, Back/Next bar, Undo (button + Cmd/Ctrl+Z), Share zip for the coach, Start over as a red link on Pictures, same button names as Try (Use camera / Upload photos), uniform right rail (divider, white cards, What's happening last) on Make and Try.
+- Ravi's rules from today: screenshots first (desktop + phone), symmetry, readability, the same thing named and styled the same way everywhere, no full-width buttons, no coloured box mix.
+- Open: coach Mac has no zip import (copies files by hand); onnxruntime/tfjs still from CDN (breaks local-only rule for the Mac app); restart 8730 on new code needs Ravi's word; Modal training needs Ravi's OK; reviewer items left: Home tab bar overlap check, Team Lab column tops, sureness default 30% (Try) vs 50% (Make).
+
+## Earlier (18 Dec 2026, 19:15, lead)
 - PR #14 open (https://github.com/robo-learning-lab/grain-lab/pull/14). Ravi switched sage -> Twirbo Marble colors (40d6b35). Deploy on hold until Ravi sees the new work.
 - Coach questions section added to Learn. Next: kids' simulation, labels -> Hugging Face, how companies do it (agy writes docs/knowledge/label-train-loop.md in .worktrees/learn-loop; lead audits, then builds the sim).
 - Team model (codex, merged ee06ec6): train.py exports models/team.onnx + team.json, keeps models/history/; Mac serves /model/team.*; tools/push_hf.py pushes model only (needs HF repo name + HF_TOKEN from Ravi); scripts/nightly.sh, not scheduled.
