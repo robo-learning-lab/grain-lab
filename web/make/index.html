@@ -201,7 +201,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 @media(max-width:1000px){.side{border-top:1px solid var(--c-line);padding-top:2px}}
 @media(max-width:640px){
  .stepper button{font-size:13px;gap:5px}.stepper button i{width:22px;height:22px;font-size:11px}.stepper li:not(:last-child)::after{margin:0 5px}
- .task{padding:10px 12px;margin-bottom:10px}.task .tt{padding-bottom:8px;gap:2px}.task .tt h2{font-size:20px;min-width:0}.task .chips{display:none}
+ .task{padding:10px 12px;margin-bottom:10px}.task .tt small{display:none}.task .tt{padding-bottom:8px;gap:2px}.task .tt h2{font-size:20px;min-width:0}.task .chips{display:none}
  .task .dd{padding-top:8px}.task .dd div{font-size:13px;line-height:1.35}.task .dd b{font-size:12px}.task .dd div+div{padding-left:10px;margin-left:10px}
 }
 </style>
@@ -319,12 +319,13 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   </div>
   <div class="side">
     <div class="card"><h2 class="h3">What your model found</h2><div class="tiles" id="tiles"></div><p class="mut" id="tsum" style="margin:8px 0 0;font-size:15px">Totals across your pictures.</p></div>
+    <div class="card"><h2 class="h3">Add to the team model</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac.</p><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button></div>
     <div class="card"><div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
       <p class="mut" style="margin:6px 0 0;font-size:15px">Only name a thing when the model is at least this sure.</p>
       <input type="range" id="sure" min="10" max="95" step="5" value="30" aria-label="Sureness"></div>
     <div class="card"><label class="switch"><input type="checkbox" id="cmp">Compare with the team model</label>
       <p class="mut" style="margin:6px 0 0;font-size:15px"><b style="color:var(--c-fg)">Your model:</b> you just trained it, here.<br><b style="color:var(--c-fg)">Team model:</b> the coach trained it on the Mac from 413 lentils and 91 peanuts. It is the one on Try.</p></div>
-    <div class="card"><h2 class="h3">Add to the team model</h2><p class="mut" style="margin:0 0 10px;font-size:15px">Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac.</p><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button></div>
+    
     <details class="card mac"><summary class="h3" style="font-weight:700;cursor:pointer">Train on a Mac (pro)</summary>
       <ol><li>Download your pictures and boxes.</li><li>Unzip. In Terminal, in that folder:<br><code>pip install ultralytics</code><br><code>yolo detect train data=data.yaml model=yolo26n.pt epochs=100 imgsz=640</code></li><li>It takes about 10 minutes.</li></ol>
       <button class="btn" id="dl" disabled>Download pictures and boxes</button>
