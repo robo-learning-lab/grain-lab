@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="/shell.css">
 <script src="/app.js"></script>
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;margin:8px 0 36px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;margin:0 0 22px}
 .hero .eyebrow{display:inline-block;margin:0 0 14px;padding:4px 12px;border-radius:999px;background:var(--c-pri2);color:var(--c-pri);font-weight:700;font-size:14px}
 .hero .lead{margin:0 0 26px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px}.hero .cta .btn{width:auto}
-.hero .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0 0;border-top:1px solid var(--c-line);padding-top:18px}
+.hero .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0 0;border-top:1px solid var(--c-line);padding-top:18px}
 .hero .facts div{padding-right:12px}.hero .facts div+div{border-left:1px solid var(--c-line);padding-left:18px}
 .hero .facts dt{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--c-fg);line-height:1.1}
 .hero .facts dd{margin:2px 0 0;font-size:14px;color:var(--c-mut)}
@@ -21,27 +21,27 @@
 .hero img{width:100%;height:auto;max-height:52vh;object-fit:cover;object-position:center top;border-radius:12px;display:block}
 .hero .hero-ill{width:100%;height:auto;max-height:52vh;border-radius:12px;display:block}
 .hero figcaption{font-size:14px;color:var(--c-mut);margin:8px 4px 2px}
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.choice{display:flex;flex-direction:column;gap:6px;background:var(--c-paper);border:1px solid var(--c-line);border-radius:18px;padding:22px 26px;color:var(--c-mut);font-size:17px;min-height:150px;transition:border-color .15s,background .15s}
-.choice:hover{border-color:var(--c-pri);background:var(--c-pri2)}
-.choice b{color:var(--c-fg);font-size:24px;letter-spacing:-.01em}
-.choice .go{margin-top:auto;color:var(--c-pri);font-weight:600}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:14px;background:var(--c-paper);border:1px solid var(--c-line);border-radius:16px;overflow:hidden}
+.choice{display:flex;flex-direction:column;gap:2px;padding:14px 18px;color:var(--c-mut);font-size:15px;transition:background .15s}.choice+.choice{border-left:1px solid var(--c-line)}
+.choice:hover{background:var(--c-pri2)}
+.choice b{color:var(--c-fg);font-size:18px;letter-spacing:-.01em}
+.choice .go{margin-top:4px;color:var(--c-pri);font-weight:600}
 .choice.main{background:var(--c-pri);border-color:var(--c-pri);color:color-mix(in srgb,var(--c-bg) 85%,var(--c-pri))}
 .choice.main b,.choice.main .go{color:var(--c-bg)}
 .choice.main:hover{background:color-mix(in srgb,var(--c-pri) 88%,#000)}
 .priv{display:flex;align-items:center;gap:10px;margin:26px 0 0;color:var(--c-mut);font-size:16px}
 .priv svg{flex:none;color:var(--c-pri)}
-@media(max-width:900px){.hero{grid-template-columns:1fr;gap:22px}.choices{grid-template-columns:1fr;gap:10px}.choice{min-height:0;padding:14px 18px;font-size:15px;gap:2px}.choice b{font-size:19px}.choice .go{font-size:15px}}
-.mission{background:var(--c-paper);border:1px solid var(--c-line);border-radius:18px;padding:28px 30px;margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:22px}.choices{grid-template-columns:1fr}.choice+.choice{border-left:0;border-top:1px solid var(--c-line)}.choice{padding:12px 16px}.choice b{font-size:17px}.choice .go{font-size:15px}.hero .hero-ill{max-height:30vh}.hero .cta{flex-wrap:nowrap;gap:8px}.hero .cta .btn{padding:0 14px;font-size:15px}}
+.mission{background:var(--c-paper);border:1px solid var(--c-line);border-radius:16px;padding:20px 24px;margin:14px 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 40px}
 .mission .k{color:var(--c-pri);font-weight:600;font-size:15px}
 .mission h2{font-size:clamp(24px,2.6vw,32px);line-height:1.2;letter-spacing:-.02em;margin:4px 0 10px}
 .mission p{color:var(--c-mut);margin:0}
-.mission ol{list-style:none;counter-reset:m;margin:0;padding:0;display:grid;gap:10px;align-content:start}
-.mission li{counter-increment:m;display:flex;gap:14px;align-items:center;font-size:18px;font-weight:500}
-.mission li::before{content:counter(m);flex:none;width:32px;height:32px;border-radius:50%;background:var(--c-pri2);color:var(--c-pri);display:grid;place-items:center;font-weight:700;font-size:15px}
+.mission ol{list-style:none;counter-reset:m;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.mission li{counter-increment:m;display:flex;gap:12px;align-items:center;font-size:16px;font-weight:500}
+.mission li::before{content:counter(m);flex:none;width:26px;height:26px;border-radius:50%;background:var(--c-pri2);color:var(--c-pri);display:grid;place-items:center;font-weight:700;font-size:15px}
 .mission .end{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-top:1px solid var(--c-line);padding-top:18px;margin-top:8px}
 .mission .end b{font-size:19px;margin-right:auto}
-@media(max-width:900px){.mission{grid-template-columns:1fr;padding:22px 20px}.mission .end b{margin-right:0}}
+@media(max-width:900px){.mission{grid-template-columns:1fr;padding:18px 18px;gap:14px}.mission .end b{margin-right:0}}
 </style>
 </head>
 <body>
@@ -66,9 +66,7 @@
 <section class="mission" aria-labelledby="mt">
   <div><div class="k">Your mission</div><h2 id="mt">You can teach a computer to help nature.</h2><p>Scientists count seeds, bugs and leaves by hand. It takes weeks. A computer you teach can do it in minutes.</p></div>
   <ol><li>Pick one living thing near you.</li><li>Take 20 pictures.</li><li>Label each one carefully.</li><li>Train it and test it fairly.</li><li>Share it.</li></ol>
-  <div class="end"><b>504 boxes taught the team model. What will yours learn?</b><a class="btn pri" href="/try/">Try the team model</a><a class="btn" href="/make/">Make your own</a></div>
 </section>
-<p class="priv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your pictures stay on your device.</p>
 </main>
 <footer><span>Grain Lab. Runs in your browser; your pictures stay on your device.</span><nav><a href="/try/">Try</a><a href="/make/">Make</a><a href="/team/">Team Lab</a><a href="/learn/">Learn</a></nav></footer>
 </body>
