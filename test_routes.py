@@ -41,7 +41,7 @@ class Routes(unittest.TestCase):
             conn.close()
 
     def test_files(self):
-        for path, file in [("/", "web/index.html"), ("/try/", "web/try/index.html"),
+        for path, file in [("/", "web/index.html"), ("/try/", "web/try/index.html"), ("/words/", "web/words/index.html"),
                            ("/team/", "public/index.html"), ("/team/app.css", "public/app.css")]:
             with self.subTest(path=path):
                 self.assertEqual(self.get(path), (ROOT / file).read_bytes())
