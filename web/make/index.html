@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make your own · Grain Lab</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 <link rel="stylesheet" href="/shell.css">
 <script src="/app.js"></script>
@@ -20,11 +19,13 @@
 .stepper button[aria-current=step] i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
 .stepper button:disabled{opacity:.45;cursor:default}
 .demo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 22px}.demo[hidden]{display:none}
+.share{border:1px solid var(--c-tipb);background:var(--c-tip);border-radius:18px;padding:14px 18px;font-size:15px}.share b{display:block;font-size:16px}.share p{margin:2px 0 10px;color:var(--c-mut)}.share .btn{width:100%;min-height:44px;font-size:15px}
+.where3{border:1px solid var(--c-okb);background:var(--c-ok);border-radius:18px;padding:14px 18px;font-size:15px}.where3 b:first-child{display:block;font-size:16px;margin-bottom:4px}.where3 p{margin:0 0 6px}.where3 p:last-child{margin:0}
 .flowbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;margin:18px -4px 0;padding:10px 4px;background:var(--c-bg);border-top:1px solid var(--c-line)}
 .flowbar .btn{width:auto;flex:none;min-width:150px}
 .flowbar p{flex:1;margin:0;text-align:center;font-size:15px;color:var(--c-mut)}.flowbar p b{color:var(--c-fg)}
 @media(max-width:900px){.flowbar{bottom:calc(64px + env(safe-area-inset-bottom))}}
-@media(max-width:640px){.flowbar{bottom:calc(54px + env(safe-area-inset-bottom));gap:8px}.flowbar .btn{min-width:0;padding:0 12px;font-size:14px}.flowbar p{font-size:13px}}
+@media(max-width:640px){.flowbar{bottom:calc(54px + env(safe-area-inset-bottom));gap:8px}.flowbar #saved{display:none}.flowbar #where{display:none}.flowbar #fwd{margin-left:auto}.flowbar .btn{min-width:0;padding:0 12px;font-size:14px}.flowbar p{font-size:13px}}
 .demo .btn{width:auto}
 .demo span{font-size:15px;color:var(--c-mut)}
 /* Layout */
@@ -38,10 +39,10 @@
 .stage .snap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:auto}
 #camBox{width:100%}
 .next{margin-top:18px;display:flex;justify-content:flex-end}
-.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.lbar .hint{margin:0;flex:1;min-width:220px}
-#stage2 canvas{width:auto;max-width:100%;max-height:max(280px,calc(100vh - 330px));margin:0 auto}
+.lbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px}.lbar .hint{margin:0;flex:1;min-width:220px}.lbar .undo{width:auto}
+#stage2 canvas{width:auto;max-width:100%;max-height:max(260px,calc(100vh - 370px));margin:0 auto}
 body.working main>h1,body.working main>.lead{display:none}
-body.working #saveBar{margin:0 0 10px;justify-content:flex-end}#saveBar .btn{width:auto}
+.flowbar #saveBar{margin:0;flex-wrap:nowrap;gap:8px}.flowbar #saved{font-size:13px;color:var(--c-mut);max-width:220px}#saveBar .btn{width:auto}
 body.working .stepper{margin-bottom:10px}
 .srow{display:flex;align-items:center;gap:14px}.srow .thumbs.strip{flex:1;min-width:0;margin-top:10px}.srow .next{margin:0;flex:none}
 .fcs{margin-top:12px;border:1px solid var(--c-line);border-radius:12px;padding:10px 14px;background:var(--c-paper)}.fcs summary{cursor:pointer;font-weight:600}.fcs .decks{margin-top:10px}
@@ -51,7 +52,7 @@ body.working .stepper{margin-bottom:10px}
 .hint{font-size:15px;color:var(--c-mut);margin:10px 0 0}
 .h3{font-size:17px;margin:0 0 8px}
 /* What's happening */
-.why{border:1px solid var(--c-line);background:var(--c-code);border-radius:16px;padding:16px 20px;font-size:16px}
+.why{border:1px solid var(--c-viob);background:var(--c-vio);border-radius:18px;padding:16px 20px;font-size:16px}
 .why h2{font-size:17px;margin:0 0 8px}
 .why p{margin:0 0 8px}.why p:last-child{margin:0}
 /* Step 1 */
@@ -154,7 +155,6 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 </ol>
 <div class="demo" id="demoBar"><button class="btn" id="demo">Use our sample pictures</button><span>Practise with 3 of ours.</span></div>
 
-<div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div>
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
 
@@ -175,6 +175,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
       <button class="btn pri" id="cam1">Take pictures</button>
       <button class="btn" id="add1">Add photos</button>
       <button class="btn sm" id="del1" disabled>Delete the picked picture</button>
+      <button class="btn sm undo" disabled>↶ Undo</button>
     </div>
     <div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> a model can only learn from the pictures you show it.</p>
@@ -186,13 +187,14 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s2" class="step" hidden>
 <div class="lay">
   <div>
-    <div class="lbar"><div class="kinds" id="kinds"></div><p class="hint">Pick a kind, then drag a box round each thing. Tap a box to change or remove it.</p></div>
+    <div class="lbar"><div class="kinds" id="kinds"></div><button class="btn sm undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button><p class="hint">Pick a kind, then drag a box round each thing. Tap a box to change or remove it.</p></div>
     <div class="stage" id="stage2"><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
     <div class="srow"><div class="thumbs strip" id="thumbs2"></div><button class="btn pri" id="go3" hidden disabled>Next: Train →</button></div>
     <details class="fcs"><summary>See your flash cards</summary><div class="decks" id="decks"></div></details>
   </div>
   <div class="side">
     <div class="coach" id="coach"></div>
+    <div class="share"><b>Share with your team</b><p>Download your pictures and boxes as one file. Give it to your coach to add to the team model.</p><button class="btn" id="dl2" disabled>Download pictures and boxes</button></div>
     <div class="autonote" id="autonote" hidden>Dashed boxes were drawn by the computer. Check each one: fix the kind, remove wrong ones, and box any it missed.</div>
 
     <div class="card"><h2 class="h3">How to label</h2>
@@ -222,7 +224,10 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     <div class="decks" id="tdecks"></div>
   </div>
   <div class="side">
-    <div class="why"><h2>What's happening?</h2>
+    <div class="where3"><b>Where does training run?</b>
+      <p>Right here, in this browser, on this device. Press <b>Start training</b>. It takes a few seconds.</p>
+      <p>Nothing is sent to us or to the coach's Mac. Your model is saved on this device.</p></div
+    ><div class="why"><h2>What's happening?</h2>
       <p><b>The big idea:</b> each round, it guesses every practice card, checks the answer key, and fixes itself a little, so the mistakes go down.</p>
       <p>We set whole pictures aside. The test score counts how many boxes your model names correctly on those pictures.</p>
       <p><b>Ask the class:</b> why don't we let it practise on the test cards?</p></div>
@@ -262,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   </div>
 </div>
 </section>
-<nav class="flowbar" aria-label="Steps"><button class="btn" id="back">← Back</button><p id="where" aria-live="polite"></p><button class="btn pri" id="fwd">Next →</button></nav>
+<nav class="flowbar" aria-label="Steps"><button class="btn" id="back">← Back</button><p id="where" aria-live="polite"></p><div class="demo" id="saveBar" hidden><span id="saved" role="status"></span><button class="btn sm" id="reset">Start over</button></div><button class="btn pri" id="fwd">Next →</button></nav>
 <input type="file" id="file" accept="image/*" multiple>
 <p class="mut" style="font-size:14px;margin-top:24px">Everything stays on this device.</p>
 </main>

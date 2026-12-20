@@ -60,6 +60,7 @@ function renderStepper(){
   $('back').disabled=step<=1||training;$('back').textContent=step>1?'← '+N[step-1]:'← Back';
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
+  $('dl2').disabled=!pics.some(p=>p.boxes.length);
   $('saveBar').hidden=!pics.length&&!lastRun&&!$('saved').textContent.trim();
 }
 function go(s){
@@ -120,7 +121,8 @@ $('file').onchange=async()=>{
   }finally{$('reset').disabled=false}
 };
 $('del1').onclick=async()=>{
-  if(!cur||!confirm('Delete this picture and its boxes?'))return;
+  if(!cur)return;
+  remember({del:cur,i:pics.indexOf(cur)});
   await dbDel(cur.id);const i=pics.indexOf(cur);pics.splice(i,1);cur=pics[Math.min(i,pics.length-1)]||null;changed();renderS1();
 };
 
@@ -205,13 +207,15 @@ cv.addEventListener('pointerdown',e=>{if(!cur)return;cv.setPointerCapture(e.poin
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);drag.x=p.x;drag.y=p.y;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)drag.moved=true;draw()});
 cv.addEventListener('pointerup',async e=>{
   if(!drag)return;const d=drag;drag=null;
+  const snap={p:cur,boxes:JSON.parse(JSON.stringify(cur.boxes))};
   if(d.moved){
     const b=norm(d),r=cv.getBoundingClientRect();
-    if((b.x2-b.x1)*r.width>=4&&(b.y2-b.y1)*r.height>=4)cur.boxes.push({k:kind,...b});
+    if((b.x2-b.x1)*r.width>=4&&(b.y2-b.y1)*r.height>=4){remember(snap);cur.boxes.push({k:kind,...b})}
   }else{
     // Tap: the smallest box under the finger. Other kind (or a computer box) -> pick kind; same kind -> remove.
     const hit=cur.boxes.map((b,i)=>({b,i,a:(b.x2-b.x1)*(b.y2-b.y1)})).filter(o=>d.x0>=o.b.x1&&d.x0<=o.b.x2&&d.y0>=o.b.y1&&d.y0<=o.b.y2).sort((a,b)=>a.a-b.a)[0];
     if(!hit){draw();return}
+    remember(snap);
     if(hit.b.k===kind&&!hit.b.auto)cur.boxes.splice(hit.i,1);else{hit.b.k=kind;delete hit.b.auto}
   }
   draw();changed();renderLabel();await save(cur);
@@ -540,18 +544,20 @@ function zip(files){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e],{type:'application/zip'});
 }
+$('dl2').onclick=()=>$('dl').onclick();
 $('dl').onclick=async()=>{
   const enc=new TextEncoder(),files=[],f6=n=>n.toFixed(6);let n=0;
+  const stamp=new Date().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','-')+'-'+Math.random().toString(36).slice(2,6);
   for(const p of pics){
     if(!p.boxes.length)continue;
-    const base='img-'+String(++n).padStart(3,'0');
+    const base=`img-${stamp}-`+String(++n).padStart(3,'0');
     files.push({name:`images/${base}.jpg`,data:new Uint8Array(await p.blob.arrayBuffer())});
     const txt=p.boxes.map(b=>`${b.k} ${f6((b.x1+b.x2)/2)} ${f6((b.y1+b.y2)/2)} ${f6(b.x2-b.x1)} ${f6(b.y2-b.y1)}`).join('\n')+'\n';
     files.push({name:`labels/${base}.txt`,data:enc.encode(txt)});
   }
   const yaml=`# Made with Grain Lab (grainlab.twirbo.com)\npath: .\ntrain: images\nval: images\nnames:\n${kinds.map((k,i)=>`  ${i}: ${JSON.stringify(k.toLowerCase())}`).join('\n')}\n`;
   files.push({name:'data.yaml',data:enc.encode(yaml)});
-  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download='grain-lab-labels.zip';document.body.append(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=`grain-lab-labels-${stamp}.zip`;document.body.append(a);a.click();a.remove();
 };
 
 // Save the classifier and its quiz together. Never pair weights with edited labels.
@@ -643,3 +649,18 @@ document.querySelector('main').inert=true;
   $('saved').textContent='Could not open saved work. Check browser storage and reload.';
   $('saveBar').hidden=false;
 }).finally(()=>document.querySelector('main').inert=false);
+
+// ---- Undo: box changes and deleted pictures, newest first (button or Ctrl/Cmd+Z).
+const hist=[];
+function remember(h){hist.push(h);if(hist.length>100)hist.shift();undoBtns()}
+function undoBtns(){document.querySelectorAll('.undo').forEach(b=>b.disabled=!hist.length||training)}
+async function undo(){
+  const h=hist.pop();if(!h||training)return;
+  if(h.del){pics.splice(Math.min(h.i,pics.length),0,h.del);await save(h.del);cur=h.del}
+  else{h.p.boxes=h.boxes;cur=h.p;await save(h.p)}
+  changed();undoBtns();
+  if(step===1)renderS1();else if(step===2){renderLabel();openPic(cur)}
+}
+document.querySelectorAll('.undo').forEach(b=>b.onclick=undo);
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&step<=2){e.preventDefault();undo()}});
+undoBtns();
