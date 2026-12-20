@@ -61,6 +61,11 @@ function renderStepper(){
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:`Step <b>${step} of 4</b> · ${N[step]}`;
   $('dl2').disabled=!pics.some(p=>p.boxes.length);
+  const T=['',['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.'],
+    ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.'],
+    ['Teach your model','Press Start training. Your model practises on your boxes, then takes a test.'],
+    ['Try your model on a new picture','Pick or take a picture. See what your model finds.']][step];
+  $('task').innerHTML=`<small>Your own model · Step ${step} of 4</small><b>${T[0]}</b><span>${T[1]}</span>`;
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){
@@ -312,14 +317,16 @@ async function renderTrain(){
     `<span><img width="72" style="vertical-align:middle;border-radius:8px" src="${p.url}" alt=""> Picture ${pics.indexOf(p)+1}</span>`).join('');
   const all=[...split.practice,...split.test],urls=await Promise.all(all.map(i=>cardURL(i.p,i.b)));
   const u=new Map(all.map((i,j)=>[i,urls[j]]));
-  $('tdecks').innerHTML=`<div class="deck"><h3>Practice cards <em>${split.practice.length} · it studies these</em></h3><div class="cards" id="pcards">${split.practice.map(i=>cardHTML(i,u.get(i))).join('')}</div></div>
-    <div class="deck"><h3>Test cards <em>${split.test.length} · kept aside for a fair test</em></h3><div class="cards" id="tcards">${split.test.map(i=>cardHTML(i,u.get(i))).join('')}</div></div>`;
+  $('pdeck').innerHTML=`<div class="deck"><h3>Practice cards <em>${split.practice.length} · it studies these</em></h3><div class="cards" id="pcards">${split.practice.map(i=>cardHTML(i,u.get(i))).join('')}</div></div>`;
+  $('tdeck').innerHTML=`<div class="deck"><h3>Test cards <em>${split.test.length} · kept aside</em></h3><div class="cards" id="tcards">${split.test.map(i=>cardHTML(i,u.get(i))).join('')}</div></div>`;
+  phase(fresh?4:0);
   if(fresh){showScores(lastRun.pred,lastRun.losses);summary(lastRun.pred);$('prog').textContent='';$('train').textContent='Train again'}
   else{
     drawLoss([]);$('lossV').textContent='';$('round').textContent='0';$('score').textContent='–';$('pscore').textContent='–';$('scoreBar').style.width='0';$('summary').hidden=true;$('train').textContent='Start training';
     $('prog').textContent=`${split.practice.length} practice cards and ${split.test.length} test cards. Press Start training.`;
   }
 }
+function phase(n){[1,2,3].forEach(i=>{const e=$('ph'+i);e.classList.toggle('on',i===n);e.classList.toggle('done',i<n)})}
 function showScores(pred,losses){
   const r=losses.length-1;
   paintRings(pred);
@@ -359,7 +366,7 @@ $('train').onclick=async()=>{
     prog.textContent='Loading the picture model (about 14 MB, once)…';
     const net=await loadTF();
     const all=[...split.practice,...split.test],need=all.filter(i=>!embCache.has(i.key));
-    prog.textContent=`Making card fingerprints: 0 of ${need.length}`;
+    phase(1);prog.textContent=`Making card fingerprints: 0 of ${need.length}`;
     const crops=await Promise.all(need.map(async i=>crop(await picImg(i.p),pxBox(i.p,i.b),224)));
     const embs=await embed(net,crops,n=>prog.textContent=`Making card fingerprints: ${n} of ${need.length}`);
     need.forEach((i,j)=>embCache.set(i.key,embs[j]));
@@ -372,7 +379,7 @@ $('train').onclick=async()=>{
     headKinds=used;let pred=[];
     const lossNow=async()=>{const t=head.evaluate(Xp,Yp,{batchSize:64}),v=(await t.data())[0];t.dispose();return v};
     const losses=[await lossNow()];
-    prog.textContent='Training: guess, check the answer key, fix a little. Again and again.';
+    phase(2);prog.textContent='Practising…';
     for(let r=1;r<=ROUNDS;r++){
       await head.fit(Xp,Yp,{epochs:1,batchSize:8,shuffle:true});
       losses.push(await lossNow());
@@ -380,11 +387,12 @@ $('train').onclick=async()=>{
       showScores(pred,losses);
       await sleep(140);
     }
+    phase(3);await sleep(600);
     Xp.dispose();Yp.dispose();Xa.dispose();
     cardsU.length=0;$('results').replaceChildren();
     trainedV=labelsV;lastRun={split,pred,losses};
     await saveModel();
-    summary(pred);prog.textContent='';$('train').textContent='Train again';
+    phase(4);summary(pred);prog.textContent='';$('train').textContent='Train again';
   }catch(e){console.warn(e);prog.textContent='Something went wrong while training. Check your internet and try again.'}
   training=false;$('reset').disabled=false;$('train').disabled=false;$('demo').disabled=false;renderStepper();
 };
@@ -458,7 +466,7 @@ function totalsU(){
   const t={};let n=0;for(const c of cardsU)if(c.found){n++;for(const k in c.cnt)t[k]=(t[k]||0)+c.cnt[k]}
   $('tiles').innerHTML=headKinds.map(k=>`<div class="tile"><span><i style="background:${kcol(k)}"></i>${esc(kname(k))}</span><b>${n?t[k]||0:'–'}</b></div>`).join('');
   let s=n?`Total across ${n} picture${n>1?'s':''}.`:'Totals across your pictures.';
-  if($('cmp').checked){const y=[0,0,0];let m=0;for(const c of cardsU)if(c.yolo){m++;for(const b of c.yolo)if(b.p>=sure())y[b.k]++}if(m)s+=` Our model: ${y[0]} lentils, ${y[1]} peanuts${y[2]?`, ${y[2]} bad lentils`:''}.`}
+  if($('cmp').checked){const y=[0,0,0];let m=0;for(const c of cardsU)if(c.yolo){m++;for(const b of c.yolo)if(b.p>=sure())y[b.k]++}if(m)s+=` Team model: ${y[0]} lentils, ${y[1]} peanuts${y[2]?`, ${y[2]} bad lentils`:''}.`}
   $('tsum').textContent=s;
 }
 function renderUse(){
@@ -472,7 +480,7 @@ let useLock=Promise.resolve();
 function useOn(el,url,name){
   const w=el.naturalWidth||el.width,h=el.naturalHeight||el.height,r=Math.min(1,1200/Math.max(w,h));
   const card=document.createElement('article');card.className='res'+($('cmp').checked?' three':'');
-  card.innerHTML=`<div class="pair"><figure><figcaption>Your picture</figcaption><img alt="Original picture"></figure><figure><figcaption>Your model found</figcaption><canvas role="img" aria-label="New picture with boxes from your model"></canvas></figure><figure class="ours" ${$('cmp').checked?'':'hidden'}><figcaption>Our model found</figcaption><canvas role="img" aria-label="New picture with boxes from our model"></canvas></figure></div><p class="cap"></p>`;
+  card.innerHTML=`<div class="pair"><figure><figcaption>Your picture</figcaption><img alt="Original picture"></figure><figure><figcaption>Your model found</figcaption><canvas role="img" aria-label="New picture with boxes from your model"></canvas></figure><figure class="ours" ${$('cmp').checked?'':'hidden'}><figcaption>Team model found</figcaption><canvas role="img" aria-label="New picture with boxes from our model"></canvas></figure></div><p class="cap"></p>`;
   card.querySelector('img').src=url;
   const out=card.querySelector('canvas'),ours=card.querySelector('.ours canvas');
   out.width=ours.width=Math.round(w*r);out.height=ours.height=Math.round(h*r);

@@ -38,3 +38,14 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 @media(max-width:640px){header{padding:0 12px;gap:6px}.logo span{display:none}.top{margin-left:4px}.top a{padding:0 10px}footer{padding:18px 16px;flex-wrap:wrap}main{padding:22px 16px 56px}}
 
 [hidden]{display:none!important}
+
+/* Three things you can do: same on Home, Try, Make */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.modes a{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-paper);color:var(--c-mut);font-size:14px;line-height:1.4;text-decoration:none}
+.modes a:hover{border-color:var(--c-pri)}
+.modes i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px 'Plus Jakarta Sans',sans-serif;font-style:normal;background:var(--c-code);color:var(--c-mut);border:1px solid var(--c-line)}
+.modes b{display:block;color:var(--c-fg);font-size:15px;margin-bottom:2px}
+.modes em{position:absolute;top:-9px;right:12px;font-style:normal;font-size:11px;font-weight:700;background:var(--c-pri);color:#fff;border-radius:999px;padding:1px 8px}
+.modes a[aria-current]{border-color:var(--c-pri);background:var(--c-pri2);color:var(--c-fg)}
+.modes a[aria-current] i{background:var(--c-pri);color:#fff;border-color:var(--c-pri)}
+@media(max-width:900px){.modes{grid-template-columns:1fr;gap:6px}.modes a{padding:8px 12px;font-size:13px}.modes a:not([aria-current]) span{font-size:0}.modes a:not([aria-current]) b{font-size:14px;margin:0}.modes em{display:none}}
