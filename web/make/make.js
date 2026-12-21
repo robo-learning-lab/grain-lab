@@ -17,7 +17,7 @@ let kind=0,pics=[],cur=null,img=null,drag=null,step=1,stream=null,camFor=0,fileF
 let head=null,headKinds=[],labelsV=0,trainedV=-1,training=false,lastRun=null,useSaved=null;
 const kname=k=>kinds[k]||'?',kcol=k=>COLORS[k%8];
 const srcOf=p=>p.demo||p.src==='sample'?'sample':(p.src||'mine'),SRCN={sample:'Sample',camera:'Camera',upload:'Uploaded',mine:'Yours'};
-function setSrc(id,p){const t=$(id);if(!t)return;if(!p){t.hidden=true;return}const s=srcOf(p);t.className='srcbig '+(s==='sample'?'sample':'mine');t.textContent=s==='sample'?'SAMPLE picture, not yours':'Your picture · '+SRCN[s];t.hidden=false}
+function setSrc(id,p){const t=$(id);if(!t)return;if(!p){t.hidden=true;return}const s=srcOf(p);t.className='srcbig '+(s==='sample'?'sample':'mine');t.textContent=s==='sample'?'SAMPLE picture from us':'Your picture · '+SRCN[s];t.hidden=false}
 const trainedText=t=>!t?'':t.sample&&!t.own?`${t.sample} SAMPLE pictures only`:t.sample?`${t.sample} sample + ${t.own} of your own pictures`:`${t.own} of your own pictures`;
 
 // ---- IndexedDB: one record per picture {id, blob, w, h, boxes:[{k,x1,y1,x2,y2,auto?}] in 0..1, demo?}
@@ -62,21 +62,20 @@ function renderStepper(){
     if(s===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   $('go2').disabled=r<2;$('go3').disabled=r<3;$('go4').disabled=r<4;
-  const N=['Model','Pictures','Label','Train','Use it'],why=[mfor==='any'&&kinds.length<2?'Add at least 2 labels':'Pick what it should find',`Add at least one picture`,`Each kind needs ${MIN} boxes`,'Train it first',''];
+  const N=['Model','Pictures','Boxes','Train','Use it'],why=[mfor==='any'&&kinds.length<2?'Add at least 2 labels':'Pick what it should find',`Add at least one picture`,`Each label needs ${MIN} boxes`,'Train it first',''];
   $('back').disabled=step<=0||training;$('back').textContent=step>0?'← '+N[step-1]:'← Back';
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:'';
   $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);$('dl1').disabled=!pics.length;
-  const T=[['Your model','Pick what it should find. Check its labels. Give it a name.','Gets ready to learn these labels, and only these.'],
-    ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
-    ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.','Turns each box into a flash card, with your name for it on the back.'],
-    ['Teach your model','Give it a name, press Start training, then watch the three parts light up.','Practises on your practice cards for 30 rounds, then takes a test on cards it never saw.'],
-    [useSaved?.name?`Try ${esc(useSaved.name)} on a new picture`:'Try your model on a new picture','Pick or take a picture it has never seen.','Your model finds each thing and names it.']][step];
-  const C=step<4?['Your model: learns from this','Team model: does not change']:['Your model: finding things','Team model: only if you compare'];
-  $('task').innerHTML=`<div class="tt"><h2>${T[0]}</h2><div class="chips"><span class="me">${C[0]}</span><span>${C[1]}</span></div></div><div class="dd"><div><b>You do</b>${T[1]}</div><div><b>The computer does</b>${T[2]}</div></div>`;
+  const T=[['Your model','Pick what it finds. Check its labels. Name it.',''],
+    ['Take pictures','Put your things on white paper. Use the camera or upload pictures. Take 20.','Keeps your pictures on this device.'],
+    ['Draw a box round every thing','Pick a label. Drag a box around each thing, in each picture.','Turns each box into a flash card, with your name for it on the back.'],
+    ['Teach your model','Press Start training. Watch the mistakes go down.',''],
+    [useSaved?.name?`Try ${esc(useSaved.name)} on a new picture`:'Try your model on a new picture','Use a new picture.','Your model finds each thing and names it.']][step];
+  $('task').innerHTML=`<h2>${T[0]}</h2><p>${T[1]}</p>`; // one heading, one instruction
   {const c={sample:0,camera:0,upload:0,mine:0};pics.forEach(p=>c[srcOf(p)]++);const own=c.camera+c.upload+c.mine,el=$('srcnote');
-    if(!pics.length||step===4)el.hidden=true;else{el.hidden=false;el.className='srcnote '+(c.sample?'sample':'mine');
-      el.innerHTML=c.sample&&!own?`<b>These are SAMPLE pictures.</b> ${c.sample} ready-made practice photos, not yours. Take or upload your own to teach your own model.`:c.sample?`<b>${own} of yours + ${c.sample} samples.</b> Your pictures come first. <button class="linkbtn" id="rmSamples">Remove the samples</button>`:`<b>Your own pictures.</b> ${[c.camera&&c.camera+' taken with the camera',c.upload&&c.upload+' uploaded',c.mine&&c.mine+' yours'].filter(Boolean).join(', ')}.`}}
+    if(!pics.length||step>=3)el.hidden=true;else{el.hidden=false;el.className='srcnote '+(c.sample?'sample':'mine');
+      el.innerHTML=c.sample&&!own?`<b>These are SAMPLE pictures.</b> ${c.sample} practice pictures from us. Add your own pictures to teach your model your things.`:c.sample?`<b>${own} of yours + ${c.sample} samples.</b> Your pictures come first. <button class="linkbtn" id="rmSamples">Remove the samples</button>`:`<b>Your own pictures.</b> ${[c.camera&&c.camera+' taken with the camera',c.upload&&c.upload+' uploaded',c.mine&&c.mine+' yours'].filter(Boolean).join(', ')}.`}}
   $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){
@@ -162,9 +161,9 @@ function stopCam(){
 }
 async function startCam(n){
   if(stream){stopCam();return}
-  if(!navigator.mediaDevices?.getUserMedia){alert('This browser cannot use the camera. Add photos instead.');return}
+  if(!navigator.mediaDevices?.getUserMedia){alert('This browser cannot use the camera. Upload pictures.');return}
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})}
-  catch(e){alert('No camera, or it was not allowed. Add photos instead.');return}
+  catch(e){alert('The camera is off or blocked. Upload pictures.');return}
   camFor=n;const st=$('stage'+n);
   if(n===1){st.querySelector('img')?.remove();$('empty1').hidden=true;$('cam1').textContent='Stop camera'}
   else{st.hidden=false;$('cam4').textContent='Stop camera'}
@@ -185,7 +184,7 @@ function renderFor(){
   const free=pics.every(p=>!p.boxes.length);
   $('labels').innerHTML=kinds.map((k,i)=>`<span class="lab"><i style="background:${kcol(i)}"></i>${esc(k)}${free?`<button data-rm="${i}" aria-label="Remove ${esc(k)}">×</button>`:''}</span>`).join('')||'<span class="mut">No labels yet. Add at least 2.</span>';
   $('demo').hidden=mfor!=='lp';
-  $('forhint').textContent=mfor==='lp'?'Practise with 3 ready-made pictures, or take or upload your own.':'Put your things on white paper, then Use camera or Upload photos.';
+  $('forhint').textContent=mfor==='lp'?'Practise with our 3 pictures. Or use your own.':'Put your things on white paper. Then use the camera or upload pictures.';
   if(document.activeElement!==$('mname0'))$('mname0').value=$('mname').value;
 }
 function saveKinds(){localStorage.setItem('gl-kinds',JSON.stringify(kinds));kind=Math.min(kind,Math.max(0,kinds.length-1));renderKinds();renderFor();renderStepper()}
@@ -218,12 +217,12 @@ $('demo').onclick=async()=>{
 
 // ---- Step 2: Label
 function renderKinds(){
-  $('kinds').innerHTML=kinds.map((k,i)=>`<button class="kind" data-i="${i}" aria-pressed="${i===kind}" style="${i===kind?'color:'+kcol(i):''}"><i style="background:${kcol(i)}"></i><span style="color:var(--c-fg)">${esc(k)}</span></button>`).join('')+'<button class="kind add" data-add>+ New kind</button>';
+  $('kinds').innerHTML=kinds.map((k,i)=>`<button class="kind" data-i="${i}" aria-pressed="${i===kind}" style="${i===kind?'color:'+kcol(i):''}"><i style="background:${kcol(i)}"></i><span style="color:var(--c-fg)">${esc(k)}</span></button>`).join('')+'<button class="kind add" data-add>+ New label</button>';
 }
 $('kinds').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add!==undefined){
-    const n=(prompt('Name of the new kind (for example: Bead)')||'').trim().slice(0,24);
+    const n=(prompt('Name of the new label (for example: Stem)')||'').trim().slice(0,24);
     if(!n||kinds.some(k=>k.toLowerCase()===n.toLowerCase()))return;
     kinds.push(n);localStorage.setItem('gl-kinds',JSON.stringify(kinds));kind=kinds.length-1;
   }else kind=+b.dataset.i;
@@ -293,12 +292,12 @@ async function renderLabel(){
   {const show=[...new Set([...kinds.map((_,i)=>i).slice(0,2),...used])],np=pics.filter(p=>p.boxes.length).length;
    $('need').className='need'+(ok?' ok':'');
    $('need').innerHTML=ok?'<b>Ready!</b> Tap <b>Train →</b> to teach your model.'
-     :'<b>Train unlocks at:</b> '+show.map(k=>`<span class="${(c[k]||0)>=MIN?'d':''}"><i style="background:${kcol(k)}"></i>${esc(kname(k))} ${Math.min(c[k]||0,MIN)}/${MIN}</span>`).join('')+`<span class="${np>=2?'d':''}">Pictures ${Math.min(np,2)}/2</span>`;}
+     :'<b>Train opens at:</b> '+show.map(k=>`<span class="${(c[k]||0)>=MIN?'d':''}"><i style="background:${kcol(k)}"></i>${esc(kname(k))} ${Math.min(c[k]||0,MIN)}/${MIN}</span>`).join('')+`<span class="${np>=2?'d':''}">Pictures ${Math.min(np,2)}/2</span>`;}
   $('coach').className='coach'+(ok?' go':'');
-  $('coach').innerHTML=ok?`<b>Ready to train.</b> Every kind has ${MIN} or more boxes. More boxes usually means a smarter model.`
-    :enough?'Label another picture with the same kinds. We need a whole picture for the test and examples of every kind for practice.'
-    :used.length<2?`<b>Box at least 2 kinds, ${MIN} boxes each.</b> Use at least 2 different pictures.${used.length?` So far: ${used.map(k=>`${esc(kname(k))} ${c[k]}`).join(', ')}.`:''}`
-    :`<b>Train unlocks at ${MIN} boxes per kind.</b> ${need.map(k=>`${esc(kname(k))}: ${c[k]}, box ${MIN-c[k]} more`).join('. ')}.`;
+  $('coach').innerHTML=ok?`<b>Ready to train.</b> Each label has ${MIN} or more boxes. More boxes make a better model.`
+    :enough?'Draw boxes in 1 more picture, with the same labels. The test needs 1 whole picture. Practice needs examples of each label.'
+    :used.length<2?`<b>Draw ${MIN} boxes for each of 2 labels.</b> Use 2 or more pictures.${used.length?` So far: ${used.map(k=>`${esc(kname(k))} ${c[k]}`).join(', ')}.`:''}`
+    :`<b>Train opens at ${MIN} boxes per label.</b> ${need.map(k=>`${esc(kname(k))}: ${c[k]}, box ${MIN-c[k]} more`).join('. ')}.`;
   const groups=used.map(k=>({k,its:its.filter(i=>i.k===k)}));
   const urls=await Promise.all(its.map(i=>cardURL(i.p,i.b)));if(t!==labelTick)return;
   const u=new Map(its.map((i,j)=>[i,urls[j]]));
@@ -362,7 +361,7 @@ async function renderTrain(){
   const fresh=trainedV===labelsV&&lastRun;
   split=fresh?lastRun.split:makeSplit();
   $('ncards').textContent=split.practice.length+split.test.length;$('ncardsS').textContent=`${split.practice.length} practice · ${split.test.length} test`;
-  {const n=split.used.map(kname);$('q').textContent=n.length===2?`Can your model tell ${n[0]} from ${n[1]}?`:`Can your model tell ${n.slice(0,-1).join(', ')} and ${n.at(-1)} apart?`}if(!fresh)$('answer').textContent='Press Start training to find out.';
+  {const n=split.used.map(kname);$('q').textContent=n.length===2?`Can your model tell ${n[0]} from ${n[1]}?`:`Can your model tell ${n.slice(0,-1).join(', ')} and ${n.at(-1)} apart?`}if(!fresh)$('answer').textContent='';
   $('held').innerHTML='<b>Test pictures, kept aside:</b>'+split.held.map(p=>
     `<span><img width="56" style="vertical-align:middle;border-radius:8px" src="${p.url}" alt=""> Picture ${pics.indexOf(p)+1}</span>`).join('');
   const all=[...split.practice,...split.test],urls=await Promise.all(all.map(i=>cardURL(i.p,i.b)));
@@ -373,10 +372,10 @@ async function renderTrain(){
   if(fresh){showScores(lastRun.pred,lastRun.losses);summary(lastRun.pred);$('prog').textContent='';$('train').textContent='Train again'}
   else{
     drawLoss([]);$('lossV').textContent='';$('round').textContent='0';$('score').textContent='–';$('pscore').textContent='–';$('scoreBar').style.width='0';$('summary').hidden=true;$('train').textContent='Start training';
-    $('prog').textContent=`${split.practice.length} practice cards and ${split.test.length} test cards. Press Start training.`;
+    $('prog').textContent=`${split.practice.length} practice cards and ${split.test.length} test cards.`;
   }
 }
-const PHN=['Three parts run in order: cut, practise, test.','Part 1: cutting every box into a small picture card, then making each card\'s fingerprint.','Part 2: each round it guesses every practice card, checks your name for it, and fixes itself a little. Watch the mistakes line go down.','Part 3: the fair test. Cards from pictures it never practised on.','Done. Practice cards taught it; test cards checked it.'];
+const PHN=['Training has 3 parts: make cards, practise, test.','Part 1: each box becomes a small picture card.','Part 2: the model guesses each practice card, checks your label and changes a little. The mistakes go down.','Part 3: the fair test, on the test cards.'];
 let PH=0;function phase(n){PH=n;[1,2,3].forEach(i=>{const e=$('ph'+i);e.classList.toggle('on',i===n);e.classList.toggle('done',i<n)});$('phnote').textContent=PHN[n]||''}
 function showScores(pred,losses){
   const r=losses.length-1;
@@ -414,13 +413,13 @@ $('train').onclick=async()=>{
   const prog=$('prog');
   try{
     await renderTrain();
-    prog.textContent='Getting ready: loading the picture model (about 14 MB, once). It already knows shapes and colours, so your model only has to learn your kinds.';
+    prog.textContent='Getting ready: loading the picture model (about 14 MB, once). It knows shapes and colours. Your model learns your labels.';
     const net=await loadTF();
     const all=[...split.practice,...split.test],need=all.filter(i=>!embCache.has(i.key));
-    $('answer').textContent='Training… the answer comes after the test.';$('prog').scrollIntoView({behavior:'smooth',block:'start'});
-    phase(1);prog.textContent=`Part 1 of 3, cutting cards: each of your ${all.length} boxes becomes a small card, then 1,280 numbers about its shape, colour and texture. 0 of ${need.length} done.`;
+    $('answer').textContent='';$('prog').scrollIntoView({behavior:'smooth',block:'start'});
+    phase(1);prog.textContent=`Part 1 of 3, make cards: ${all.length} boxes become cards. 0 of ${need.length} done.`;
     const crops=await Promise.all(need.map(async i=>crop(await picImg(i.p),pxBox(i.p,i.b),224)));
-    const embs=await embed(net,crops,n=>prog.textContent=`Part 1 of 3, cutting cards: each of your ${all.length} boxes becomes a small card, then 1,280 numbers about its shape, colour and texture. ${n} of ${need.length} done.`);
+    const embs=await embed(net,crops,n=>prog.textContent=`Part 1 of 3, make cards: ${all.length} boxes become cards. ${n} of ${need.length} done.`);
     need.forEach((i,j)=>embCache.set(i.key,embs[j]));
     const used=split.used,ci=Object.fromEntries(used.map((k,j)=>[k,j]));
     const X=a=>tf.tensor2d(a.map(i=>Array.from(embCache.get(i.key)))),Y=a=>tf.oneHot(tf.tensor1d(a.map(i=>ci[i.k]),'int32'),used.length);
@@ -437,10 +436,10 @@ $('train').onclick=async()=>{
       losses.push(await lossNow());
       const P=head.predict(Xa),A=P.argMax(1);pred=Array.from(await A.data()).map(j=>used[j]);P.dispose();A.dispose();
       showScores(pred,losses);
-      prog.textContent=`Part 2 of 3, practising: round ${r} of ${ROUNDS}. It guesses all ${split.practice.length} practice cards, checks your names, and fixes itself a little.`;
+      prog.textContent=`Part 2 of 3, practise: round ${r} of ${ROUNDS}. The model guesses ${split.practice.length} practice cards and changes a little.`;
       await sleep(140);
     }
-    phase(3);prog.textContent=`Part 3 of 3, testing: it names the ${split.test.length} cards it never practised on. No fixing now: this is the real score.`;showScores(pred,losses);await sleep(900);
+    phase(3);prog.textContent=`Part 3 of 3, test: the model names ${split.test.length} test cards. This is the real score.`;showScores(pred,losses);await sleep(900);
     Xp.dispose();Yp.dispose();Xa.dispose();
     cardsU.length=0;$('results').replaceChildren();
     trainedV=labelsV;lastRun={split,pred,losses};
@@ -455,7 +454,7 @@ function summary(pred){
   const right=nt-wrongT.length,pct=nt?Math.round(right/nt*100):0;
   const card=it=>`<span class="fc bad" title="${esc(kname(it.k))}, it said ${esc(kname(pred[(split.test.includes(it)?np+split.test.indexOf(it):split.practice.indexOf(it))]))}"><img src="${thumbCache.get(it.key)}" alt=""><span class="r">✗</span></span>`;
   const verdict=pct>=90?'Yes.':pct>=60?'Mostly.':'Not yet.';
-  $('answer').innerHTML=`${verdict} ${right} of ${nt} test cards right.<small>Test cards come from pictures it never practised on. ${wrongT.length||wrongP.length?'The wrong cards are below.':'Next, use it on a new picture.'}</small>`;
+  $('answer').innerHTML=`${verdict} ${right} of ${nt} test cards right.<small>Test cards come from the test pictures. ${wrongT.length||wrongP.length?'The wrong cards are below.':'Next, use it on a new picture.'}</small>`;
   $('summary').innerHTML=wrongT.length||wrongP.length?`<h2>Wrong cards are clues</h2>
     ${wrongT.length?`<p>Test cards it still gets wrong:</p><div class="cards">${wrongT.map(card).join('')}</div>`:''}
     ${wrongP.length?`<p style="margin-top:10px">Practice cards it still gets wrong:</p><div class="cards">${wrongP.map(card).join('')}</div>`:''}
@@ -629,7 +628,7 @@ function signature(){
   return JSON.stringify(pics.filter(p=>p.boxes.length).map(p=>[p.id,p.boxes]));
 }
 async function saveModel(){
-  $('saved').textContent='Saving your model…';$('prog').textContent='Saving your model in this browser. Nothing is sent anywhere.';
+  $('saved').textContent='Saving your model…';$('prog').textContent='Saving your model in this browser.';
   try{
     const {pred,losses,split}=lastRun;
     const held=split.held.map(p=>p.id);
@@ -662,7 +661,7 @@ async function restoreModel(){
   $('saved').textContent='Saved on this device';
 }
 $('reset').onclick=async()=>{
-  if(training||!confirm('Delete all Make pictures, boxes, kinds and your trained model from this browser?'))return;
+  if(training||!confirm('Delete all your pictures, boxes, labels and models from this browser?'))return;
   stopCam();
   document.querySelector('main').inert=true;
   try{
@@ -731,7 +730,7 @@ function adopt(m){useSaved=m;head=null;headKinds=m.used.slice()}
 async function renderModels(){
   const list=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id).sort((a,b)=>b.t-a.t);
   const html='<h2 class="h3">Your models</h2>'+(list.length?list.map(m=>{const on=useSaved&&useSaved.id===m.id;
-    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small>${m.trainedOn?`<small>${m.trainedOn.sample&&!m.trainedOn.own?'<b class="src sample">Trained on sample pictures only</b>':'Trained on '+esc(trainedText(m.trainedOn))}</small>`:''}<span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>')+'<p class="mut" style="margin:10px 0 0;font-size:14px">Saved in this browser only. Nothing is sent to us.</p>';
+    return `<div class="mrow${on?' on':''}"><input class="mn" data-id="${m.id}" value="${esc(m.name)}" maxlength="30" aria-label="Model name"><small>${esc(m.used.map(k=>m.kinds[k]||'?').join(', '))} · ${new Date(m.t).toLocaleDateString()}</small>${m.trainedOn?`<small>${m.trainedOn.sample&&!m.trainedOn.own?'<b class="src sample">Trained on sample pictures only</b>':'Trained on '+esc(trainedText(m.trainedOn))}</small>`:''}<span class="mact"><button class="btn sm" data-act="use" data-id="${m.id}">${on?'In use':'Use it'}</button><button class="btn sm" data-act="dl" data-id="${m.id}">Download</button><button class="linkbtn" data-act="del" data-id="${m.id}">Delete</button></span></div>`}).join(''):'<p class="mut" style="margin:0;font-size:15px">Train a model and it shows up here with its name.</p>')+'<p class="mut" style="margin:10px 0 0;font-size:14px">Saved in this browser.</p>';
   for(const id of ['mm1','mm4']){const e=$(id);if(e)e.innerHTML=html}
 }
 function downloadModel(m){
