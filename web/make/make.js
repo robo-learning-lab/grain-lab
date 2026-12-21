@@ -67,6 +67,8 @@ function renderStepper(){
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:'';
   $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);$('dl1').disabled=!pics.length;
+  $('del1').hidden=$('dl1').hidden=$('reset').hidden=!pics.length; // nothing to delete or download yet
+  $('train').classList.toggle('pri',trainedV!==labelsV); // after training, Use it is the one main button
   const T=[['Your model','Pick what it finds. Check its labels. Name it.',''],
     ['Take pictures','Put your things on white paper. Use the camera or upload pictures. Take 20.','Keeps your pictures on this device.'],
     ['Draw a box round every thing','Pick a label. Drag a box around each thing, in each picture.','Turns each box into a flash card, with your name for it on the back.'],
@@ -76,7 +78,7 @@ function renderStepper(){
   {const c={sample:0,camera:0,upload:0,mine:0};pics.forEach(p=>c[srcOf(p)]++);const own=c.camera+c.upload+c.mine,el=$('srcnote');
     if(!pics.length||step>=3)el.hidden=true;else{el.hidden=false;el.className='srcnote '+(c.sample?'sample':'mine');
       el.innerHTML=c.sample&&!own?`<b>These are SAMPLE pictures.</b> ${c.sample} practice pictures from us. Add your own pictures to teach your model your things.`:c.sample?`<b>${own} of yours + ${c.sample} samples.</b> Your pictures come first. <button class="linkbtn" id="rmSamples">Remove the samples</button>`:`<b>Your own pictures.</b> ${[c.camera&&c.camera+' taken with the camera',c.upload&&c.upload+' uploaded',c.mine&&c.mine+' yours'].filter(Boolean).join(', ')}.`}}
-  $('demoBar').hidden=step!==1||pics.length>0;document.body.classList.toggle('working',step>1||pics.length>0);
+  $('demoBar').hidden=step!==1||pics.length>0||mfor!=='lp';document.body.classList.toggle('working',step>1||pics.length>0);
 }
 function go(s){
   if(s>reach())return;
@@ -184,7 +186,7 @@ function renderFor(){
   const free=pics.every(p=>!p.boxes.length);
   $('labels').innerHTML=kinds.map((k,i)=>`<span class="lab"><i style="background:${kcol(i)}"></i>${esc(k)}${free?`<button data-rm="${i}" aria-label="Remove ${esc(k)}">×</button>`:''}</span>`).join('')||'<span class="mut">No labels yet. Add at least 2.</span>';
   $('demo').hidden=mfor!=='lp';
-  $('forhint').textContent=mfor==='lp'?'Practise with our 3 pictures. Or use your own.':'Put your things on white paper. Then use the camera or upload pictures.';
+  $('forhint').textContent=mfor==='lp'?'Practise with our 3 pictures. Or use your own.':'';
   if(document.activeElement!==$('mname0'))$('mname0').value=$('mname').value;
 }
 function saveKinds(){localStorage.setItem('gl-kinds',JSON.stringify(kinds));kind=Math.min(kind,Math.max(0,kinds.length-1));renderKinds();renderFor();renderStepper()}
@@ -198,6 +200,7 @@ $('mname0').oninput=()=>{$('mname').value=$('mname0').value;localStorage.setItem
 $('mname').addEventListener('input',()=>localStorage.setItem('gl-name',$('mname').value));
 $('mname').value=localStorage.getItem('gl-name')||'';
 renderFor();
+$('empty1').onclick=e=>{const g=e.target.closest('[data-go]');if(g)$(g.dataset.go).click()};
 $('demo').onclick=async()=>{
   const btn=$('demo');$('reset').disabled=true;btn.disabled=true;btn.textContent='Loading…';
   try{
