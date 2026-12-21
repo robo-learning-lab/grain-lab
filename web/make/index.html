@@ -210,6 +210,14 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .need span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-paper)}
 .need span i{width:9px;height:9px;border-radius:50%}.need span.d{border-color:var(--c-okl);background:var(--c-okt);color:var(--c-fg)}.need span.d::after{content:"✓";font-weight:700}
 .need.ok{display:block;padding:8px 12px;border:1px solid var(--c-okl);border-radius:12px;background:var(--c-okt)}
+.forq{margin:0 0 8px;font-weight:700;font-size:16px}
+.forpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.forpick button{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-paper);color:var(--c-fg);font:inherit;cursor:pointer}
+.forpick button b{font-size:16px}.forpick button small{font-size:14px;color:var(--c-mut);line-height:1.35}
+.forpick button[aria-pressed=true]{border-color:var(--c-pri);background:var(--c-pri2)}
+.forgo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.forgo #demo[hidden]{display:none}
+#demoBar{display:block}#demoBar[hidden]{display:none}
+@media(max-width:640px){.forpick{grid-template-columns:1fr}}
 </style>
 <style>
 .src{display:inline-block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid}
@@ -247,7 +255,14 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 </ol>
 <div class="task" id="task" role="status"></div>
 <p class="srcnote" id="srcnote" hidden></p>
-<div class="demo" id="demoBar"><button class="btn" id="demo">Use sample pictures</button><span>Practise with 3 ready-made pictures.</span></div>
+<div class="demo" id="demoBar">
+  <p class="forq">What is your model for?</p>
+  <div class="forpick" id="forpick" role="group" aria-label="What is your model for?">
+    <button data-for="lp" aria-pressed="true"><b>Lentils and peanuts</b><small>For practice. Has 3 sample pictures.</small></button>
+    <button data-for="bs" aria-pressed="false"><b>Little bluestem</b><small>Seeds and contaminants. Use your own pictures.</small></button>
+  </div>
+  <div class="forgo"><button class="btn" id="demo">Use sample pictures</button><span id="forhint">Or take or upload your own.</span></div>
+</div>
 
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
