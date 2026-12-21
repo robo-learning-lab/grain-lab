@@ -265,6 +265,10 @@ async function renderLabel(){
   const t=++labelTick,its=items(),{c,used,ok,enough}=ready();
   $('autonote').hidden=!its.some(i=>i.b.auto);
   const need=used.filter(k=>c[k]<MIN);
+  {const show=[...new Set([...kinds.map((_,i)=>i).slice(0,2),...used])],np=pics.filter(p=>p.boxes.length).length;
+   $('need').className='need'+(ok?' ok':'');
+   $('need').innerHTML=ok?'<b>Ready!</b> Tap <b>Train →</b> to teach your model.'
+     :'<b>Train unlocks at:</b> '+show.map(k=>`<span class="${(c[k]||0)>=MIN?'d':''}"><i style="background:${kcol(k)}"></i>${esc(kname(k))} ${Math.min(c[k]||0,MIN)}/${MIN}</span>`).join('')+`<span class="${np>=2?'d':''}">Pictures ${Math.min(np,2)}/2</span>`;}
   $('coach').className='coach'+(ok?' go':'');
   $('coach').innerHTML=ok?`<b>Ready to train.</b> Every kind has ${MIN} or more boxes. More boxes usually means a smarter model.`
     :enough?'Label another picture with the same kinds. We need a whole picture for the test and examples of every kind for practice.'
@@ -490,6 +494,7 @@ function drawU(c){
 }
 function totalsU(){
   const t={};let n=0;for(const c of cardsU)if(c.found){n++;for(const k in c.cnt)t[k]=(t[k]||0)+c.cnt[k]}
+  $('foundc').hidden=!n; // nothing to show until a picture has been checked
   $('tiles').innerHTML=headKinds.map(k=>`<div class="tile"><span><i style="background:${kcol(k)}"></i>${esc(kname(k))}</span><b>${n?t[k]||0:'–'}</b></div>`).join('');
   let s=n?`Total across ${n} picture${n>1?'s':''}.`:'Totals across your pictures.';
   if($('cmp').checked){const y=[0,0,0];let m=0;for(const c of cardsU)if(c.yolo){m++;for(const b of c.yolo)if(b.p>=sure())y[b.k]++}if(m)s+=` Team model: ${y[0]} lentils, ${y[1]} peanuts${y[2]?`, ${y[2]} bad lentils`:''}.`}
