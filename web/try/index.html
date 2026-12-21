@@ -292,7 +292,7 @@ function nextHint(){
   const c=sel.cnt;
   if(!c){n.innerHTML='<b>Looking…</b> the model is reading your picture.';return}
   const parts=KINDS.map((k,i)=>c[i]?c[i]+' '+esc(k.n)+(c[i]>1?'s':''):'').filter(Boolean),found=parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts.at(-1):parts[0]||'';
-  n.className='next'+(found?' win':'');n.innerHTML=found?`<b>It found ${found}!</b> Try another picture. Want one that finds <i>your</i> things? <a href="/make/">Make your own model →</a>`:'<b>Nothing found.</b> Lower the Sureness, or try another model or picture.';
+  n.className='next'+(found?' win':'');n.innerHTML=found?`<b>It found ${found}!</b> Try another picture. Want one that finds your own things? <a href="/make/">Make your own model →</a>`:'<b>Nothing found.</b> Lower the Sureness, or try another model or picture.';
 }
 function syncPick(){$('pickov').hidden=!!cur;document.querySelector('.side .card').classList.toggle('attn',!cur);nextHint()}
 function modelButtons(){

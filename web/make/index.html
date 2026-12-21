@@ -103,7 +103,7 @@ body.working .stepper{margin-bottom:10px}
 #pdeck,#tdeck{margin-bottom:10px}
 .held{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--c-mut)}.held:empty{display:none}
 #pdeck .deck h3,#tdeck .deck h3{font-size:15px}
-@media(max-width:640px){.sully .a{font-size:21px}.stats.four{grid-template-columns:1fr 1fr}.tflow>li{padding:8px 8px;gap:6px}.tflow>li>i{width:22px;height:22px;font-size:11px}.tflow small{display:none}}
+@media(max-width:640px){.sully .a{font-size:21px}.stats.four{grid-template-columns:1fr 1fr}.tflow>li{padding:8px 6px;gap:4px;flex-direction:column;text-align:center}.tflow b{white-space:nowrap}.tflow>li>i{width:22px;height:22px;font-size:11px}.tflow small{display:none}}
 .decks{display:grid;gap:14px;margin-top:16px}
 .decks:empty{display:none}
 .deck h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:16px;margin:0 0 8px}
@@ -300,12 +300,12 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s3" class="step" hidden>
 <div class="lay">
   <div>
-    <label class="nlbl" for="mname">Give your model a name <span>(it shows on Try and in Your models)</span></label>
+    <label class="nlbl" for="mname">Name your model</label>
     <div class="trow"><input id="mname" class="mname" maxlength="30" placeholder="Seed finder"><button class="btn pri" id="train">Start training</button><button class="btn" id="go4" hidden disabled>Next: Use it →</button></div>
     <p class="doing" id="prog" aria-live="polite"></p>
     <div class="sully"><p class="q" id="q">Can your model tell your kinds apart?</p><p class="a" id="answer">Press Start training to find out.</p></div>
     <ol class="tflow" aria-label="The three parts of training">
-      <li id="ph1"><i>1</i><span><b>Cut into cards</b><small>each box becomes a card</small></span></li>
+      <li id="ph1"><i>1</i><span><b>Make cards</b><small>each box becomes a card</small></span></li>
       <li id="ph2"><i>2</i><span><b>Practise</b><small>guess, check, fix</small></span></li>
       <li id="ph3"><i>3</i><span><b>Test</b><small>cards it never saw</small></span></li>
     </ol>
