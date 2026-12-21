@@ -235,6 +235,9 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .tflow li.done b::after{content:" ✓"}
 #s3 .nlbl,#s3 #mname{display:none} /* named on the Model step */
 .sully:has(#answer:empty){display:none} /* the question box shows only with an answer */
+#del1[hidden],#dl1[hidden],#reset[hidden]{display:none}
+#empty1{display:grid;gap:12px;justify-items:center}.go3{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.go3 .btn{width:auto;min-height:48px;padding:0 20px}
+#s1 .lay:has(#empty1:not([hidden])) #cam1,#s1 .lay:has(#empty1:not([hidden])) #add1{display:none} /* same buttons are in the empty box */
 </style>
 <style>
 .src{display:inline-block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid}
@@ -298,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <section id="s1" class="step" hidden>
 <div class="lay">
   <div>
-    <div class="stage" id="stage1"><span class="srcbig" id="src1" hidden></span><div class="empty" id="empty1">Spread your things on white paper and take pictures.</div></div>
+    <div class="stage" id="stage1"><span class="srcbig" id="src1" hidden></span><div class="empty" id="empty1"><div class="go3"><button class="btn pri" data-go="cam1">Use camera</button><button class="btn" data-go="add1">Upload pictures</button></div></div></div>
     <div class="thumbs" id="thumbs1"></div>
     <button class="btn pri" id="go2" hidden disabled>Next: Boxes →</button>
   </div>

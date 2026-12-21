@@ -334,7 +334,7 @@ if(!/twirbo\.com$|vercel\.app$/.test(location.hostname))fetch('/model/team.json'
 function loadURL(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
 async function addURL(u,name,btn){try{const i=await loadURL(u);await addCard(i,u,name,btn)}catch(e){console.warn(e)}}
 
-$('samples').innerHTML=SAMPLES.map(f=>`<button data-f="${f}" aria-label="Show this sample photo"><img src="/samples/${f}" alt="Lentils and peanuts on white paper" loading="lazy"></button>`).join('');
+$('samples').innerHTML=SAMPLES.map(f=>`<button data-f="${f}" aria-label="Show this sample picture"><img src="/samples/${f}" alt="Lentils and peanuts on white paper" loading="lazy"></button>`).join('');
 $('samples').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b._c)select(b._c);else if(b.dataset.u&&!b._busy){b._busy=1;addURL(b.dataset.u,'Your picture',b)}else if(b.dataset.f&&!b._busy){b._busy=1;addURL('/samples/'+b.dataset.f,'Sample photo',b)}
