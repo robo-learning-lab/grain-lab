@@ -218,6 +218,17 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 .forgo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.forgo #demo[hidden]{display:none}
 #demoBar{display:block}#demoBar[hidden]{display:none}
 @media(max-width:640px){.forpick{grid-template-columns:1fr}}
+.mfirst{max-width:760px}.mfirst .forq{margin:18px 0 8px;font-size:17px}.mfirst .forq:first-child{margin-top:0}.mfirst .forq span{font-weight:400;font-size:14px;color:var(--c-mut);margin-left:6px}
+.forpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.forpick button{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-paper);color:var(--c-fg);font:inherit;cursor:pointer}
+.forpick button b{font-size:16px}.forpick button small{font-size:14px;color:var(--c-mut);line-height:1.35}
+.forpick button[aria-pressed=true]{border-color:var(--c-pri);background:var(--c-pri2)}.forpick button:disabled{cursor:default;opacity:.6}.forpick button[aria-pressed=true]:disabled{opacity:1}
+.lch{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lch em{font-style:normal;font-size:13px;padding:1px 8px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-bg)}.lch em.mut{border-style:dashed}
+.labels{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.labels .lab{display:inline-flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-paper);font-size:15px}
+.labels .lab i{width:10px;height:10px;border-radius:50%}.labels .lab button{border:0;background:none;color:var(--c-mut);font-size:16px;cursor:pointer;padding:0 4px}
+.addl{display:flex;gap:8px;max-width:420px}.mfirst #mname0{max-width:420px;width:100%}
+@media(max-width:640px){.forpick{grid-template-columns:1fr}}
+@media(max-width:640px){.stepper li{flex:1 1 auto}.stepper li:has(button[aria-current=step]){flex:0 0 auto}.stepper button:not([aria-current=step])>span{display:none}.stepper li:not(:last-child)::after{margin:0 6px;min-width:8px}} /* 5 steps: only the current one shows its name on phones */
 </style>
 <style>
 .src{display:inline-block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid}
@@ -248,26 +259,37 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <h1>Make your own model</h1>
 <p class="lead">Teach a brand-new model your own things, with your own pictures and boxes. It starts from a ready-made picture model that knows shapes and colours, and learns only your kinds.</p>
 <ol class="stepper" id="stepper">
-  <li><button data-s="1"><i>1</i><span>Pictures<small>Take or add</small></span></button></li>
-  <li><button data-s="2"><i>2</i><span>Label<small>Draw boxes</small></span></button></li>
-  <li><button data-s="3"><i>3</i><span>Train<small>It learns</small></span></button></li>
-  <li><button data-s="4"><i>4</i><span>Use it<small>Find things</small></span></button></li>
+  <li><button data-s="0"><i>1</i><span>Model<small>What it finds</small></span></button></li>
+  <li><button data-s="1"><i>2</i><span>Pictures<small>Take or add</small></span></button></li>
+  <li><button data-s="2"><i>3</i><span>Label<small>Draw boxes</small></span></button></li>
+  <li><button data-s="3"><i>4</i><span>Train<small>It learns</small></span></button></li>
+  <li><button data-s="4"><i>5</i><span>Use it<small>Find things</small></span></button></li>
 </ol>
 <div class="task" id="task" role="status"></div>
 <p class="srcnote" id="srcnote" hidden></p>
-<div class="demo" id="demoBar">
-  <p class="forq">What is your model for?</p>
-  <div class="forpick" id="forpick" role="group" aria-label="What is your model for?">
-    <button data-for="lp" aria-pressed="true"><b>Lentils and peanuts</b><small>For practice. Has 3 sample pictures.</small></button>
-    <button data-for="bs" aria-pressed="false"><b>Little bluestem</b><small>Seeds and contaminants. Use your own pictures.</small></button>
-  </div>
-  <div class="forgo"><button class="btn" id="demo">Use sample pictures</button><span id="forhint">Or take or upload your own.</span></div>
-</div>
+<div class="demo" id="demoBar"><button class="btn" id="demo">Use sample pictures</button><span id="forhint">Practise with 3 ready-made pictures, or take or upload your own.</span></div>
 
 
 <div id="camBox" hidden><video id="vid" playsinline muted></video><button class="btn pri snap" id="snap">Take this picture</button></div>
 
-<section id="s1" class="step">
+<section id="s0" class="step" hidden>
+<div class="mfirst">
+  <h3 class="forq">What should your model find?</h3>
+  <div class="forpick" id="forpick" role="group" aria-label="What should your model find?">
+    <button data-for="lp"><b>Lentils and peanuts</b><small>For practice. Has 3 sample pictures.</small><span class="lch"><em>Lentil</em><em>Peanut</em></span></button>
+    <button data-for="bs"><b>Little bluestem</b><small>Seeds and contaminants. Use your own pictures.</small><span class="lch"><em>Bluestem seed</em><em>Contaminant</em></span></button>
+    <button data-for="any"><b>Something else</b><small>Leaves, coins, toys… Use your own pictures.</small><span class="lch"><em class="mut">You name the labels</em></span></button>
+  </div>
+  <p class="forlock mut" id="forlock" hidden>You already have pictures. To pick another, start over on the Pictures step.</p>
+  <h3 class="forq">Its labels <span>the kinds it will learn to tell apart (at least 2)</span></h3>
+  <div class="labels" id="labels"></div>
+  <form class="addl" id="addl"><input id="newl" class="mname" maxlength="24" placeholder="Add a label, e.g. Stem" aria-label="Add a label"><button class="btn">Add</button></form>
+  <h3 class="forq">Name it</h3>
+  <input id="mname0" class="mname" maxlength="30" placeholder="Seed finder" aria-label="Name your model">
+</div>
+</section>
+
+<section id="s1" class="step" hidden>
 <div class="lay">
   <div>
     <div class="stage" id="stage1"><span class="srcbig" id="src1" hidden></span><div class="empty" id="empty1">Spread your things on white paper and take pictures.</div></div>
