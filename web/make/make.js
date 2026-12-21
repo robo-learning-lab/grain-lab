@@ -663,6 +663,15 @@ async function restoreModel(){
   trainedV=labelsV;
   $('saved').textContent='Saved on this device';
 }
+// New model: saved models stay (Use it, Try). Pictures, boxes, labels and name go.
+$('newm').onclick=async()=>{
+  if(training||!confirm('Start a new model?\n\nYour saved models stay.\nThe pictures and boxes of this model are deleted. To keep them, press Cancel and download them first.'))return;
+  stopCam();
+  const db=await dbp;
+  await new Promise((ok,no)=>{const t=db.transaction('pics','readwrite');t.oncomplete=ok;t.onabort=()=>no(t.error);t.objectStore('pics').clear()});
+  ['gl-kinds','gl-for','gl-name'].forEach(k=>localStorage.removeItem(k));
+  location.href='/make/';
+};
 $('reset').onclick=async()=>{
   if(training||!confirm('Delete all your pictures, boxes, labels and models from this browser?'))return;
   stopCam();
