@@ -11,6 +11,8 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 let kinds=JSON.parse(localStorage.getItem('gl-kinds')||'null')||['Lentil','Peanut'];
+// What the model is for: each option brings its own starting kinds. Kids can still add more kinds.
+const FOR={lp:['Lentil','Peanut'],bs:['Bluestem seed','Contaminant']};let mfor=localStorage.getItem('gl-for')||'lp';
 let kind=0,pics=[],cur=null,img=null,drag=null,step=1,stream=null,camFor=0,fileFor=1;
 let head=null,headKinds=[],labelsV=0,trainedV=-1,training=false,lastRun=null,useSaved=null;
 const kname=k=>kinds[k]||'?',kcol=k=>COLORS[k%8];
@@ -174,6 +176,16 @@ $('snap').onclick=async()=>{
 };
 
 // ---- Demo: our sample pictures with boxes already drawn (dashed, for kids to check)
+function renderFor(){
+  document.querySelectorAll('#forpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.for===mfor));
+  $('demo').hidden=mfor!=='lp';
+  $('forhint').textContent=mfor==='lp'?'Or take or upload your own.':'No sample pictures yet. Put seeds on white paper, then Use camera or Upload photos.';
+}
+$('forpick').onclick=e=>{
+  const b=e.target.closest('[data-for]');if(!b||pics.length)return;
+  mfor=b.dataset.for;localStorage.setItem('gl-for',mfor);kinds=FOR[mfor].slice();kind=0;localStorage.setItem('gl-kinds',JSON.stringify(kinds));renderFor();
+};
+renderFor();
 $('demo').onclick=async()=>{
   const btn=$('demo');$('reset').disabled=true;btn.disabled=true;btn.textContent='Loading…';
   try{
@@ -648,7 +660,7 @@ $('reset').onclick=async()=>{
       t.objectStore('pics').clear();
       t.objectStore('models').clear();
     });
-    localStorage.removeItem('gl-kinds');
+    localStorage.removeItem('gl-kinds');localStorage.removeItem('gl-for');mfor='lp';
     location.reload();
   }catch(e){
     console.warn(e);
