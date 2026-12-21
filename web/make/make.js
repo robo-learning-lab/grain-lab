@@ -12,7 +12,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
 let kinds=JSON.parse(localStorage.getItem('gl-kinds')||'null')||['Lentil','Peanut'];
 // What the model is for: each option brings its own starting kinds. Kids can still add more kinds.
-const FOR={lp:['Lentil','Peanut'],bs:['Bluestem seed','Contaminant']};let mfor=localStorage.getItem('gl-for')||'lp';
+const FOR={lp:['Lentil','Peanut'],bs:['Bluestem seed','Contaminant'],any:[]};let mfor=localStorage.getItem('gl-for')||'lp';
 let kind=0,pics=[],cur=null,img=null,drag=null,step=1,stream=null,camFor=0,fileFor=1;
 let head=null,headKinds=[],labelsV=0,trainedV=-1,training=false,lastRun=null,useSaved=null;
 const kname=k=>kinds[k]||'?',kcol=k=>COLORS[k%8];
@@ -52,21 +52,22 @@ function ready(){
   const enough=used.length>=2&&used.every(k=>c[k]>=MIN);
   return {c,used,enough,ok:enough&&heldPictures(c).size>0};
 }
-function reach(){let r=1;if(pics.length)r=2;if(r===2&&ready().ok)r=3;if(r===3&&trainedV===labelsV)r=4;if(useSaved)r=4;return r}
+const chosen=()=>(!!localStorage.getItem('gl-for')||pics.length>0)&&kinds.length>=2;
+function reach(){if(!chosen())return 0;let r=1;if(pics.length)r=2;if(r===2&&ready().ok)r=3;if(r===3&&trainedV===labelsV)r=4;if(useSaved)r=4;return r}
 function renderStepper(){
-  const r=reach(),done=[0,pics.length>0,ready().ok,trainedV===labelsV,false];
+  const r=reach(),done=[chosen(),pics.length>0,ready().ok,trainedV===labelsV,false];
   document.querySelectorAll('#stepper button').forEach(b=>{
     const s=+b.dataset.s;b.disabled=s>r;b.classList.toggle('done',done[s]&&s!==step);
-    b.querySelector('i').textContent=done[s]&&s!==step?'✓':s;
+    b.querySelector('i').textContent=done[s]&&s!==step?'✓':s+1;
     if(s===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
   });
   $('go2').disabled=r<2;$('go3').disabled=r<3;$('go4').disabled=r<4;
-  const N=['','Pictures','Label','Train','Use it'],why=['',`Add at least one picture`,`Each kind needs ${MIN} boxes`,'Train it first',''];
-  $('back').disabled=step<=1||training;$('back').textContent=step>1?'← '+N[step-1]:'← Back';
+  const N=['Model','Pictures','Label','Train','Use it'],why=[mfor==='any'&&kinds.length<2?'Add at least 2 labels':'Pick what it should find',`Add at least one picture`,`Each kind needs ${MIN} boxes`,'Train it first',''];
+  $('back').disabled=step<=0||training;$('back').textContent=step>0?'← '+N[step-1]:'← Back';
   $('fwd').hidden=step>=4;$('fwd').disabled=step+1>r||training;$('fwd').textContent=N[step+1]?N[step+1]+' →':'';
   $('where').innerHTML=step<4&&step+1>r?why[step]:'';
   $('dl2').disabled=$('dl4').disabled=!pics.some(p=>p.boxes.length);$('dl1').disabled=!pics.length;
-  const T=['',
+  const T=[['Your model','Pick what it should find. Check its labels. Give it a name.','Gets ready to learn these labels, and only these.'],
     ['Take pictures','Put your things on white paper. Use the camera or upload photos. Aim for 20.','Keeps your pictures on this device. Nothing is sent.'],
     ['Draw a box round every thing','Pick a kind, then drag a box round each thing, in every picture.','Turns each box into a flash card, with your name for it on the back.'],
     ['Teach your model','Give it a name, press Start training, then watch the three parts light up.','Practises on your practice cards for 30 rounds, then takes a test on cards it never saw.'],
@@ -81,7 +82,8 @@ function renderStepper(){
 function go(s){
   if(s>reach())return;
   stopCam();step=s;
-  for(let i=1;i<=4;i++)$('s'+i).hidden=i!==s;
+  for(let i=0;i<=4;i++)$('s'+i).hidden=i!==s;
+  if(s===0)renderFor();
 
   renderStepper();
   if(s===1)renderS1();
@@ -177,14 +179,25 @@ $('snap').onclick=async()=>{
 
 // ---- Demo: our sample pictures with boxes already drawn (dashed, for kids to check)
 function renderFor(){
-  document.querySelectorAll('#forpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.for===mfor));
+  const has=pics.length>0;
+  document.querySelectorAll('#forpick button').forEach(b=>{b.setAttribute('aria-pressed',!!localStorage.getItem('gl-for')&&b.dataset.for===mfor);b.disabled=has});
+  $('forlock').hidden=!has;
+  const free=pics.every(p=>!p.boxes.length);
+  $('labels').innerHTML=kinds.map((k,i)=>`<span class="lab"><i style="background:${kcol(i)}"></i>${esc(k)}${free?`<button data-rm="${i}" aria-label="Remove ${esc(k)}">×</button>`:''}</span>`).join('')||'<span class="mut">No labels yet. Add at least 2.</span>';
   $('demo').hidden=mfor!=='lp';
-  $('forhint').textContent=mfor==='lp'?'Or take or upload your own.':'No sample pictures yet. Put seeds on white paper, then Use camera or Upload photos.';
+  $('forhint').textContent=mfor==='lp'?'Practise with 3 ready-made pictures, or take or upload your own.':'Put your things on white paper, then Use camera or Upload photos.';
+  if(document.activeElement!==$('mname0'))$('mname0').value=$('mname').value;
 }
+function saveKinds(){localStorage.setItem('gl-kinds',JSON.stringify(kinds));kind=Math.min(kind,Math.max(0,kinds.length-1));renderKinds();renderFor();renderStepper()}
 $('forpick').onclick=e=>{
   const b=e.target.closest('[data-for]');if(!b||pics.length)return;
-  mfor=b.dataset.for;localStorage.setItem('gl-for',mfor);kinds=FOR[mfor].slice();kind=0;localStorage.setItem('gl-kinds',JSON.stringify(kinds));renderFor();
+  mfor=b.dataset.for;localStorage.setItem('gl-for',mfor);kinds=FOR[mfor].slice();saveKinds();
 };
+$('labels').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b||pics.some(p=>p.boxes.length))return;kinds.splice(+b.dataset.rm,1);saveKinds()};
+$('addl').onsubmit=e=>{e.preventDefault();const v=$('newl').value.trim().slice(0,24);if(!v||kinds.some(k=>k.toLowerCase()===v.toLowerCase()))return;kinds.push(v);if(!localStorage.getItem('gl-for'))localStorage.setItem('gl-for',mfor);$('newl').value='';saveKinds()};
+$('mname0').oninput=()=>{$('mname').value=$('mname0').value;localStorage.setItem('gl-name',$('mname0').value)};
+$('mname').addEventListener('input',()=>localStorage.setItem('gl-name',$('mname').value));
+$('mname').value=localStorage.getItem('gl-name')||'';
 renderFor();
 $('demo').onclick=async()=>{
   const btn=$('demo');$('reset').disabled=true;btn.disabled=true;btn.textContent='Loading…';
@@ -623,11 +636,11 @@ async function saveModel(){
     await head.save(tf.io.withSaveHandler(async artifacts=>{
       await modelTx('readwrite',s=>s.put({artifacts,pred,losses,held,labels:signature(),kinds},'current'));
       const all=((await modelTx('readonly',s=>s.getAll()).catch(()=>[]))||[]).filter(m=>m&&m.id);
-      const typed=$('mname').value.trim(),same=!typed&&useSaved&&all.some(m=>m.id===useSaved.id),id=same?useSaved.id:'m'+Date.now().toString(36),name=(typed||(same?useSaved.name:`Model ${all.length+1}`)).slice(0,30); // Train again without a new name updates the model in use
+      const typed=$('mname').value.trim(),same=useSaved&&(!typed||typed===useSaved.name)&&all.some(m=>m.id===useSaved.id),id=same?useSaved.id:'m'+Date.now().toString(36),name=(typed||(same?useSaved.name:`Model ${all.length+1}`)).slice(0,30); // Train again without a new name updates the model in use
       const sc={sample:0,own:0};pics.filter(p=>p.boxes.length).forEach(p=>srcOf(p)==='sample'?sc.sample++:sc.own++);
       const rec={id,name,t:Date.now(),artifacts,pred,losses,kinds:kinds.slice(),used:headKinds.slice(),trainedOn:sc};
       await modelTx('readwrite',s=>s.put(rec,'m:'+id));
-      useSaved=rec;$('mname').value='';
+      useSaved=rec;
       return {modelArtifactsInfo:tf.io.getModelArtifactsInfoForJSON(artifacts)};
     }));
     $('saved').textContent=`Saved as "${useSaved.name}" on this device`;
@@ -660,7 +673,7 @@ $('reset').onclick=async()=>{
       t.objectStore('pics').clear();
       t.objectStore('models').clear();
     });
-    localStorage.removeItem('gl-kinds');localStorage.removeItem('gl-for');mfor='lp';
+    localStorage.removeItem('gl-kinds');localStorage.removeItem('gl-for');localStorage.removeItem('gl-name');mfor='lp';
     location.reload();
   }catch(e){
     console.warn(e);
@@ -701,7 +714,7 @@ document.querySelector('main').inert=true;
   const want=new URLSearchParams(location.search).get('use');
   if(want){const m=await modelTx('readonly',s=>s.get('m:'+want)).catch(()=>null);if(m)adopt(m)}
   cur=pics[pics.length-1]||null;
-  go((lastRun||useSaved)?4:pics.length?2:1);
+  go((lastRun||useSaved)?4:pics.length?2:chosen()?1:0);
 })().catch(e=>{
   console.warn(e);
   $('saved').textContent='Could not open saved work. Check browser storage and reload.';
