@@ -206,6 +206,10 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
  .task .dd{padding-top:8px}.task .dd div{font-size:13px;line-height:1.35}.task .dd b{font-size:12px}.task .dd div+div{padding-left:10px;margin-left:10px}
 }
 .nlbl{display:block;font-weight:700;font-size:16px;margin:0 0 6px}.nlbl span{font-weight:400;color:var(--c-mut);font-size:14px}
+.need{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;font-size:15px}
+.need span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-paper)}
+.need span i{width:9px;height:9px;border-radius:50%}.need span.d{border-color:var(--c-okl);background:var(--c-okt);color:var(--c-fg)}.need span.d::after{content:"✓";font-weight:700}
+.need.ok{display:block;padding:8px 12px;border:1px solid var(--c-okl);border-radius:12px;background:var(--c-okt)}
 </style>
 <style>
 .src{display:inline-block;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid}
@@ -280,6 +284,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 <div class="lay">
   <div>
     <div class="lbar"><div class="kinds" id="kinds"></div><button class="btn sm undo" hidden title="Undo (Ctrl+Z)">↶ Undo</button><p class="hint">Tap a box to change or remove it.</p></div>
+    <p class="need" id="need" aria-live="polite"></p>
     <div class="stage" id="stage2"><span class="srcbig" id="src2" hidden></span><canvas id="cv" hidden></canvas><div class="empty" id="empty2">Pick a picture below.</div></div>
     <div class="srow"><div class="thumbs strip" id="thumbs2"></div><button class="btn pri" id="go3" hidden disabled>Next: Train →</button></div>
     <details class="fcs"><summary>See your flash cards</summary><div class="decks" id="decks"></div></details>
@@ -345,7 +350,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
     <div class="results" id="results"></div>
   </div>
   <div class="side">
-    <div class="card"><h2 class="h3">What your model found</h2><div class="tiles" id="tiles"></div><p class="mut" id="tsum" style="margin:8px 0 0;font-size:15px">Totals across your pictures.</p></div>
+    <div class="card" id="foundc" hidden><h2 class="h3">What your model found</h2><div class="tiles" id="tiles"></div><p class="mut" id="tsum" style="margin:8px 0 0;font-size:15px">Totals across your pictures.</p></div>
     <div class="card"><h2 class="h3">Add to the team model</h2><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file and give it to your coach. The coach adds them when retraining the team model on the Mac. Nothing is sent from here.</p></div></details></div>
     <div class="card" id="mm4"></div>
     <div class="card"><div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
