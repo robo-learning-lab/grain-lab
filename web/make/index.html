@@ -283,13 +283,13 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
 
 <section id="s0" class="step" hidden>
 <div class="mfirst">
+  <p class="forlock mut" id="forlock" hidden>To make a different model: <button class="btn sm" id="newm">Start a new model</button></p>
   <h3 class="forq">What should your model find?</h3>
   <div class="forpick" id="forpick" role="group" aria-label="What should your model find?">
     <button data-for="lp"><b>Lentils and peanuts</b><small>For practice. Has 3 sample pictures.</small><span class="lch"><em>Lentil</em><em>Peanut</em></span></button>
     <button data-for="bs"><b>Little bluestem</b><small>Seeds and contaminants. Use your own pictures.</small><span class="lch"><em>Bluestem seed</em><em>Contaminant</em></span></button>
     <button data-for="any"><b>Something else</b><small>Leaves, coins or toys. Use your own pictures.</small><span class="lch"><em class="mut">You name the labels</em></span></button>
   </div>
-  <p class="forlock mut" id="forlock" hidden>To pick a different model, use Start over on the Pictures step.</p>
   <h3 class="forq">Its labels <span>the things it learns to tell apart (2 or more)</span></h3>
   <div class="labels" id="labels"></div>
   <form class="addl" id="addl"><input id="newl" class="mname" maxlength="24" placeholder="Add a label, e.g. Stem" aria-label="Add a label"><button class="btn">Add</button></form>
@@ -337,7 +337,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   </div>
   <div class="side">
     <div class="coach" id="coach"></div>
-    <div class="card"><h2 class="h3">Add to the team model</h2><button class="btn sm" id="dl2" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file. Give the file to your coach. The coach adds them when the coach trains the team model again on the Mac.</p></div></details></div>
+    <div class="card"><h2 class="h3">Send to coach</h2><button class="btn sm" id="dl2" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file. Give the file to your coach. The coach adds them when the coach trains the team model again on the Mac.</p></div></details></div>
     
     <details class="more"><summary>How to draw boxes</summary><div class="mb">
       <p class="mut" id="autonote" hidden style="margin:0 0 8px;font-size:15px"><b style="color:var(--c-fg)">Dashed boxes</b> come from the computer. Check each one.</p><ul style="margin:0;padding-left:20px;font-size:15px;color:var(--c-mut)"><li><b style="color:var(--c-fg)">One box per thing.</b> A pile gets one box per thing.</li><li><b style="color:var(--c-fg)">Tight.</b> Edge to edge.</li><li><b style="color:var(--c-fg)">The right name.</b> A wrong name teaches a wrong answer.</li></ul></div></details>
@@ -397,7 +397,7 @@ input[type=range]{width:100%;accent-color:var(--c-pri);height:32px;margin-top:8p
   </div>
   <div class="side">
     <div class="card" id="foundc" hidden><h2 class="h3">What your model found</h2><div class="tiles" id="tiles"></div><p class="mut" id="tsum" style="margin:8px 0 0;font-size:15px">Totals across your pictures.</p></div>
-    <div class="card"><h2 class="h3">Add to the team model</h2><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file. Give the file to your coach. The coach adds them when the coach trains the team model again on the Mac.</p></div></details></div>
+    <div class="card"><h2 class="h3">Send to coach</h2><button class="btn sm" id="dl4" disabled>Download pictures and boxes</button><details class="more flat"><summary>What is this?</summary><div class="mb"><p>Download your pictures and boxes as one file. Give the file to your coach. The coach adds them when the coach trains the team model again on the Mac.</p></div></details></div>
     <div class="card" id="mm4"></div>
     <div class="card"><div class="sh"><h2>Sureness</h2><span class="pill" id="sureV">30%</span></div>
       <p class="mut" style="margin:6px 0 0;font-size:15px">Name a thing when the model is this sure, or more.</p>
