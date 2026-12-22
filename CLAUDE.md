@@ -2,7 +2,7 @@
 
 Read README.md first. This is a kids' learning tool, so the kids do the thinking.
 
-- Local only. No internet calls, CDNs, web fonts or analytics.
+- Local only. No internet calls, CDNs or web fonts. The one exception: Vercel Web Analytics on the public site (same-origin /_vercel/insights script, page visits only, no cookies, no personal data; owner, 22 Dec 2026). No other analytics, never Google Analytics.
 - The camera login stays in ~/.config/fll-seed/wyze.env on the Mac. Never send it to a browser, never commit it.
 - The starter rules in public/lab.js stay simple. Never write the team's answers (good rules, thresholds) into the code.
 - No real names of children in the code, docs or commit messages.
